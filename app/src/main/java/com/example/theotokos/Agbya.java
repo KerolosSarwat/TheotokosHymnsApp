@@ -12,6 +12,7 @@ public class Agbya implements Serializable, TitleContentHolder  {
     private String description;
     private int term; // Use int for whole numbers
     private String title;
+    private int yearNumber;
 
     // Constructors (Good Practice)
     public Agbya() {} // Empty constructor for Firebase
@@ -65,5 +66,9 @@ public class Agbya implements Serializable, TitleContentHolder  {
 
     public void setTitle(String title) {
         this.title = title;
+    }
+
+    public int getYearNumber() {
+        return yearNumber;
     }
 }

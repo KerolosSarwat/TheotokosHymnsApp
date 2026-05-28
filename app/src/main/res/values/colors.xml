@@ -4,6 +4,13 @@
     <color name="white">#FFFFFFFF</color>
     <color name="dark_red">#6F0303</color>
     <color name="dark_red_variant">#990404</color>
+    <color name="dark_green">#173706</color>
     <color name="black_overlay">#66000000</color>
-
+    <color name="primary">#3F51B5</color>
+    <color name="text_secondary">#8E9199</color>
+    
+    <!-- Bottom Navigation Colors -->
+    <color name="nav_item_active">#8B1538</color> <!-- Maroon -->
+    <color name="nav_item_inactive">#666666</color> <!-- Gray -->
+    <color name="nav_indicator_color">#FFF0F0</color> <!-- Light Pink -->
 </resources>

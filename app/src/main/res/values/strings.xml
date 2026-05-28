@@ -1,30 +1,74 @@
 <resources>
-    <string name="app_name">Theotokos</string>
-    <string name="title_activity_agbya">Agbya</string>
-    <string name="dummy_button">Dummy Button</string>
-    <string name="dummy_content">DUMMY\nCONTENT</string>
-    <string name="userName">أسم المستخدم</string>
+    <string name="app_name">مدرسة ثيؤطوكوس</string>
+    <string name="title_activity_agbya">الأجبية</string>
+    <string name="dummy_button">زر وهمي</string>
+    <string name="dummy_content">محتوى وهمي</string>
+    <string name="userName">اسم المستخدم</string>
     <string name="password">كلمة المرور</string>
-    <!-- to toggle the open close button of the navigation drawer -->
-    <string name="nav_open">Open</string>
-    <string name="nav_close">Close</string>
+    <string name="nav_open">فتح</string>
+    <string name="nav_close">إغلاق</string>
     <string name="sign">تسجيل</string>
-    <string name="pref_category_general">Font</string>
-    <string name="pref_font_size">Font Size</string>
-    <!-- TODO: Remove or change this placeholder text -->
-    <string name="hello_blank_fragment">Hello blank fragment</string>
+    <string name="pref_category_general">الخط</string>
+    <string name="pref_font_size">حجم الخط</string>
     <string name="hymns">ألحان</string>
     <string name="agbya">أجبية</string>
     <string name="taks">طقس</string>
     <string name="coptic">لغة قبطية</string>
     <string name="birthdate">تاريخ الميلاد</string>
     <string name="agbya_title">الأجبية</string>
-    <!-- Strings used for fragments for navigation -->
-    <string name="first_fragment_label">First Fragment</string>
-    <string name="second_fragment_label">Second Fragment</string>
-    <string name="next">Next</string>
-    <string name="previous">Previous</string>
-
     <string name="studentLevel">المرحلة الدراسية</string>
+    <string name="date_label">اليوم</string>
+    <string name="time_label">التاريخ</string>
 
+    <string name="language_category">اللغة</string>
+    <string name="language_selection">اختر اللغة</string>
+    <string name="font_category">الخط</string>
+    <string name="font_size_title">حجم الخط</string>
+    <string name="settings_title">الإعدادات</string>
+    <string name="logout_confirmation">هل تريد تسجيل خروج من التطبيق</string>
+    <string name="yes">نعم</string>
+    <string name="no">لا</string>
+    <string name="profile">الملف الشخصي</string>
+    <string name="logout">تسجيل خروج</string>
+    <string name="attendance">تسجيل حضور</string>
+
+    <string name="first_fragment_label">الواجهة الأولى</string>
+    <string name="second_fragment_label">الواجهة الثانية</string>
+
+    <!-- Signup Localization -->
+    <string name="back">رجوع</string>
+    <string name="member_registration">تسجيل عضو جديد</string>
+    <string name="personal_information">المعلومات الشخصية</string>
+    <string name="full_name">الاسم الكامل</string>
+    <string name="full_name_hint">مثال: كيرلس ثروت</string>
+    <string name="education_level">المستوى التعليمي</string>
+    <string name="select_level">اختر المستوى</string>
+    <string name="date_hint">يوم/شهر/سنة</string>
+    <string name="contact_details">تفاصيل الاتصال</string>
+    <string name="phone_number">رقم الهاتف</string>
+    <string name="phone_hint">+20 (123) 456-7890</string>
+    <string name="residential_address">عنوان السكن</string>
+    <string name="address_hint">اسم الشارع، المدينة، المحافظة...</string>
+    <string name="church_details">تفاصيل الكنيسة</string>
+    <string name="select_church">اختر الكنيسة</string>
+    <string name="church_hint">اسم الكنيسة...</string>
+    <string name="gender_label">النوع</string>
+    <string name="male">ذكر</string>
+    <string name="female">أنثى</string>
+    <string name="signup_policy">بإرسال هذا التسجيل، فإنك توافق على سياسات عضوية كنيستنا وإرشادات خصوصية البيانات.</string>
+    <string name="submit_registration">إرسال التسجيل</string>
+
+
+    <!-- Aspect Ratio for the Banner -->
+    <string name="banner_aspect_ratio">16:9</string>
+    
+    <!-- Banner Image Resources -->
+    <string name="banner_image">صورة البانر</string>
+    <string name="retry">إعادة المحاولة</string>
+
+    <!-- Bottom Navigation -->
+    <string name="nav_home">Home</string>
+    <string name="nav_login">Login</string>
+    <string name="nav_settings">Settings</string>
+    <string name="nav_signout">Sign Out</string>
 </resources>

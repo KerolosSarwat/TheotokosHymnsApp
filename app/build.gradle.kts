@@ -1,33 +1,35 @@
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.google.gms.google.services)
-
-    // If using Crashlytics, uncomment the line below
-     //alias(libs.plugins.firebase.crashlytics)
+    alias(libs.plugins.hilt)
 }
 
 android {
-    namespace = "com.example.theotokos" // Or com.mariam.theotokos - make sure it's correct
-    compileSdk = 34
+    namespace = "com.example.theotokos"
+    compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.mariam.theotokos" // Make sure this is correct
-        minSdk = 24 // Consider raising if you don't need very old device support
-        targetSdk = 34
-        versionCode = 11
-        versionName = "1.1"
+        applicationId = "com.mariam.theotokos"
+        minSdk = 24
+        targetSdk = 35
+        versionCode = 20
+        versionName = "2.0"
+    }
 
-//        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    packaging {
+        jniLibs {
+            useLegacyPackaging = true
+        }
     }
 
     buildTypes {
         debug {
-            isMinifyEnabled = false // Disable for faster debug builds
+            isMinifyEnabled = false
             isDebuggable = true
             isShrinkResources = false
         }
         release {
-            isMinifyEnabled = true // Enable for production builds
+            isMinifyEnabled = true
             isShrinkResources = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
@@ -41,30 +43,30 @@ android {
         targetCompatibility = JavaVersion.VERSION_11
     }
 
-    // Enable View Binding or Data Binding if you are using them
     buildFeatures {
-        viewBinding = true // Or dataBinding true
+        viewBinding = true
     }
+    buildToolsVersion = "35.0.0"
 }
 
 dependencies {
-    // Firebase BOM (Bill of Materials) - MUST BE FIRST
     implementation(platform(libs.firebase.bom))
 
-    // Then, include only the Firebase components you need:
     implementation(libs.firebase.database)
     implementation(libs.firebase.firestore)
     implementation(libs.firebase.auth)
     implementation(libs.firebase.storage)
     implementation(libs.firebase.analytics)
     implementation(libs.firebase.messaging)
-    // If using Crashlytics, uncomment the line below
-    //implementation(libs.firebase.crashlytics)
+    implementation(libs.material.v190)
+    implementation(libs.hilt.android)
+    annotationProcessor(libs.hilt.compiler)
 
-    implementation("com.google.zxing:core:3.4.1")
+    implementation(libs.flexbox)
+
+    implementation(libs.core)
     implementation(libs.zxing.android.embedded)
-    implementation(libs.mhiew.android.pdf.viewer)
-    implementation(libs.work.runtime.v271)
+//    implementation(libs.android.pdf.viewer.v320beta1)
     implementation(libs.guava)
     implementation(libs.gson)
     implementation(libs.appcompat)
@@ -73,12 +75,10 @@ dependencies {
     implementation(libs.constraintlayout)
     implementation(libs.gridlayout)
     implementation(libs.preference)
-    implementation(libs.play.services.base)
-//    implementation(libs.firebase.crashlytics.buildtools)
-//    implementation(libs.material.v1120)
+    implementation(libs.circleindicator)
     implementation(libs.viewpager2)
-    implementation(libs.github.glide) // For image loading
-    annotationProcessor("com.github.bumptech.glide:compiler:4.12.0")
+    implementation(libs.github.glide)
+    annotationProcessor(libs.compiler)
     implementation(libs.picasso)
     implementation(libs.androidsvg)
     implementation (libs.exoplayer)
@@ -88,9 +88,5 @@ dependencies {
     implementation(libs.cardview)
     implementation(libs.navigation.fragment)
     implementation(libs.navigation.ui)
-
-    // Remove or comment out test dependencies unless you are actively using them
-    // testImplementation(libs.junit)
-    // androidTestImplementation(libs.ext.junit)
-    // androidTestImplementation(libs.espresso.core)
+    implementation(libs.work.runtime.v271)
 }

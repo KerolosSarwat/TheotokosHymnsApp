@@ -32,4 +32,10 @@
         android:layout_height="wrap_content"
         android:text="Taks: "
         android:textSize="20sp" />
+    <TextView
+        android:id="@+id/attendanceTextView"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="attendances: "
+        android:textSize="20sp" />
 </LinearLayout>

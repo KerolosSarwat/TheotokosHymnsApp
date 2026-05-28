@@ -1,143 +1,134 @@
 package com.example.theotokos;
 
-import android.content.ContentResolver;
-import android.content.ContentValues;
-import android.net.Uri;
+import android.content.Intent;
 import android.os.Bundle;
-import android.os.Environment;
-import android.provider.MediaStore;
 import android.util.Log;
 import android.view.View;
+import android.widget.ArrayAdapter;
+import android.widget.AutoCompleteTextView;
+import android.widget.ExpandableListView;
 import android.widget.ProgressBar;
 import android.widget.Toast;
 
+import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
+import androidx.lifecycle.ViewModelProvider;
 
-import com.github.barteksc.pdfviewer.PDFView;
-import com.google.firebase.auth.FirebaseAuth;
-import com.google.firebase.auth.FirebaseUser;
-//import com.google.firebase.crashlytics.buildtools.reloc.org.apache.commons.io.IOUtils;
-import com.google.firebase.storage.FirebaseStorage;
-import com.google.firebase.storage.StorageReference;
-import java.io.File;
-import java.io.FileInputStream;
-import java.io.IOException;
-import java.io.OutputStream;
-import java.util.Objects;
+import com.example.theotokos.viewmodel.CopticViewModel;
+
+import java.io.Serializable;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 
-public class CopticActivity extends AppCompatActivity {
+public class CopticActivity extends BaseActivity {
 
-    private PDFView pdfView;
-    private FirebaseAuth auth;
-    private FirebaseUser currentUser;
-    private DataCache dataCache;
+    private final String[] studentLevels = {"حضانة", "أولى و تانية ابتدائى", "ثالثة و رابعة ابتدائى", "خامسة و سادسة ابتدائى", "اعدادى فما فوق"};
     private ProgressBar progressBar;
+    private ExpandableListView expandableListView;
+    private AutoCompleteTextView spStudentLevel;
+    private CustomExpandableListAdapter<Coptic> adapter;
+    private List<String> groupList;
+    private Map<String, List<Coptic>> childMap;
+    private CopticViewModel viewModel;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        //EdgeToEdge.enable(this);
         setContentView(R.layout.activity_coptic);
+        EdgeToEdge.enable(this);
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;
         });
-        Objects.requireNonNull(getSupportActionBar()).hide();
-        pdfView = findViewById(R.id.pdfView);
-        dataCache = DataCache.getInstance(this);
-        progressBar = findViewById(R.id.progressBar);
 
+        if (getSupportActionBar() != null) {
+            getSupportActionBar().hide();
+        }
+
+        viewModel = new ViewModelProvider(this).get(CopticViewModel.class);
+
+        expandableListView = findViewById(R.id.expandableListView);
+        progressBar = findViewById(R.id.progressBar2);
+        spStudentLevel = findViewById(R.id.spStudentLevel);
+
+        setupLevelSpinner();
+        setupObservers();
+
+        expandableListView.setOnChildClickListener((parent, v, groupPosition, childPosition, id) -> {
+            Coptic selectedCopticLesson = adapter.getChild(groupPosition, childPosition);
+            Intent intent = new Intent(this, CopticLetterActivity.class).putExtra("coptic", (Serializable) selectedCopticLesson);
+            startActivity(intent);
+            return true;
+        });
+    }
+
+    private void setupLevelSpinner() {
+        ArrayAdapter<String> levelAdapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_dropdown_item, studentLevels);
+        spStudentLevel.setAdapter(levelAdapter);
+        spStudentLevel.setOnItemClickListener((adapterView, view1, i, l) -> {
+            int levelValue = 0;
+            switch (i) {
+                case 0: levelValue = 0; break;
+                case 1: levelValue = 1; break;
+                case 2: levelValue = 3; break;
+                case 3: levelValue = 5; break;
+                case 4: levelValue = 7; break;
+            }
+            viewModel.loadCopticData(levelValue);
+        });
+    }
+
+    private void setupObservers() {
+        viewModel.copticData.observe(this, copticList -> {
+            if (copticList != null) {
+                prepareData(copticList);
+                adapter = new CustomExpandableListAdapter<>(this, groupList, childMap);
+                expandableListView.setAdapter(adapter);
+            }
+        });
+
+        viewModel.isLoading.observe(this, isLoading -> {
+            progressBar.setVisibility(isLoading ? View.VISIBLE : View.GONE);
+        });
+
+        viewModel.error.observe(this, errorMessage -> {
+            if (errorMessage != null) {
+                Toast.makeText(this, "Error: " + errorMessage, Toast.LENGTH_LONG).show();
+            }
+        });
+    }
+
+    private void prepareData(List<Coptic> copticList) {
+        groupList = new ArrayList<>();
+        childMap = new HashMap<>();
+
+        groupList.add("الترم الأول");
+        groupList.add("الترم الثانى");
+        groupList.add("الترم الثالث");
+
+        try {
+            List<Coptic> firstTermItems = copticList.stream().filter(agb -> agb.getTerm() == 1).collect(Collectors.toList());
+            List<Coptic> secondTermItems = copticList.stream().filter(agb -> agb.getTerm() == 2).collect(Collectors.toList());
+            List<Coptic> thirdTermItems = copticList.stream().filter(agb -> agb.getTerm() == 3).collect(Collectors.toList());
+
+            childMap.put(groupList.get(0), firstTermItems);
+            childMap.put(groupList.get(1), secondTermItems);
+            childMap.put(groupList.get(2), thirdTermItems);
+        } catch (Exception exception) {
+            Log.e("CopticActivity", "prepareData: " + exception.getMessage());
+        }
     }
 
     @Override
-    protected void onResume() {
-        super.onResume();
-        User user = dataCache.getUser();
-        String filename = "Secondary.pdf";
-
-        if(user.getLevel().equals( "حضانة"))
-            filename = "Ners1.pdf";
-        else if(user.getLevel().equals( "أولى ابتدائى") || user.getLevel().equals( "ثانية ابتدائى"))
-            filename = "Primary1.pdf";
-        else if(user.getLevel().equals( "ثالثة ابتدائى") || user.getLevel().equals( "رابعة ابتدائى"))
-            filename = "Primary3.pdf";
-        else if(user.getLevel().equals( "خامسة ابتدائى") || user.getLevel().equals( "سادسة ابتدائى"))
-            filename = "Primary5.pdf";
-        else if(user.getLevel().equals("ثانوى")||user.getLevel().equals("اعدادى")||user.getLevel().equals( "جامعيين و خريجين"))
-            filename = "Secondary.pdf";
-
-        boolean isExists = loadPdfFromLocalStorage(filename);
-
-        if(!isExists) {
-            StorageReference pdfRef = FirebaseStorage.getInstance().getReference().child(filename);
-
-            auth = FirebaseAuth.getInstance();
-            String finalFilename = filename;
-            auth.signInAnonymously().addOnSuccessListener(authResult -> {
-                // Load PDF from Google Storage
-                File localFile = new File(CopticActivity.this.getCacheDir(), finalFilename);
-
-                pdfRef.getFile(localFile).addOnSuccessListener(taskSnapshot -> {
-                    savePdfToLocalStorage(localFile, finalFilename);
-                    pdfView.fromFile(localFile)
-                            .defaultPage(0)
-                            .enableAnnotationRendering(true)
-                            .load();
-                    Toast.makeText(CopticActivity.this, "file downloaded successfully", Toast.LENGTH_SHORT).show();
-                }).addOnProgressListener(taskSnapshot -> {
-                    double progress = (100.0 * taskSnapshot.getBytesTransferred() / taskSnapshot.getTotalByteCount());
-                    // Update the progress bar with the calculated progress
-                    progressBar.setProgress((int) progress);
-                    progressBar.setVisibility(View.VISIBLE);
-                });
-            }).addOnFailureListener(e -> Toast.makeText(CopticActivity.this, e.getMessage(), Toast.LENGTH_SHORT).show());
-        }
-
-    }
-    private void savePdfToLocalStorage(File pdfFile, String filename) {
-        ContentResolver resolver = getContentResolver();
-        ContentValues contentValues = new ContentValues();
-        contentValues.put(MediaStore.MediaColumns.DISPLAY_NAME, filename); // Replace with your desired file name
-        contentValues.put(MediaStore.MediaColumns.MIME_TYPE, "application/pdf");
-        contentValues.put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS);
-
-        Uri uri = null;
-        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
-            uri = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, contentValues);
-        }
-        if (uri != null) {
-            try (OutputStream outputStream = resolver.openOutputStream(uri)) {
-                FileInputStream inputStream = new FileInputStream(pdfFile);
-//                IOUtils.copy(inputStream, outputStream);
-            } catch (IOException e) {
-                Toast.makeText(this, e.getMessage(), Toast.LENGTH_SHORT).show();
-            }
-        } else {
-
-            Toast.makeText(this, "Failed to download PDF", Toast.LENGTH_SHORT).show();
-        }
-    }
-    private boolean loadPdfFromLocalStorage(String filename) {
-        String filePath = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS) + "/"+filename; // Replace with the actual file path
-
-        File pdfFile = new File(filePath);
-
-        if (pdfFile.exists()) {
-            // Load the PDF directly into the PDFView
-            pdfView.fromFile(pdfFile)
-                    .defaultPage(0)
-                    .enableAnnotationRendering(true)
-                    .load();
-            return true;
-        } else {
-            Toast.makeText(this, "PDF not Downloaded", Toast.LENGTH_SHORT).show();
-            return false;
-            // Handle case where file doesn't exist (optional)
-            // You can display a message or offer to download the PDF
-        }
+    protected int getNavigationMenuItemId() {
+        return R.id.nav_home;
     }
 }

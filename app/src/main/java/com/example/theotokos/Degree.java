@@ -1,9 +1,10 @@
 package com.example.theotokos;
 
 import androidx.annotation.Keep;
+import java.io.Serializable;
 
 @Keep
-public class Degree {
+public class Degree implements Serializable {
     private Term firstTerm;
     private Term secondTerm;
     private Term thirdTerm;

@@ -2,27 +2,22 @@ package com.example.theotokos;
 
 import android.annotation.SuppressLint;
 import android.app.Dialog;
+import android.content.Intent;
 import android.graphics.Bitmap;
-import android.graphics.Color;
+import android.net.Uri;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.View;
 import android.widget.Button;
-import android.widget.ImageButton;
 import android.widget.ImageView;
+import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import androidx.activity.EdgeToEdge;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
-import androidx.recyclerview.widget.RecyclerView;
-import androidx.viewpager2.widget.ViewPager2;
-import com.google.android.material.tabs.TabLayout;
-import com.google.android.material.tabs.TabLayoutMediator;
+import androidx.core.content.ContextCompat;
+
 import com.google.firebase.database.DataSnapshot;
 import com.google.firebase.database.DatabaseError;
 import com.google.firebase.database.DatabaseReference;
@@ -30,67 +25,172 @@ import com.google.firebase.database.FirebaseDatabase;
 import com.google.firebase.database.ValueEventListener;
 import com.google.zxing.BarcodeFormat;
 import com.google.zxing.WriterException;
-import com.google.zxing.common.BitMatrix;
-import com.google.zxing.qrcode.QRCodeWriter;
 import com.journeyapps.barcodescanner.BarcodeEncoder;
+
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
-public class ProfileActivity extends AppCompatActivity {
+public class ProfileActivity extends BaseActivity {
 
+    private static final String KEY_USER_DATA = "user_data";
     private DataCache dataCache;
     private User user;
-    private TabLayout tabLayout;
-    private ViewPager2 viewPager;
-    private TermsPagerAdapter pagerAdapter;
     private TextView fullName, phone, code, address, church, birthdate, schoolLevel;
-    ImageButton qrButton;
+    private DatabaseReference userRef;
+    private ValueEventListener userListener;
+    private String studentCode;
+    private AppConfig appConfig;
+
+    private TextView tvTerm1, tvTerm2, tvTerm3;
+    private TextView tvHymnsPercent, tvTaksPercent, tvCopticPercent, tvAgbyaPercent, tvAttendancePercent, tvTotalPercent;
+    private ProgressBar pbHymns, pbTaks, pbCoptic, pbAgbya;
+
+    private List<Attendance> attendanceTerm1 = new ArrayList<>();
+    private List<Attendance> attendanceTerm2 = new ArrayList<>();
+    private List<Attendance> attendanceTerm3 = new ArrayList<>();
+    private int selectedTerm = 1;
 
     @SuppressLint("MissingInflatedId")
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        EdgeToEdge.enable(this);
         setContentView(R.layout.activity_profile);
-//        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
-//            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-//            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
-//            return insets;
-//        });
-        tabLayout = findViewById(R.id.termsTabs);
-        viewPager = findViewById(R.id.viewPager);
-        fullName = findViewById(R.id.fullnameTextView);
-        phone = findViewById(R.id.phoneTextView);
-        address = findViewById(R.id.AddressTextView);
-        church = findViewById(R.id.churchTextView);
-        birthdate = findViewById(R.id.birthdateTextView);
-        schoolLevel = findViewById(R.id.levelTextView);
-        qrButton = findViewById(R.id.QrButton);
-        code = findViewById(R.id.codeTextView);
-
 
         dataCache = DataCache.getInstance(this);
+        appConfig = dataCache.getConfig();
+        if (appConfig != null) {
+            selectedTerm = appConfig.getCurrentTermValue();
+        }
+        studentCode = getIntent().getStringExtra("student_code");
+
+        initializeViews();
+        setupTermTabs();
         if (getSupportActionBar() != null) {
             getSupportActionBar().hide();
+        }
+
+        if (savedInstanceState != null) {
+            user = (User) savedInstanceState.getSerializable(KEY_USER_DATA);
         }
     }
 
     @Override
     protected void onResume() {
         super.onResume();
-        user = dataCache.getUser();
-
-        // Replace with your method to get the Degree object
-        if (NetworkUtils.isNetworkConnected(this))
-        {
-            DatabaseReference usersRef = FirebaseDatabase.getInstance().getReference("users").child(user.getCode());
-            try {
-                usersRef.get().addOnCompleteListener(task -> dataCache.saveUser(task.getResult().getValue(User.class)));
-            }catch (Exception ex){
-                Log.e("onCreate: ", ex.getMessage());
+        fetchConfigRealtime();
+        if (studentCode != null) {
+            fetchStudentData(studentCode);
+        } else {
+            user = dataCache.getUser();
+            if (user != null) {
+                updateUserUI(user);
+                setupRealtimeSync();
+                loadAttendanceHistory();
             }
         }
 
+        phone.setOnClickListener(v -> {
+            if (user != null && user.getPhoneNumber() != null && !user.getPhoneNumber().isEmpty()) {
+                Intent intent = new Intent(Intent.ACTION_DIAL);
+                intent.setData(Uri.parse("tel:" + user.getPhoneNumber()));
+                startActivity(intent);
+            }
+        });
+    }
+
+    private void fetchConfigRealtime() {
+        FirebaseDatabase.getInstance().getReference("config")
+                .addValueEventListener(new ValueEventListener() {
+                    @Override
+                    public void onDataChange(@NonNull DataSnapshot snapshot) {
+                        AppConfig config = snapshot.getValue(AppConfig.class);
+                        if (config != null) {
+                            appConfig = config;
+                            dataCache.saveConfig(config);
+                            updateDegreesUI();
+                        }
+                    }
+                    @Override
+                    public void onCancelled(@NonNull DatabaseError error) {}
+                });
+    }
+
+    private void fetchStudentData(String code) {
+        FirebaseDatabase.getInstance().getReference("users").child(code)
+                .addValueEventListener(new ValueEventListener() {
+                    @Override
+                    public void onDataChange(@NonNull DataSnapshot snapshot) {
+                        User student = snapshot.getValue(User.class);
+                        if (student != null) {
+                            user = student;
+                            updateUserUI(user);
+                            loadAttendanceHistory();
+                        }
+                    }
+
+                    @Override
+                    public void onCancelled(@NonNull DatabaseError error) {
+                        Toast.makeText(ProfileActivity.this, "Error: " + error.getMessage(), Toast.LENGTH_SHORT).show();
+                    }
+                });
+    }
+
+    private void initializeViews() {
+        fullName = findViewById(R.id.fullnameTextView);
+        phone = findViewById(R.id.phoneTextView);
+        address = findViewById(R.id.AddressTextView);
+        church = findViewById(R.id.churchTextView);
+        birthdate = findViewById(R.id.birthdateTextView);
+        schoolLevel = findViewById(R.id.levelTextView);
+        code = findViewById(R.id.codeTextView);
+
+        tvTerm1 = findViewById(R.id.tvTerm1);
+        tvTerm2 = findViewById(R.id.tvTerm2);
+        tvTerm3 = findViewById(R.id.tvTerm3);
+
+        tvHymnsPercent = findViewById(R.id.tvHymnsPercent);
+        tvTaksPercent = findViewById(R.id.tvTaksPercent);
+        tvCopticPercent = findViewById(R.id.tvCopticPercent);
+        tvAgbyaPercent = findViewById(R.id.tvAgbyaPercent);
+        tvAttendancePercent = findViewById(R.id.tvAttendancePercent);
+        tvTotalPercent = findViewById(R.id.tvTotalPercent);
+
+        pbHymns = findViewById(R.id.pbHymns);
+        pbTaks = findViewById(R.id.pbTaks);
+        pbCoptic = findViewById(R.id.pbCoptic);
+        pbAgbya = findViewById(R.id.pbAgbya);
+    }
+
+    private void setupTermTabs() {
+        tvTerm1.setOnClickListener(v -> selectTerm(1));
+        tvTerm2.setOnClickListener(v -> selectTerm(2));
+        tvTerm3.setOnClickListener(v -> selectTerm(3));
+        updateTermTabsUI();
+    }
+
+    private void selectTerm(int term) {
+        selectedTerm = term;
+        updateTermTabsUI();
+        updateDegreesUI();
+    }
+
+    private void updateTermTabsUI() {
+        tvTerm1.setBackgroundResource(selectedTerm == 1 ? R.drawable.rounded_corner : 0);
+        tvTerm1.setBackgroundTintList(selectedTerm == 1 ? ContextCompat.getColorStateList(this, R.color.white) : null);
+        tvTerm1.setTextColor(selectedTerm == 1 ? ContextCompat.getColor(this, R.color.dark_red) : ContextCompat.getColor(this, R.color.text_secondary));
+
+        tvTerm2.setBackgroundResource(selectedTerm == 2 ? R.drawable.rounded_corner : 0);
+        tvTerm2.setBackgroundTintList(selectedTerm == 2 ? ContextCompat.getColorStateList(this, R.color.white) : null);
+        tvTerm2.setTextColor(selectedTerm == 2 ? ContextCompat.getColor(this, R.color.dark_red) : ContextCompat.getColor(this, R.color.text_secondary));
+
+        tvTerm3.setBackgroundResource(selectedTerm == 3 ? R.drawable.rounded_corner : 0);
+        tvTerm3.setBackgroundTintList(selectedTerm == 3 ? ContextCompat.getColorStateList(this, R.color.white) : null);
+        tvTerm3.setTextColor(selectedTerm == 3 ? ContextCompat.getColor(this, R.color.dark_red) : ContextCompat.getColor(this, R.color.text_secondary));
+    }
+
+    void updateUserUI(User user) {
         fullName.setText(user.getFullName());
         code.setText(user.getCode());
         phone.setText(user.getPhoneNumber());
@@ -99,69 +199,116 @@ public class ProfileActivity extends AppCompatActivity {
         birthdate.setText(user.getBirthdate());
         schoolLevel.setText(user.getLevel());
 
-        try {
-            Degree degree = user.getDegree();
-            setupViewPager(degree);
-            qrButton.setOnClickListener(v -> showQRCodeDialog(user.getCode()));
-//            fetchAttendance();
-        }catch (Exception ex){
-            Log.e("onResume: ", ex.getMessage());
-            Toast.makeText(this, ex.getMessage(), Toast.LENGTH_SHORT).show();
+        updateDegreesUI();
+    }
+
+    private void updateDegreesUI() {
+        if (user == null || appConfig == null || appConfig.getDegrees() == null) {
+            Log.e("ProfileActivity", "User or Config is null");
+            return;
         }
 
-    }
+        Term termData = null;
 
-    private void setupViewPager(Degree degree) {
-        pagerAdapter = new TermsPagerAdapter(ProfileActivity.this, degree);
-        viewPager.setAdapter(pagerAdapter);
-
-        new TabLayoutMediator(tabLayout, viewPager, (tab, position) -> {
-
-            switch (position) {
-                case 0:
-//                    tabLayout.getTabAt(0).setText("الترم الأول ("+ user.getDegree().getFirstTerm().getResult()+")");
-
-                    tab.setText("الترم الأول ("+ user.getDegree().getFirstTerm().getResult()+")");
-                    break;
-                case 1:
-//                    tabLayout.getTabAt(1).setText("الترم الثانى ("+ user.getDegree().getSecondTerm().getResult()+")");
-
-                    tab.setText("الترم الثانى ("+ user.getDegree().getSecondTerm().getResult()+")");
-                    break;
-                case 2:
-//                    tabLayout.getTabAt(2).setText("الترم الثالث ("+ user.getDegree().getThirdTerm().getResult()+")");
-
-                    tab.setText("الترم الثالث ("+ user.getDegree().getThirdTerm().getResult()+")");
-                    break;
+        if (user.getDegree() != null) {
+            switch (selectedTerm) {
+                case 1: termData = user.getDegree().getFirstTerm(); break;
+                case 2: termData = user.getDegree().getSecondTerm(); break;
+                case 3: termData = user.getDegree().getThirdTerm(); break;
             }
-        }).attach();
+        }
+
+        if (termData == null) termData = new Term();
+
+        AppConfig.DegreesConfig maxDegrees = appConfig.getDegrees();
+        
+        float hymnsPct = maxDegrees.getHymns() > 0 ? (termData.getHymns() / maxDegrees.getHymns()) * 100 : 0;
+        float taksPct = maxDegrees.getTaks() > 0 ? (termData.getTaks() / maxDegrees.getTaks()) * 100 : 0;
+        float copticPct = maxDegrees.getCoptic() > 0 ? (termData.getCoptic() / maxDegrees.getCoptic()) * 100 : 0;
+        float agbyaPct = maxDegrees.getAgbya() > 0 ? (termData.getAgbya() / maxDegrees.getAgbya()) * 100 : 0;
+
+        List<Attendance> currentAttendance = (selectedTerm == 1) ? attendanceTerm1 : (selectedTerm == 2) ? attendanceTerm2 : attendanceTerm3;
+        float attendanceScore = appConfig.calculateAttendanceDegree(currentAttendance.size(), selectedTerm);
+        float attendancePct = maxDegrees.getAttendance() > 0 ? (attendanceScore / maxDegrees.getAttendance()) * 100 : 0;
+
+        float totalEarned = termData.getHymns() + termData.getTaks() + termData.getCoptic() + termData.getAgbya() + attendanceScore;
+        float totalMax = maxDegrees.getHymns() + maxDegrees.getTaks() + maxDegrees.getCoptic() + maxDegrees.getAgbya() + maxDegrees.getAttendance();
+        float totalPct = totalMax > 0 ? (totalEarned / totalMax) * 100 : 0;
+
+        tvHymnsPercent.setText(String.format(Locale.getDefault(), "%.1f%%", hymnsPct));
+        pbHymns.setProgress((int) hymnsPct);
+
+        tvTaksPercent.setText(String.format(Locale.getDefault(), "%.1f%%", taksPct));
+        pbTaks.setProgress((int) taksPct);
+
+        tvCopticPercent.setText(String.format(Locale.getDefault(), "%.1f%%", copticPct));
+        pbCoptic.setProgress((int) copticPct);
+
+        tvAgbyaPercent.setText(String.format(Locale.getDefault(), "%.1f%%", agbyaPct));
+        pbAgbya.setProgress((int) agbyaPct);
+
+        tvAttendancePercent.setText(String.format(Locale.getDefault(), "%.1f%%", attendancePct));
+        tvTotalPercent.setText(String.format(Locale.getDefault(), "%.1f%%", totalPct));
     }
-    public void generateQRCode(String data) {
-        try {
-            int size = 512; // Adjust the size as needed
-            BitMatrix matrix = new QRCodeWriter().encode(data, BarcodeFormat.QR_CODE, size, size);
-            Bitmap bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888);
-            for (int x = 0; x < size; x++) {
-                for (int y = 0; y < size; y++) {
-                    bitmap.setPixel(x, y, matrix.get(x, y) ? Color.BLACK : Color.WHITE);
+
+    private void setupRealtimeSync() {
+        if (user == null || user.getCode() == null) return;
+        userRef = FirebaseDatabase.getInstance().getReference("users").child(user.getCode());
+        userListener = new ValueEventListener() {
+            @Override
+            public void onDataChange(@NonNull DataSnapshot snapshot) {
+                User updatedUser = snapshot.getValue(User.class);
+                if (updatedUser != null) {
+                    user = updatedUser;
+                    updateUserUI(user);
+                    dataCache.saveUser(user);
+                    loadAttendanceHistory();
                 }
             }
-            // Display the bitmap in an ImageView
-//            qrCodeImageView.setImageBitmap(bitmap);
-        } catch (WriterException e) {
-            e.printStackTrace();
-        }
+            @Override
+            public void onCancelled(@NonNull DatabaseError error) {}
+        };
+        userRef.addValueEventListener(userListener);
+    }
+
+    private void loadAttendanceHistory() {
+        if (user == null || user.getCode() == null) return;
+        DatabaseReference attRef = FirebaseDatabase.getInstance().getReference("attendance").child(user.getCode());
+        attRef.addValueEventListener(new ValueEventListener() {
+            @Override
+            public void onDataChange(@NonNull DataSnapshot dataSnapshot) {
+                attendanceTerm1.clear();
+                attendanceTerm2.clear();
+                attendanceTerm3.clear();
+
+                for (DataSnapshot snapshot : dataSnapshot.getChildren()) {
+                    Attendance attendance = snapshot.getValue(Attendance.class);
+                    if (attendance != null && attendance.getDate() != null) {
+                        int term = attendance.getTerm();
+                        // If term is not set or 0, try to determine it from date for legacy data
+                        if (term <= 0 && appConfig != null) {
+                            term = appConfig.getTermForDate(attendance.getDate());
+                        }
+                        
+                        switch (term) {
+                            case 1: attendanceTerm1.add(attendance); break;
+                            case 2: attendanceTerm2.add(attendance); break;
+                            case 3: attendanceTerm3.add(attendance); break;
+                        }
+                    }
+                }
+                updateDegreesUI();
+            }
+            @Override
+            public void onCancelled(@NonNull DatabaseError databaseError) {}
+        });
     }
 
     private void showQRCodeDialog(String qrCodeContent) {
-        // Create a dialog
         Dialog dialog = new Dialog(this);
         dialog.setContentView(R.layout.dialog_qr_code);
-
         ImageView qrCodeImage = dialog.findViewById(R.id.qr_code_image);
         Button closeButton = dialog.findViewById(R.id.close_button);
-
-        // Generate QR code
         try {
             BarcodeEncoder barcodeEncoder = new BarcodeEncoder();
             Bitmap bitmap = barcodeEncoder.encodeBitmap(qrCodeContent, BarcodeFormat.QR_CODE, 600, 600);
@@ -169,39 +316,25 @@ public class ProfileActivity extends AppCompatActivity {
         } catch (WriterException e) {
             e.printStackTrace();
         }
-
-        // Set close button listener
         closeButton.setOnClickListener(v -> dialog.dismiss());
-
-        // Show the dialog
         dialog.show();
     }
-    public void fetchAttendance(){
 
-        String userId = user.getCode();
-        //List<String> attendanceDates = new ArrayList<>();
+    @Override
+    protected void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putSerializable(KEY_USER_DATA, (Serializable) user);
+    }
 
-        DatabaseReference attendanceRef = FirebaseDatabase.getInstance().getReference("attendance").child(userId);
-        attendanceRef.addListenerForSingleValueEvent(new ValueEventListener() {
-            @SuppressLint({"NotifyDataSetChanged", "SetTextI18n"})
-            @Override
-            public void onDataChange(@NonNull DataSnapshot snapshot) {
-                if (snapshot.exists())
-                {
-                    int count = 0;
-                    for (DataSnapshot childSnapshot : snapshot.getChildren()) {
-                        //attendanceDates.add(childSnapshot.getKey());
-                        count++;
-                    }
-                    TextView attendanceCount= findViewById(R.id.attendanceCount);
-                    attendanceCount.setText(""+count);
-                }
-            }
-
-            @Override
-            public void onCancelled(@NonNull DatabaseError error) {
-
-            }
-        });
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        if (userRef != null && userListener != null) {
+            userRef.removeEventListener(userListener);
+        }
+    }
+    @Override
+    protected int getNavigationMenuItemId() {
+        return R.id.nav_login;
     }
 }

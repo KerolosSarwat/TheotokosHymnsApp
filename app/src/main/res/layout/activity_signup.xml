@@ -1,244 +1,405 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#EFEFE5"
-
-    android:theme="@style/Theme.MaterialComponents.Light"
+    android:background="#FDF8F8"
+    android:layoutDirection="rtl"
     tools:context=".SignupActivity">
 
-    <ScrollView
+    <com.google.android.material.appbar.AppBarLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@android:color/transparent"
+        app:elevation="0dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="?attr/actionBarSize"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="16dp">
+
+            <TextView
+                android:id="@+id/tvBack"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:drawablePadding="8dp"
+                android:fontFamily="@font/cairo"
+                android:gravity="center"
+                android:text="رجوع"
+                android:textColor="#6F0303"
+                android:textSize="16sp"
+                android:textStyle="bold"
+                app:drawableStartCompat="@drawable/outline_arrow_back_24"
+                app:drawableTint="#6F0303" />
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:fontFamily="@font/cairo"
+                android:gravity="center"
+                android:text="تسجيل عضو جديد"
+                android:textColor="#6F0303"
+                android:textSize="18sp"
+                android:textStyle="bold" />
+
+            <View
+                android:layout_width="48dp"
+                android:layout_height="48dp" />
+        </LinearLayout>
+    </com.google.android.material.appbar.AppBarLayout>
+
+    <androidx.core.widget.NestedScrollView
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:layout_marginStart="8dp"
-        android:layout_marginTop="8dp"
-        android:layout_marginEnd="8dp"
-        android:layout_marginBottom="8dp"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent">
+        android:clipToPadding="false"
+        android:paddingBottom="100dp"
+        app:layout_behavior="@string/appbar_scrolling_view_behavior">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical">
+            android:orientation="vertical"
+            android:padding="20dp">
+
+            <!-- Progress Indicator -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="24dp"
+                android:orientation="horizontal">
+                <View android:layout_width="0dp" android:layout_height="6dp" android:layout_weight="1" android:background="#6F0303" android:layout_marginEnd="4dp" />
+                <View android:layout_width="0dp" android:layout_height="6dp" android:layout_weight="1" android:background="#E0E0E0" android:layout_marginEnd="4dp" />
+                <View android:layout_width="0dp" android:layout_height="6dp" android:layout_weight="1" android:background="#E0E0E0" />
+            </LinearLayout>
+
+            <!-- Section 1: Personal Information -->
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:cardBackgroundColor="@color/white"
+                app:cardCornerRadius="16dp"
+                app:cardElevation="0dp"
+                app:strokeWidth="0dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="20dp">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:drawablePadding="12dp"
+                        android:fontFamily="@font/cairo"
+                        android:text="المعلومات الشخصية"
+                        android:textColor="#6F0303"
+                        android:textSize="14sp"
+                        android:textStyle="bold"
+                        app:drawableStartCompat="@drawable/baseline_person_24"
+                        app:drawableTint="#6F0303" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="16dp"
+                        android:text="الاسم الكامل"
+                        android:textColor="#546E7A"
+                        android:textSize="12sp"
+                        android:textStyle="bold" />
+
+                    <EditText
+                        android:id="@+id/etFullName"
+                        android:layout_width="match_parent"
+                        android:layout_height="52dp"
+                        android:layout_marginTop="8dp"
+                        android:background="@drawable/edit_text_bg"
+                        android:hint="الأسم بالكامل..."
+                        android:inputType="textPersonName"
+                        android:paddingHorizontal="16dp"
+                        android:textSize="14sp" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="16dp"
+                        android:orientation="horizontal">
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="المستوى التعليمي"
+                                android:textColor="#546E7A"
+                                android:textSize="12sp"
+                                android:textStyle="bold" />
+                            <com.google.android.material.textfield.TextInputLayout
+                                style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="8dp"
+                                app:hintEnabled="false">
+
+                                <AutoCompleteTextView
+                                    android:id="@+id/spStudentLevel"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="52dp"
+                                    android:background="@drawable/edit_text_bg"
+                                    android:hint="اختر المستوى"
+                                    android:inputType="none"
+                                    android:paddingHorizontal="16dp"
+                                    android:textSize="14sp" />
+                            </com.google.android.material.textfield.TextInputLayout>
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="12dp"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="تاريخ الميلاد"
+                                android:textColor="#546E7A"
+                                android:textSize="12sp"
+                                android:textStyle="bold" />
+
+                            <Button
+                                android:id="@+id/btnPickDate"
+                                android:layout_width="match_parent"
+                                android:layout_height="52dp"
+                                android:layout_marginTop="8dp"
+                                android:backgroundTint="#F5F5F5"
+                                android:fontFamily="@font/cairo"
+                                android:insetTop="0dp"
+                                android:insetBottom="0dp"
+                                android:text="يوم/شهر/سنة"
+                                android:textColor="#333333"
+                                android:textSize="14sp"
+                                app:cornerRadius="12dp"
+                                app:icon="@drawable/baseline_date_range_24"
+                                app:iconGravity="end"
+                                app:iconPadding="8dp"
+                                app:iconTint="#757575"
+                                app:strokeColor="#E0E0E0"
+                                app:strokeWidth="1dp" />
+                        </LinearLayout>
+                    </LinearLayout>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- Section 2: Contact Details -->
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                app:cardBackgroundColor="@color/white"
+                app:cardCornerRadius="16dp"
+                app:cardElevation="0dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="20dp">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:drawablePadding="12dp"
+                        android:fontFamily="@font/cairo"
+                        android:text="تفاصيل الاتصال"
+                        android:textColor="#6F0303"
+                        android:textSize="14sp"
+                        android:textStyle="bold"
+                        app:drawableStartCompat="@drawable/baseline_phone_24"
+                        app:drawableTint="#6F0303" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="16dp"
+                        android:text="رقم الهاتف"
+                        android:textColor="#546E7A"
+                        android:textSize="12sp"
+                        android:textStyle="bold" />
+
+                    <EditText
+                        android:id="@+id/etPhone"
+                        android:layout_width="match_parent"
+                        android:layout_height="52dp"
+                        android:layout_marginTop="8dp"
+                        android:background="@drawable/edit_text_bg"
+                        android:hint="+20 (123) 456-7890"
+                        android:inputType="phone"
+                        android:maxLength="11"
+                        android:paddingHorizontal="16dp"
+                        android:textSize="14sp" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="16dp"
+                        android:text="عنوان السكن"
+                        android:textColor="#546E7A"
+                        android:textSize="12sp"
+                        android:textStyle="bold" />
+
+                    <EditText
+                        android:id="@+id/etAddress"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:background="@drawable/edit_text_bg"
+                        android:gravity="top"
+                        android:hint="اسم الشارع، المدينة، المحافظة..."
+                        android:inputType="textMultiLine"
+                        android:minLines="3"
+                        android:padding="16dp"
+                        android:textSize="14sp" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- Section 3: Church Details -->
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                app:cardBackgroundColor="@color/white"
+                app:cardCornerRadius="16dp"
+                app:cardElevation="0dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="20dp">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:drawablePadding="12dp"
+                        android:fontFamily="@font/cairo"
+                        android:text="تفاصيل الكنيسة"
+                        android:textColor="#6F0303"
+                        android:textSize="14sp"
+                        android:textStyle="bold"
+                        app:drawableStartCompat="@drawable/baseline_church_24"
+                        app:drawableTint="#6F0303" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="16dp"
+                        android:text="اختر الكنيسة"
+                        android:textColor="#546E7A"
+                        android:textSize="12sp"
+                        android:textStyle="bold" />
+
+
+                    <com.google.android.material.textfield.TextInputLayout
+                        style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        app:hintEnabled="false">
+
+                        <AutoCompleteTextView
+                            android:id="@+id/spChurch"
+                            android:layout_width="match_parent"
+                            android:layout_height="52dp"
+                            android:background="@drawable/edit_text_bg"
+                            android:hint="اختر الكنيسة"
+                            android:inputType="none"
+                            android:paddingHorizontal="16dp"
+                            android:textSize="14sp" />
+                    </com.google.android.material.textfield.TextInputLayout>
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="16dp"
+                        android:text="النوع"
+                        android:textColor="#546E7A"
+                        android:textSize="12sp"
+                        android:textStyle="bold" />
+
+                    <RadioGroup
+                        android:id="@+id/rgGender"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:orientation="horizontal">
+
+                        <com.google.android.material.radiobutton.MaterialRadioButton
+                            android:id="@+id/rbMale"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:background="@drawable/radio_selector"
+                            android:button="@null"
+                            android:fontFamily="@font/cairo"
+                            android:gravity="center"
+                            android:paddingVertical="10dp"
+                            android:text="ذكر"
+                            android:textColor="@color/radio_text_color" />
+
+                        <com.google.android.material.radiobutton.MaterialRadioButton
+                            android:id="@+id/rbFemale"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="12dp"
+                            android:layout_weight="1"
+                            android:background="@drawable/radio_selector"
+                            android:button="@null"
+                            android:fontFamily="@font/cairo"
+                            android:gravity="center"
+                            android:paddingVertical="10dp"
+                            android:text="أنثى"
+                            android:textColor="@color/radio_text_color" />
+                    </RadioGroup>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
 
             <TextView
-                android:id="@+id/header"
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_gravity="center"
-                android:layout_marginStart="8dp"
-                android:layout_marginTop="8dp"
-                android:layout_marginEnd="8dp"
+                android:layout_marginTop="24dp"
                 android:fontFamily="@font/cairo"
-                android:text="تسجيل جديد"
-                android:textColor="#6F0303"
-                android:textSize="36sp" />
+                android:gravity="center"
+                android:text="برجاء التوجه إلى خدام المدرسة لمعرفة التفاصيل بعد إرسال هذا التسجيل."
+                android:textColor="#90A4AE"
+                android:textSize="11sp" />
 
-            <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/fullnameLayout"
-                style="@style/Widget.Theotokos.TextInputLayout.OutlinedBox"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:layout_marginStart="16dp"
-                android:layout_marginTop="8dp"
-                android:layout_marginEnd="16dp"
-                android:hint="  الأسم رباعى"
-                app:boxStrokeColor="#6F0303"
-                app:shapeAppearance="@style/Rounded"
-                tools:ignore="HardcodedText,RtlHardcoded">
-
-                <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/etFullName"
-                    android:fontFamily="@font/cairo"
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:layout_marginBottom="10dp"
-                    android:alpha="0.7"
-                    android:drawableRight="@drawable/baseline_perm_identity_24"
-                    android:inputType="text"
-                    android:maxLines="1"
-                    android:textColor="@color/black" />
-            </com.google.android.material.textfield.TextInputLayout>
-
-            <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/phoneLayout"
-                style="@style/Widget.Theotokos.TextInputLayout.OutlinedBox"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:hint="  الموبايل"
-                app:shapeAppearance="@style/Rounded"
-                tools:ignore="HardcodedText,RtlHardcoded">
-
-                <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/etPhone"
-                    android:fontFamily="@font/cairo"
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:layout_marginStart="16dp"
-                    android:layout_marginTop="8dp"
-                    android:layout_marginEnd="16dp"
-                    android:layout_marginBottom="10dp"
-                    android:alpha="0.7"
-                    android:drawableRight="@drawable/baseline_phone_24"
-                    android:inputType="phone"
-                    android:maxLines="1"
-                    android:textColor="@color/black" />
-            </com.google.android.material.textfield.TextInputLayout>
-
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnPickDate"
-                style="@style/Widget.Material3.Button.OutlinedButton.Icon"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:layout_marginStart="16dp"
-                android:layout_marginTop="8dp"
-                android:layout_marginEnd="16dp"
-                android:fontFamily="@font/cairo"
-                android:alpha="0.7"
-                android:text="@string/birthdate"
-                android:textSize="16sp"
-                android:textAppearance="@color/black"
-                android:textColor="@color/black"
-                app:icon="@drawable/baseline_date_range_24"
-                app:iconTint="@color/black"
-                app:strokeColor="@color/black_overlay" />
-
-            <RadioGroup
-                android:id="@+id/rgGender"
-                android:layout_width="match_parent"
-                android:layout_height="48dp"
-                android:layout_margin="16dp"
-                android:layout_marginTop="8dp"
-                android:layoutDirection="rtl"
-                android:orientation="horizontal">
-
-                <RadioButton
-                    android:id="@+id/rbFemale"
-                    android:fontFamily="@font/cairo"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="0.25"
-                    android:text="أنثى"
-                    app:layout_constraintTop_toBottomOf="@+id/birthdateLayout" />
-
-                <RadioButton
-                    android:id="@+id/rbMale"
-                    android:fontFamily="@font/cairo"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="0.25"
-                    android:text="ذكر"
-                    app:layout_constraintTop_toBottomOf="@+id/birthdateLayout" />
-
-            </RadioGroup>
-
-            <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/addressLayout"
-                style="@style/Widget.Theotokos.TextInputLayout.OutlinedBox"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="16dp"
-                android:layout_marginTop="8dp"
-                android:layout_marginEnd="16dp"
-                android:hint=" العنوان"
-                app:shapeAppearance="@style/Rounded"
-                tools:ignore="HardcodedText,RtlHardcoded">
-
-                <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/etAddress"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginBottom="10dp"
-                    android:fontFamily="@font/cairo"
-                    android:alpha="0.7"
-                    android:drawableRight="@drawable/baseline_location_pin_24"
-                    android:inputType="text"
-                    android:maxLines="1"
-                    android:textColor="@color/black" />
-            </com.google.android.material.textfield.TextInputLayout>
-
-            <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/churchLayout"
-                style="@style/Widget.Theotokos.TextInputLayout.OutlinedBox"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="16dp"
-                android:layout_marginTop="8dp"
-                android:layout_marginEnd="16dp"
-                android:hint=" الكنيسة"
-                app:shapeAppearance="@style/Rounded"
-                tools:ignore="HardcodedText,RtlHardcoded">
-
-                <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/etChurch"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginBottom="10dp"
-                    android:fontFamily="@font/cairo"
-                    android:alpha="0.7"
-                    android:drawableRight="@drawable/baseline_church_24"
-                    android:inputType="textAutoComplete"
-                    android:maxLines="1"
-                    android:textColor="@color/black" />
-            </com.google.android.material.textfield.TextInputLayout>
-
-
-            <com.google.android.material.textfield.TextInputLayout
-                style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                app:boxCornerRadiusBottomEnd="10dp"
-                app:boxCornerRadiusBottomStart="10dp"
-                app:boxCornerRadiusTopEnd="10dp"
-                app:boxCornerRadiusTopStart="10dp"
-                android:layout_margin="16dp"
-                android:hint="@string/studentLevel">
-
-                <AutoCompleteTextView
-                    android:id="@+id/spStudentLevel"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:fontFamily="@font/cairo"
-                    android:layout_weight="1"
-                    android:inputType="none" />
-            </com.google.android.material.textfield.TextInputLayout>
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnSignup"
-                style="@style/Widget.Theotokos.Button.RedText"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:layout_margin="16dp"
-                android:layout_marginStart="8dp"
-                android:layout_marginTop="18dp"
-                android:layout_marginEnd="8dp"
-                android:elevation="4dp"
-                android:text="تسجيل"
-                android:background="@drawable/rounded_corner"
-                android:textColor="@color/white"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@+id/usernameLayout" />
-
-<!--            <Button-->
-<!--                android:id="@+id/"-->
-<!--                android:layout_width="match_parent"-->
-<!--                android:layout_height="match_parent"-->
-<!--                android:layout_margin="16dp"-->
-<!--                android:layout_marginStart="8dp"-->
-<!--                android:layout_marginTop="18dp"-->
-<!--                android:layout_marginEnd="8dp"-->
-<!--                android:background="#6F0303"-->
-<!--                android:fontFamily="@font/cairo"-->
-<!--                android:text="@string/sign"-->
-<!--                android:textColor="@color/white" />-->
         </LinearLayout>
-    </ScrollView>
+    </androidx.core.widget.NestedScrollView>
 
-</androidx.constraintlayout.widget.ConstraintLayout>
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnSignup"
+        android:layout_width="match_parent"
+        android:layout_height="64dp"
+        android:layout_gravity="bottom"
+        android:layout_margin="20dp"
+        android:backgroundTint="#6F0303"
+        android:fontFamily="@font/cairo"
+        android:text="إرسال التسجيل"
+        android:textSize="16sp"
+        android:textStyle="bold"
+        app:cornerRadius="16dp"
+        app:icon="@drawable/baseline_person_24"
+        app:iconGravity="textStart"
+        app:iconPadding="12dp" />
+
+</androidx.coordinatorlayout.widget.CoordinatorLayout>

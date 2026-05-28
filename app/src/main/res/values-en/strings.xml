@@ -1,0 +1,48 @@
+<resources>
+    <string name="app_name">Theotokos School</string>
+    <string name="title_activity_agbya">Agbya</string>
+    <string name="dummy_button">Dummy Button</string>
+    <string name="dummy_content">Dummy Content</string>
+    <string name="userName">User Name</string>
+    <string name="password">Password</string>
+    <string name="nav_open">Open</string>
+    <string name="nav_close">Close</string>
+    <string name="sign">Sign Up</string>
+    <string name="pref_category_general">Font</string>
+    <string name="pref_font_size">Font Size</string>
+    <string name="hymns">Hymns</string>
+    <string name="agbya">Agbya</string>
+    <string name="taks">Rituals</string>
+    <string name="coptic">Coptic</string>
+    <string name="birthdate">Birth Date</string>
+    <string name="agbya_title">Agbya</string>
+    <string name="studentLevel">Student Level</string>
+    <string name="date_label">Day</string>
+    <string name="time_label">Date</string>
+
+    <string name="language_category">Language</string>
+    <string name="language_selection">Choose Language</string>
+    <string name="font_category">Font</string>
+    <string name="font_size_title">Font Size</string>
+    <string name="settings_title">Settings</string>
+    <string name="logout_confirmation">Do you want to logout from the application?</string>
+    <string name="yes">Yes</string>
+    <string name="no">No</string>
+    <string name="profile">Profile</string>
+    <string name="logout">Logout</string>
+    <string name="attendance">Attendance</string>
+
+
+    <string name="first_fragment_label">First Fragment</string>
+    <string name="second_fragment_label">Second Fragment</string>
+    
+    <!-- Banner Image Resources -->
+    <string name="banner_image">Banner Image</string>
+    <string name="retry">Retry</string>
+
+    <!-- Bottom Navigation -->
+    <string name="nav_home">Home</string>
+    <string name="nav_login">Login</string>
+    <string name="nav_settings">Settings</string>
+    <string name="nav_signout">Sign Out</string>
+</resources>

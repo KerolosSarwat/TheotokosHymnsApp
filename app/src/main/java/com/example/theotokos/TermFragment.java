@@ -34,12 +34,16 @@ import android.widget.TextView;
         TextView copticTextView = view.findViewById(R.id.copticTextView);
         TextView hymnsTextView = view.findViewById(R.id.hymnsTextView);
         TextView taksTextView = view.findViewById(R.id.taksTextView);
+        TextView attendaceTextView = view.findViewById(R.id.attendanceTextView);
+
 
         if (term != null) {
-            agbyaTextView.setText("أجبية: " + term.getAgbya());
-            copticTextView.setText("لغة قبطية: " + term.getCoptic());
-            hymnsTextView.setText("ألحان: " + term.getHymns());
-            taksTextView.setText("الطقس: " + term.getTaks());
+            agbyaTextView.setText("أجبية: " + term.getAgbya() + "/15");
+            copticTextView.setText("لغة قبطية: " + term.getCoptic() + "/20");
+            hymnsTextView.setText("ألحان: " + term.getHymns() + "/30");
+            taksTextView.setText("الطقس: " + term.getTaks() + "/20");
+            attendaceTextView.setText("الغياب: " + term.getAttencance() + "/15");
+
         }
 
         return view;

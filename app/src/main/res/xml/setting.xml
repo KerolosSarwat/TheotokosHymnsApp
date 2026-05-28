@@ -2,15 +2,24 @@
 <PreferenceScreen xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <PreferenceCategory android:title="الخط">
+    <PreferenceCategory android:title="@string/font_category">
 
         <SeekBarPreference
             android:defaultValue="23"
             android:key="font_size"
             android:max="50"
-            android:title="حجم الخط"
+            android:title="@string/font_size_title"
             app:min="20" />
 
+    </PreferenceCategory>
+
+    <PreferenceCategory android:title="@string/language_category">
+        <ListPreference
+            android:defaultValue="ar"
+            android:entries="@array/language_entries"
+            android:entryValues="@array/language_values"
+            android:key="language"
+            android:title="@string/language_selection" />
     </PreferenceCategory>
 
 </PreferenceScreen>

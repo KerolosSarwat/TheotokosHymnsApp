@@ -1,154 +1,254 @@
 package com.example.theotokos;
-import android.content.Intent;
+
+import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.util.Log;
+import android.util.TypedValue;
 import android.view.View;
 import android.widget.ArrayAdapter;
 import android.widget.AutoCompleteTextView;
-import android.widget.ExpandableListView;
 import android.widget.ProgressBar;
-import android.widget.Toast;
+import android.widget.TextView;
 
 import androidx.activity.EdgeToEdge;
+import androidx.activity.OnBackPressedCallback;
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
+import androidx.preference.PreferenceManager;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
-import com.google.firebase.firestore.FirebaseFirestore;
+
+import com.google.android.material.appbar.AppBarLayout;
+import com.google.android.material.appbar.MaterialToolbar;
+import com.google.android.material.tabs.TabLayout;
 import com.google.firebase.firestore.QueryDocumentSnapshot;
+
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
-import java.util.Objects;
 import java.util.stream.Collectors;
 
-public class TaksActivity extends AppCompatActivity {
+public class TaksActivity extends BaseActivity {
 
-    private DataCache dataCache;
-    private ProgressBar progressBar;
-    private ExpandableListView expandableListView;
-    private CustomExpandableListAdapter adapter;
-    private List<String> groupList;
-    private Map<String, List<Taks>> childMap;
+    private static final String KEY_SELECTED_LEVEL = "selected_level";
+    private static final String KEY_SELECTED_TERM = "selected_term";
+    private static final String KEY_IS_DETAILS_VISIBLE = "is_details_visible";
+    private static final String KEY_SELECTED_TAKS_ID = "selected_taks_id";
+
     private String[] studentLevels = {"حضانة", "أولى و تانية ابتدائى", "ثالثة و رابعة ابتدائى", "خامسة و سادسة ابتدائى", "اعدادى فما فوق"};
-    private AutoCompleteTextView spStudentLevel, hymn;
+    private ProgressBar progressBar;
+    private RecyclerView recyclerView;
+    private TaksAdapter adapter;
+    private AutoCompleteTextView spStudentLevel;
+    private TabLayout termTabLayout;
     private String selectedLevel = "";
-    private List<Taks> taksList;
+    private int selectedTerm = 1;
+    private List<Taks> fullTaksList = new ArrayList<>();
+    private List<Taks> filteredTaksList = new ArrayList<>();
+
+    private View detailsView, filterCard;
+    private TextView detailTitle, detailHomework, detailContent, homeworkLabel;
+    private AppBarLayout appBarLayout;
+    private MaterialToolbar toolbar;
+    
+    private String restoredTaksId = "";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_taks);
         EdgeToEdge.enable(this);
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
-            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
-            return insets;
-        });
+
         if (getSupportActionBar() != null) {
             getSupportActionBar().hide();
-        }        dataCache = DataCache.getInstance(this);
-        taksList = new ArrayList<>();
-        expandableListView = findViewById(R.id.expandableListView);
-        progressBar = findViewById(R.id.progressindicator);
-        spStudentLevel = findViewById(R.id.spStudentLevel);
-        ArrayAdapter<String> adapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_dropdown_item , studentLevels);
-        spStudentLevel.setAdapter(adapter);
-    }
+        }
 
-    @Override
-    protected void onResume() {
-        super.onResume();
-        progressBar.setVisibility(View.VISIBLE);
-        expandableListView.setVisibility(View.GONE);
-        spStudentLevel.setOnItemClickListener((adapterView, view1, i, l) -> {
-            selectedLevel = adapterView.getItemAtPosition(i).toString();
-            //User user = dataCache.getUser();
-            switch (selectedLevel) {
-                case "حضانة":
-                    fetchTaksata(0);
-                    break;
-                case  "أولى و تانية ابتدائى":
-                    fetchTaksata(1);
-                    break;
-                case "ثالثة و رابعة ابتدائى":
-                    fetchTaksata(3);
-                    break;
-                case "خامسة و سادسة ابتدائى":
-                    fetchTaksata(5);
-                    break;
-                case  "اعدادى فما فوق":
-                    fetchTaksata(7);
-                    break;
+        initializeViews();
+        setupBackPressed();
+        setupTabs();
+
+        if (savedInstanceState != null) {
+            selectedLevel = savedInstanceState.getString(KEY_SELECTED_LEVEL, "");
+            selectedTerm = savedInstanceState.getInt(KEY_SELECTED_TERM, 1);
+            boolean isDetailsVisible = savedInstanceState.getBoolean(KEY_IS_DETAILS_VISIBLE, false);
+            restoredTaksId = savedInstanceState.getString(KEY_SELECTED_TAKS_ID, "");
+
+            if (!selectedLevel.isEmpty()) {
+                spStudentLevel.setText(selectedLevel, false);
+                fetchTaksData(getLevelFromSelection(selectedLevel));
             }
-        });
-
-        progressBar.setVisibility(View.GONE);
-        expandableListView.setVisibility(View.VISIBLE);
-
-        expandableListView.setOnChildClickListener((parent, v, groupPosition, childPosition, id) -> {
-            // Get the selected Agbya object
-            Taks selectedTaks = (Taks) adapter.getChild(groupPosition, childPosition);
-            Intent intent = new Intent(this, TaksDetailsActivity.class).putExtra("taks", selectedTaks);
-            this.startActivity(intent);
-
-            return true;
-        });
-    }
-
-    private void prepareData() {
-        groupList = new ArrayList<>();
-        childMap = new HashMap<>();
-
-        // Add group headers (terms)
-        groupList.add("الترم الأول");
-        groupList.add("الترم الثانى");
-        groupList.add("الترم الثالث");
-
-        // Add child items for each group
-        try {
-            List<Taks> firstTermItems = taksList.stream().filter(agb -> agb.getTerm() == 1).collect(Collectors.toList());
-            List<Taks> secondTermItems = taksList.stream().filter(agb -> agb.getTerm() == 2).collect(Collectors.toList());
-            List<Taks> thirdTermItems = taksList.stream().filter(agb -> agb.getTerm() == 3).collect(Collectors.toList());
-
-            childMap.put(groupList.get(0), firstTermItems);
-            childMap.put(groupList.get(1), secondTermItems);
-            childMap.put(groupList.get(2), thirdTermItems);
-        }catch (Exception exception){
-            Log.e( "prepareData: ", exception.getMessage());
+            
+            termTabLayout.selectTab(termTabLayout.getTabAt(selectedTerm - 1));
         }
     }
-    private void fetchTaksata(int level) {
-        FirebaseHelper.getTaksDatabase().whereArrayContains("ageLevel", level)
+
+    private void initializeViews() {
+        recyclerView = findViewById(R.id.taksRecyclerView);
+        recyclerView.setLayoutManager(new LinearLayoutManager(this));
+        
+        adapter = new TaksAdapter(filteredTaksList, this);
+        recyclerView.setAdapter(adapter);
+
+        progressBar = findViewById(R.id.progressindicator);
+        spStudentLevel = findViewById(R.id.spStudentLevel);
+        appBarLayout = findViewById(R.id.appBarLayout);
+        termTabLayout = findViewById(R.id.termTabLayout);
+        filterCard = findViewById(R.id.filterCard);
+        toolbar = findViewById(R.id.toolbar);
+
+        detailsView = findViewById(R.id.detailsView);
+        detailTitle = findViewById(R.id.detailTitle);
+        detailHomework = findViewById(R.id.detailHomework);
+        detailContent = findViewById(R.id.detailContent);
+        homeworkLabel = findViewById(R.id.homework);
+
+        ArrayAdapter<String> levelsAdapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_dropdown_item, studentLevels);
+        spStudentLevel.setAdapter(levelsAdapter);
+
+        spStudentLevel.setOnItemClickListener((adapterView, view, i, l) -> {
+            selectedLevel = adapterView.getItemAtPosition(i).toString();
+            int level = getLevelFromSelection(selectedLevel);
+            fetchTaksData(level);
+        });
+    }
+
+    private void setupTabs() {
+        termTabLayout.addTab(termTabLayout.newTab().setText("الترم الأول"));
+        termTabLayout.addTab(termTabLayout.newTab().setText("الترم الثانى"));
+        termTabLayout.addTab(termTabLayout.newTab().setText("الترم الثالث"));
+
+        termTabLayout.addOnTabSelectedListener(new TabLayout.OnTabSelectedListener() {
+            @Override
+            public void onTabSelected(TabLayout.Tab tab) {
+                selectedTerm = tab.getPosition() + 1;
+                filterByTerm(selectedTerm);
+            }
+            @Override public void onTabUnselected(TabLayout.Tab tab) {}
+            @Override public void onTabReselected(TabLayout.Tab tab) {}
+        });
+    }
+
+    private void filterByTerm(int term) {
+        List<Taks> termList = fullTaksList.stream()
+                .filter(t -> t.getTerm() == term)
+                .collect(Collectors.toList());
+        
+        filteredTaksList.clear();
+        filteredTaksList.addAll(termList);
+        adapter.notifyDataSetChanged();
+        
+        if (!restoredTaksId.isEmpty()) {
+            fullTaksList.stream()
+                .filter(t -> t.getTitle().equals(restoredTaksId))
+                .findFirst()
+                .ifPresent(this::showTaksDetails);
+            restoredTaksId = "";
+        }
+    }
+
+    private int getLevelFromSelection(String selection) {
+        switch (selection) {
+            case "حضانة": return 0;
+            case "أولى و تانية ابتدائى": return 1;
+            case "ثالثة و رابعة ابتدائى": return 3;
+            case "خامسة و سادسة ابتدائى": return 5;
+            case "اعدادى فما فوق": return 7;
+            default: return 0;
+        }
+    }
+
+    public void showTaksDetails(Taks taks) {
+        SharedPreferences sharedPreferences = PreferenceManager.getDefaultSharedPreferences(this);
+        int fontSize = SettingsFragment.getFontSize(sharedPreferences);
+
+        detailTitle.setText(taks.getTitle());
+        detailContent.setText(taks.getContent().replace("*", "\n"));
+        detailContent.setTextSize(TypedValue.COMPLEX_UNIT_SP, fontSize);
+
+        if (taks.getHomework() == null || taks.getHomework().isBlank()) {
+            homeworkLabel.setVisibility(View.GONE);
+            detailHomework.setVisibility(View.GONE);
+        } else {
+            homeworkLabel.setVisibility(View.VISIBLE);
+            detailHomework.setVisibility(View.VISIBLE);
+            detailHomework.setText(taks.getHomework().replace("*", "\n"));
+            detailHomework.setTextSize(TypedValue.COMPLEX_UNIT_SP, fontSize);
+        }
+
+        recyclerView.setVisibility(View.GONE);
+        filterCard.setVisibility(View.GONE);
+        termTabLayout.setVisibility(View.GONE);
+        if (toolbar != null) {
+            toolbar.setTitle(taks.getTitle());
+        }
+        appBarLayout.setExpanded(false, true);
+        detailsView.setVisibility(View.VISIBLE);
+    }
+
+    private void setupBackPressed() {
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                if (detailsView.getVisibility() == View.VISIBLE) {
+                    detailsView.setVisibility(View.GONE);
+                    recyclerView.setVisibility(View.VISIBLE);
+                    filterCard.setVisibility(View.VISIBLE);
+                    termTabLayout.setVisibility(View.VISIBLE);
+                    if (toolbar != null) {
+                        toolbar.setTitle(getString(R.string.taks));
+                    }
+                    appBarLayout.setExpanded(true, true);
+                } else {
+                    setEnabled(false);
+                    onBackPressed();
+                }
+            }
+        });
+    }
+
+    private void fetchTaksData(int level) {
+        progressBar.setVisibility(View.VISIBLE);
+        FirebaseHelper.getTaksDatabase().whereArrayContains("ageLevel", level).whereEqualTo("yearNumber", 2)
                 .get()
                 .addOnSuccessListener(queryDocumentSnapshots -> {
-                    taksList.clear();
+                    fullTaksList.clear();
                     for (QueryDocumentSnapshot document : queryDocumentSnapshots) {
                         try {
                             Taks taks = document.toObject(Taks.class);
-                            if (taks != null)
-                                taksList.add(taks);
-
-                        } catch (Exception exception) {
-                            Toast.makeText(this, exception.getMessage(), Toast.LENGTH_SHORT).show();
+                            if (taks != null) fullTaksList.add(taks);
+                        } catch (Exception e) {
+                            Log.e("TaksActivity", "Error parsing Taks: " + e.getMessage());
                         }
                     }
-                    Collections.sort(taksList, (s1, s2) -> {
-                        int num1 = Integer.parseInt(s1.getTitle().split("-")[0].trim());
-                        int num2 = Integer.parseInt(s2.getTitle().split("-")[0].trim());
-                        return Integer.compare(num1, num2);
+                    Collections.sort(fullTaksList, (s1, s2) -> {
+                        try {
+                            int num1 = Integer.parseInt(s1.getTitle().split("-")[0].trim());
+                            int num2 = Integer.parseInt(s2.getTitle().split("-")[0].trim());
+                            return Integer.compare(num1, num2);
+                        } catch (Exception e) { return 0; }
                     });
-                    prepareData();
-                    // Initialize the adapter
-                    adapter = new CustomExpandableListAdapter<Taks>(this, groupList, childMap);
-
-                    // Set the adapter to the ExpandableListView
-                    expandableListView.setAdapter(adapter);
+                    
+                    filterByTerm(termTabLayout.getSelectedTabPosition() + 1);
+                    progressBar.setVisibility(View.GONE);
+                })
+                .addOnFailureListener(e -> {
+                    Log.e("Firestore", "Error getting documents." + e.getMessage());
+                    progressBar.setVisibility(View.GONE);
                 });
+    }
 
+    @Override
+    protected void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putString(KEY_SELECTED_LEVEL, selectedLevel);
+        outState.putInt(KEY_SELECTED_TERM, termTabLayout.getSelectedTabPosition() + 1);
+        outState.putBoolean(KEY_IS_DETAILS_VISIBLE, detailsView.getVisibility() == View.VISIBLE);
+        if (detailsView.getVisibility() == View.VISIBLE) {
+            outState.putString(KEY_SELECTED_TAKS_ID, detailTitle.getText().toString());
+        }
+    }
+    @Override
+    protected int getNavigationMenuItemId() {
+        return R.id.nav_home;
     }
 }

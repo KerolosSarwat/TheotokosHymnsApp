@@ -1,3 +1,13 @@
 <resources>
     <dimen name="fab_margin">16dp</dimen>
+    <integer name="grid_column_count">2</integer>
+    <dimen name="grid_item_image_height">80dp</dimen>
+
+    <!-- Standard Font Sizes -->
+    <dimen name="text_size_h1">24sp</dimen>
+    <dimen name="text_size_h2">20sp</dimen>
+    <dimen name="text_size_h3">18sp</dimen>
+    <dimen name="text_size_body">16sp</dimen>
+    <dimen name="text_size_small">14sp</dimen>
+    <dimen name="text_size_button">16sp</dimen>
 </resources>

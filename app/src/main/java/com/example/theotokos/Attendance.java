@@ -1,19 +1,22 @@
 package com.example.theotokos;
 
 public class Attendance {
-    private String code;
     private String date;
-    private Boolean status;
+    private String status;
+    private int term;
 
-    public Attendance() {
+    public Attendance() {}
+
+    public Attendance(String date, String status, int term) {
+        this.date = date;
+        this.status = status;
+        this.term = term;
     }
 
-    public String getCode() {
-        return code;
-    }
-
-    public void setCode(String code) {
-        this.code = code;
+    public Attendance(String date, String status) {
+        this.date = date;
+        this.status = status;
+        this.term = 1; // Default term
     }
 
     public String getDate() {
@@ -24,11 +27,19 @@ public class Attendance {
         this.date = date;
     }
 
-    public Boolean getStatus() {
+    public String getStatus() {
         return status;
     }
 
-    public void setStatus(Boolean status) {
+    public void setStatus(String status) {
         this.status = status;
+    }
+
+    public int getTerm() {
+        return term;
+    }
+
+    public void setTerm(int term) {
+        this.term = term;
     }
 }

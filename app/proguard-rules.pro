@@ -17,7 +17,7 @@
 -keep public class com.example.theotokos.ViewPagerAdapter { *; }
 -keep interface com.example.theotokos.ViewPagerAdapter$OnAllImagesLoadedListener { *; }
 -keep class com.example.theotokos.DataCache { *; }
-
+-keep class com.example.theotokos.* {*;}
 # Android views and activities
 -keepclassmembers class * extends android.app.Activity {
     public void *(android.view.View);
@@ -34,11 +34,11 @@
 -keepclassmembers class * {
     @android.view.MenuItem <fields>;
 }
-#-keep class com.example.theotokos.** {*;}
-# Uncomment this to preserve the line number information for
-# debugging stack traces.
-#-keepattributes SourceFile,LineNumberTable
 
-# If you keep the line number information, uncomment this to
-# hide the original source file name.
-#-renamesourcefileattribute SourceFile
+# Keep all classes that extend Android components
+-keep public class * extends android.app.Activity
+-keep public class * extends android.app.Application
+-keep public class * extends android.app.Service
+-keep public class * extends android.content.BroadcastReceiver
+-keep public class * extends android.content.ContentProvider
+-keep public class * extends android.view.View

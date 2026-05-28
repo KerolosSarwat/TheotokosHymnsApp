@@ -1,12 +1,12 @@
 package com.example.theotokos;
 
 import androidx.annotation.Keep;
-
-import java.util.ArrayList;
+import com.google.firebase.database.PropertyName;
+import java.io.Serializable;
 import java.util.List;
 
 @Keep
-public class User {
+public class User implements Serializable {
     private String fullName;
     private String phoneNumber;
     private String birthdate;
@@ -16,37 +16,33 @@ public class User {
     private String level;
     private Degree degree;
     public String code;
-    public boolean isPresent;
-    public boolean isAdmin;
-    private List<String> attendanceDates;
+    private boolean admin;
+    private boolean active;
+    private List<String> attendance;
 
     public User() {
         // Default constructor required for Firebase
-        attendanceDates = new ArrayList<>();
+    }
+
+    public User(String fullName, String phoneNumber, String birthdate, String gender, String address, String church, String level, Degree degree, boolean admin, List<String> attendance) {
+        this.fullName = fullName;
+        this.phoneNumber = phoneNumber;
+        this.birthdate = birthdate;
+        this.gender = gender;
+        this.address = address;
+        this.church = church;
+        this.level = level;
+        this.degree = degree;
+        this.admin = admin;
+        this.attendance = attendance;
     }
 
     public boolean isAdmin() {
-        return isAdmin;
+        return admin;
     }
 
     public void setAdmin(boolean admin) {
-        isAdmin = admin;
-    }
-
-    public List<String> getAttendanceDates() {
-        return attendanceDates;
-    }
-
-    public void setAttendanceDates(List<String> attendanceDates) {
-        this.attendanceDates = attendanceDates;
-    }
-
-    public boolean isPresent() {
-        return isPresent;
-    }
-
-    public void setPresent(boolean present) {
-        isPresent = present;
+        this.admin = admin;
     }
 
     public String getFullName() {
@@ -113,35 +109,26 @@ public class User {
         this.code = code;
     }
 
+    @PropertyName("degree")
     public Degree getDegree() { return degree; }
 
+    @PropertyName("degree")
     public void setDegree(Degree degree) {
         this.degree = degree;
     }
 
-    public User(String fullName, String phoneNumber, String birthdate, String gender, String address, String church, String level, Degree degrees) {
-        this.fullName = fullName;
-        this.phoneNumber = phoneNumber;
-        this.birthdate = birthdate;
-        this.gender = gender;
-        this.address = address;
-        this.church = church;
-        this.level = level;
-        this.degree = degrees;
+    public boolean isActive() {
+        return active;
+    }
+    public void setActive(boolean active) {
+        this.active = active;
     }
 
-    public User(String fullName, String phoneNumber, String birthdate, String gender, String address, String church, String username, String level, Degree degrees) {
-        this.fullName = fullName;
-        this.phoneNumber = phoneNumber;
-        this.birthdate = birthdate;
-        this.gender = gender;
-        this.address = address;
-        this.church = church;
-        this.level = level;
-        this.degree = degrees;
-    }
-    public void addAttendanceDate(String date) {
-        attendanceDates.add(date);
+    public List<String> getAttendance() {
+        return attendance;
     }
 
+    public void setAttendance(List<String> attendance) {
+        this.attendance = attendance;
+    }
 }

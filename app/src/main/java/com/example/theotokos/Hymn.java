@@ -11,20 +11,22 @@ public class Hymn{
     private String copticArabicContent;
     private String title;
     private String audio;
+    private int term;
     private List<Integer> ageLevel;
 
     public Hymn() {
         // Default constructor required for Firebase Firestore
     }
 
-    public Hymn(String copticArabicContent, String arabicContent, String copticContent, String title, List<Integer> ageLevel, String audio) {
+    public Hymn(String copticArabicContent, String arabicContent, String copticContent, String title, List<Integer> ageLevel, String audio, int term) {
         this.arabicContent = arabicContent;
         this.copticContent = copticContent;
         this.copticArabicContent = copticArabicContent;
         this.title = title;
         this.ageLevel = ageLevel;
+        this.audio = audio;
+        this.term = term;
     }
-
     public String getArabicContent() {
         return arabicContent;
     }
@@ -71,5 +73,13 @@ public class Hymn{
 
     public void setAudio(String audio) {
         this.audio = audio;
+    }
+
+    public int getTerm() {
+        return term;
+    }
+
+    public void setTerm(int term) {
+        this.term = term;
     }
 }

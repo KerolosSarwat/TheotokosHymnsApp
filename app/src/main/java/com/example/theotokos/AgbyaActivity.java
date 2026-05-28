@@ -1,157 +1,203 @@
 package com.example.theotokos;
 
-import android.content.Intent;
+import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.util.Log;
+import android.util.TypedValue;
 import android.view.View;
 import android.widget.ArrayAdapter;
 import android.widget.AutoCompleteTextView;
-import android.widget.ExpandableListView;
 import android.widget.ProgressBar;
+import android.widget.TextView;
+
 import androidx.activity.EdgeToEdge;
+import androidx.activity.OnBackPressedCallback;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
+import androidx.preference.PreferenceManager;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
+
+import com.google.android.material.appbar.AppBarLayout;
+import com.google.android.material.appbar.MaterialToolbar;
+import com.google.android.material.tabs.TabLayout;
+import com.google.firebase.firestore.QueryDocumentSnapshot;
+
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-import java.util.Objects;
 import java.util.stream.Collectors;
-import com.google.firebase.firestore.QueryDocumentSnapshot;
-import java.util.Map;
-import java.util.HashMap;
 
-public class AgbyaActivity extends AppCompatActivity {
+public class AgbyaActivity extends BaseActivity {
 
-    private DataCache dataCache;
     private String[] studentLevels = {"حضانة", "أولى و تانية ابتدائى", "ثالثة و رابعة ابتدائى", "خامسة و سادسة ابتدائى", "اعدادى فما فوق"};
     private ProgressBar progressBar;
-    private ExpandableListView expandableListView;
-    private AutoCompleteTextView spStudentLevel, hymn;
-    private CustomExpandableListAdapter adapter;
+    private RecyclerView recyclerView;
+    private AgbyaAdapter adapter;
+    private AutoCompleteTextView spStudentLevel;
+    private TabLayout termTabLayout;
     private String selectedLevel = "";
-    private List<String> groupList;
-    private Map<String, List<Agbya>> childMap;
-    private List<Agbya> agbyaList;
+    private List<Agbya> fullAgbyaList = new ArrayList<>();
+    private List<Agbya> filteredAgbyaList = new ArrayList<>();
+
+    private View detailsView, filterCard;
+    private TextView detailTitle, detailDescription, detailContent, prayLabel;
+    private AppBarLayout appBarLayout;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_agbya);
         EdgeToEdge.enable(this);
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
-            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
-            return insets;
-        });
+
         if (getSupportActionBar() != null) {
             getSupportActionBar().hide();
         }
-        agbyaList = new ArrayList<>();
-        expandableListView = findViewById(R.id.expandableListView);
 
-        dataCache = DataCache.getInstance(this);
+        initializeViews();
+        setupBackPressed();
+        setupTabs();
+    }
+
+    private void initializeViews() {
+        recyclerView = findViewById(R.id.agbyaRecyclerView);
+        recyclerView.setLayoutManager(new LinearLayoutManager(this));
+        
+        adapter = new AgbyaAdapter(filteredAgbyaList, this);
+        recyclerView.setAdapter(adapter);
+
         progressBar = findViewById(R.id.progressBar2);
-
         spStudentLevel = findViewById(R.id.spStudentLevel);
-        ArrayAdapter<String> adapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_dropdown_item , studentLevels);
-        spStudentLevel.setAdapter(adapter);
-    }
+        appBarLayout = findViewById(R.id.appBarLayout);
+        termTabLayout = findViewById(R.id.termTabLayout);
+        filterCard = findViewById(R.id.filterCard);
 
-    @Override
-    protected void onResume() {
-        super.onResume();
+        detailsView = findViewById(R.id.detailsView);
+        detailTitle = findViewById(R.id.detailTitle);
+        detailDescription = findViewById(R.id.detailDescription);
+        detailContent = findViewById(R.id.detailContent);
+        prayLabel = findViewById(R.id.pray);
 
-        spStudentLevel.setOnItemClickListener((adapterView, view1, i, l) -> {
+        ArrayAdapter<String> levelsAdapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_dropdown_item, studentLevels);
+        spStudentLevel.setAdapter(levelsAdapter);
+
+        spStudentLevel.setOnItemClickListener((adapterView, view, i, l) -> {
             selectedLevel = adapterView.getItemAtPosition(i).toString();
-            try {
-                //User user = dataCache.getUser();
-                switch (selectedLevel) {
-                    case "حضانة":
-                        fetchAgbyaData(0);
-                        break;
-                    case  "أولى و تانية ابتدائى":
-                        fetchAgbyaData(1);
-                        break;
-                    case "ثالثة و رابعة ابتدائى":
-                        fetchAgbyaData(3);
-                        break;
-                    case "خامسة و سادسة ابتدائى":
-                        fetchAgbyaData(5);
-                        break;
-                    case  "اعدادى فما فوق":
-                        fetchAgbyaData(7);
-                        break;
-                }
-                expandableListView.setOnChildClickListener((parent, v, groupPosition, childPosition, id) -> {
-                    // Get the selected Agbya object
-                    Agbya selectedAgbya = (Agbya) adapter.getChild(groupPosition, childPosition);
-                    Intent intent = new Intent(this, AgbyaDetailsActivity.class).putExtra("agbya", selectedAgbya);
-                    this.startActivity(intent);
-
-                    return true;
-                });
-            }catch (Exception ex){
-                Log.e( "Agbya Activity onResume: ", ex.getMessage());
-            }
+            int level = getLevelFromSelection(selectedLevel);
+            fetchAgbyaData(level, 2);
         });
-
-
-        progressBar.setVisibility(View.INVISIBLE);
     }
-    private void prepareData() {
-        groupList = new ArrayList<>();
-        childMap = new HashMap<>();
 
-        // Add group headers (terms)
-        groupList.add("الترم الأول");
-        groupList.add("الترم الثانى");
-        groupList.add("الترم الثالث");
+    private void setupTabs() {
+        termTabLayout.addTab(termTabLayout.newTab().setText("الترم الأول"));
+        termTabLayout.addTab(termTabLayout.newTab().setText("الترم الثانى"));
+        termTabLayout.addTab(termTabLayout.newTab().setText("الترم الثالث"));
 
-        // Add child items for each group
-        try {
-            List<Agbya> firstTermItems = agbyaList.stream().filter(agb -> agb.getTerm() == 1).collect(Collectors.toList());
-            List<Agbya> secondTermItems = agbyaList.stream().filter(agb -> agb.getTerm() == 2).collect(Collectors.toList());
-            List<Agbya> thirdTermItems = agbyaList.stream().filter(agb -> agb.getTerm() == 3).collect(Collectors.toList());
+        termTabLayout.addOnTabSelectedListener(new TabLayout.OnTabSelectedListener() {
+            @Override
+            public void onTabSelected(TabLayout.Tab tab) {
+                filterByTerm(tab.getPosition() + 1);
+            }
+            @Override public void onTabUnselected(TabLayout.Tab tab) {}
+            @Override public void onTabReselected(TabLayout.Tab tab) {}
+        });
+    }
 
-            childMap.put(groupList.get(0), firstTermItems);
-            childMap.put(groupList.get(1), secondTermItems);
-            childMap.put(groupList.get(2), thirdTermItems);
-        }catch (Exception exception){
-            Log.e( "prepareData: ", exception.getMessage());
+    private void filterByTerm(int term) {
+        List<Agbya> termList = fullAgbyaList.stream()
+                .filter(agb -> agb.getTerm() == term)
+                .collect(Collectors.toList());
+        
+        filteredAgbyaList.clear();
+        filteredAgbyaList.addAll(termList);
+        adapter.notifyDataSetChanged();
+    }
+
+    private int getLevelFromSelection(String selection) {
+        switch (selection) {
+            case "حضانة": return 0;
+            case "أولى و تانية ابتدائى": return 1;
+            case "ثالثة و رابعة ابتدائى": return 3;
+            case "خامسة و سادسة ابتدائى": return 5;
+            case "اعدادى فما فوق": return 7;
+            default: return 0;
         }
     }
 
-    private void fetchAgbyaData(int level) {
-        List<Agbya> list = new ArrayList<>();
-        FirebaseHelper.getAgbyaDatabase().whereArrayContains("ageLevel", level)
+    public void showAgbyaDetails(Agbya agbya) {
+        SharedPreferences sharedPreferences = PreferenceManager.getDefaultSharedPreferences(this);
+        int fontSize = SettingsFragment.getFontSize(sharedPreferences);
+
+        detailTitle.setText(agbya.getTitle());
+        detailContent.setText(agbya.getContent().replace("*", "\n"));
+        detailContent.setTextSize(TypedValue.COMPLEX_UNIT_SP, fontSize);
+
+        if (agbya.getDescription() == null || agbya.getDescription().isBlank()) {
+            prayLabel.setVisibility(View.GONE);
+            detailDescription.setVisibility(View.GONE);
+        } else {
+            prayLabel.setVisibility(View.VISIBLE);
+            detailDescription.setVisibility(View.VISIBLE);
+            detailDescription.setText(agbya.getDescription());
+            detailDescription.setTextSize(TypedValue.COMPLEX_UNIT_SP, fontSize);
+        }
+
+        // UX: Lock the UI to Focus Mode
+        recyclerView.setVisibility(View.GONE);
+        filterCard.setVisibility(View.GONE);
+        termTabLayout.setVisibility(View.GONE);
+//        toolbar.setTitle(agbya.getTitle());
+        appBarLayout.setExpanded(false, true);
+        detailsView.setVisibility(View.VISIBLE);
+    }
+
+    private void setupBackPressed() {
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                if (detailsView.getVisibility() == View.VISIBLE) {
+                    // UX: Restore the UI state
+                    detailsView.setVisibility(View.GONE);
+                    recyclerView.setVisibility(View.VISIBLE);
+                    filterCard.setVisibility(View.VISIBLE);
+                    termTabLayout.setVisibility(View.VISIBLE);
+//                    toolbar.setTitle(getString(R.string.agbya_title));
+                    appBarLayout.setExpanded(true, true);
+                } else {
+                    setEnabled(false);
+                    onBackPressed();
+                }
+            }
+        });
+    }
+
+    private void fetchAgbyaData(int level, int yearNumber) {
+        progressBar.setVisibility(View.VISIBLE);
+        FirebaseHelper.getAgbyaDatabase().whereArrayContains("ageLevel", level).whereEqualTo("yearNumber", yearNumber)
                 .get()
                 .addOnSuccessListener(queryDocumentSnapshots -> {
-                    agbyaList.clear();
+                    fullAgbyaList.clear();
                     for (QueryDocumentSnapshot document : queryDocumentSnapshots) {
                         Agbya agbya = document.toObject(Agbya.class);
-                        if ( agbya != null ) {
-                            agbyaList.add(agbya);
-                        }else {
-                            String documentId = document.getId();
-                            Log.e("Firestore", "Error converting document: " + documentId); // Use your logging mechanism
-                        }
+                        if (agbya != null) fullAgbyaList.add(agbya);
                     }
-                    Collections.sort(agbyaList, (s1, s2) -> {
-                        int num1 = Integer.parseInt(s1.getTitle().split("-")[0].trim());
-                        int num2 = Integer.parseInt(s2.getTitle().split("-")[0].trim());
-                        return Integer.compare(num1, num2);
+                    Collections.sort(fullAgbyaList, (s1, s2) -> {
+                        try {
+                            int num1 = Integer.parseInt(s1.getTitle().split("-")[0].trim());
+                            int num2 = Integer.parseInt(s2.getTitle().split("-")[0].trim());
+                            return Integer.compare(num1, num2);
+                        } catch (Exception e) { return 0; }
                     });
-                    prepareData();
-                    // Initialize the adapter
-                    adapter = new CustomExpandableListAdapter<Agbya>(this, groupList, childMap);
-
-                    // Set the adapter to the ExpandableListView
-                    expandableListView.setAdapter(adapter);
+                    
+                    filterByTerm(termTabLayout.getSelectedTabPosition() + 1);
+                    progressBar.setVisibility(View.GONE);
                 })
                 .addOnFailureListener(e -> {
-                    // Handle errors
                     Log.e("Firestore", "Error getting documents." + e.getMessage());
+                    progressBar.setVisibility(View.GONE);
                 });
+    }
+    @Override
+    protected int getNavigationMenuItemId() {
+        return R.id.nav_home;
     }
 }

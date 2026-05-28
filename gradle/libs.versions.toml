@@ -1,16 +1,23 @@
 [versions]
-agp = "8.10.1"
+agp = "8.13.2"
 androidPdfViewer = "2.0.3"
 androidPdfViewerVersion = "2.8.2"
 androidsvg = "1.4"
+circleindicator = "2.1.6"
+compiler = "5.0.5"
+core = "3.5.4"
 exoplayer = "2.19.1"
 firebaseBom = "33.8.0"
 firebaseMessaging = "24.1.1"
+flexbox = "3.0.0"
 githubAndroidPdfViewer = "3.2.0-beta.1"
 githubAndroidPdfViewerVersion = "3.2.0-beta.3"
 githubGlide = "4.12.0"
+googleMaterial = "1.6.0"
+googleMaterialVersion = "1.9.0"
 gson = "2.10.1"
 guava = "32.1.3-android"
+hilt = "2.48"
 junit = "4.13.2"
 junitVersion = "1.1.5"
 espressoCore = "3.5.1"
@@ -24,7 +31,7 @@ googleGmsGoogleServices = "4.4.2"
 firebaseFirestore = "25.0.0"
 firebaseAuth = "23.0.0"
 firebaseStorage = "21.0.0"
-firebaseCrashlyticsBuildtools = "3.0.2"
+firebaseCrashlyticsBuildtools = "3.0.4"
 materialVersion = "1.12.0"
 picasso = "2.8"
 playServices = "17.0.0"
@@ -38,12 +45,16 @@ navigationFragment = "2.6.0"
 navigationUi = "2.6.0"
 workRuntimeVersion = "2.7.1"
 zxingAndroidEmbedded = "4.3.0"
+firebaseCrashlyticsBuildtoolsVersion = "3.0.4"
 
 [libraries]
 android-pdf-viewer = { module = "com.github.barteksc:android-pdf-viewer", version.ref = "androidPdfViewer" }
 android-pdf-viewer-v282 = { module = "com.github.barteksc:android-pdf-viewer", version.ref = "androidPdfViewerVersion" }
 android-pdf-viewer-v320beta1 = { module = "com.github.barteksc:android-pdf-viewer", version.ref = "githubAndroidPdfViewer" }
 androidsvg = { module = "com.caverock:androidsvg", version.ref = "androidsvg" }
+circleindicator = { module = "me.relex:circleindicator", version.ref = "circleindicator" }
+compiler = { module = "com.github.bumptech.glide:compiler", version.ref = "compiler" }
+core = { module = "com.google.zxing:core", version.ref = "core" }
 exoplayer = { module = "com.google.android.exoplayer:exoplayer", version.ref = "exoplayer" }
 exoplayer-core = { module = "com.google.android.exoplayer:exoplayer-core", version.ref = "exoplayer" }
 exoplayer-dash = { module = "com.google.android.exoplayer:exoplayer-dash", version.ref = "exoplayer" }
@@ -51,9 +62,12 @@ exoplayer-ui = { module = "com.google.android.exoplayer:exoplayer-ui", version.r
 firebase-analytics = { module = "com.google.firebase:firebase-analytics" }
 firebase-bom = { module = "com.google.firebase:firebase-bom", version.ref = "firebaseBom" }
 firebase-messaging = { module = "com.google.firebase:firebase-messaging", version.ref = "firebaseMessaging" }
+flexbox = { module = "com.google.android.flexbox:flexbox", version.ref = "flexbox" }
 github-glide = { module = "com.github.bumptech.glide:glide", version.ref = "githubGlide" }
 gson = { module = "com.google.code.gson:gson", version.ref = "gson" }
 guava = { module = "com.google.guava:guava", version.ref = "guava" }
+hilt-android = { module = "com.google.dagger:hilt-android", version.ref = "hilt" }
+hilt-compiler = { module = "com.google.dagger:hilt-android-compiler", version.ref = "hilt" }
 junit = { group = "junit", name = "junit", version.ref = "junit" }
 ext-junit = { group = "androidx.test.ext", name = "junit", version.ref = "junitVersion" }
 espresso-core = { group = "androidx.test.espresso", name = "espresso-core", version.ref = "espressoCore" }
@@ -68,6 +82,8 @@ firebase-auth = { group = "com.google.firebase", name = "firebase-auth", version
 firebase-storage = { group = "com.google.firebase", name = "firebase-storage", version.ref = "firebaseStorage" }
 firebase-crashlytics-buildtools = { group = "com.google.firebase", name = "firebase-crashlytics-buildtools", version.ref = "firebaseCrashlyticsBuildtools" }
 material-v1120 = { module = "com.google.android.material:material", version.ref = "materialVersion" }
+material-v160 = { module = "com.google.android.material:material", version.ref = "googleMaterial" }
+material-v190 = { module = "com.google.android.material:material", version.ref = "googleMaterialVersion" }
 mhiew-android-pdf-viewer = { module = "com.github.mhiew:android-pdf-viewer", version.ref = "githubAndroidPdfViewerVersion" }
 picasso = { module = "com.squareup.picasso:picasso", version.ref = "picasso" }
 play-services = { module = "com.google.android.gms:play-services", version.ref = "playServices" }
@@ -81,8 +97,10 @@ navigation-fragment = { group = "androidx.navigation", name = "navigation-fragme
 navigation-ui = { group = "androidx.navigation", name = "navigation-ui", version.ref = "navigationUi" }
 work-runtime-v271 = { module = "androidx.work:work-runtime", version.ref = "workRuntimeVersion" }
 zxing-android-embedded = { module = "com.journeyapps:zxing-android-embedded", version.ref = "zxingAndroidEmbedded" }
+#google-firebase-crashlytics-buildtools = { group = "com.google.firebase", name = "firebase-crashlytics-buildtools", version.ref = "firebaseCrashlyticsBuildtoolsVersion" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
 google-gms-google-services = { id = "com.google.gms.google-services", version.ref = "googleGmsGoogleServices" }
+hilt = { id = "com.google.dagger.hilt.android", version.ref = "hilt" }
 

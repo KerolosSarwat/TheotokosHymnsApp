@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/learning_nav_graph"
+    app:startDestination="@id/alphabetFragment">
+
+    <fragment
+        android:id="@+id/alphabetFragment"
+        android:name="com.example.theotokos.AlphabetFragment"
+        android:label="Alphabet"
+        tools:layout="@layout/fragment_alphabet" />
+
+    <fragment
+        android:id="@+id/vocabularyFragment"
+        android:name="com.example.theotokos.VocabularyFragment"
+        android:label="Vocabulary"
+        tools:layout="@layout/fragment_flashcard" />
+
+    <fragment
+        android:id="@+id/sentenceConstructionFragment"
+        android:name="com.example.theotokos.SentenceConstructionFragment"
+        android:label="Sentences"
+        tools:layout="@layout/fragment_sentence_construction" />
+</navigation>

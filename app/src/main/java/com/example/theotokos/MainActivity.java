@@ -1,210 +1,369 @@
 package com.example.theotokos;
+
+import android.Manifest;
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.content.Context;
 import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.util.Log;
 import android.view.MenuItem;
 import android.view.View;
+import android.view.ViewGroup;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
 import android.widget.Toast;
 
+import androidx.activity.EdgeToEdge;
 import androidx.annotation.NonNull;
-import androidx.appcompat.app.AlertDialog;
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.app.ActionBarDrawerToggle;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.app.ActivityCompat;
+import androidx.core.app.NotificationCompat;
+import androidx.core.content.ContextCompat;
 import androidx.viewpager2.widget.ViewPager2;
-import androidx.work.OneTimeWorkRequest;
-import androidx.work.WorkManager;
+
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.google.firebase.firestore.QueryDocumentSnapshot;
+
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 import java.util.Timer;
 import java.util.TimerTask;
-import java.util.concurrent.TimeUnit;
 
-public class MainActivity extends AppCompatActivity implements ViewPagerAdapter.OnAllImagesLoadedListener {
+import dagger.hilt.android.AndroidEntryPoint;
+
+@AndroidEntryPoint
+public class MainActivity extends BaseActivity implements ViewPagerAdapter.OnAllImagesLoadedListener {
 
     private ActionBarDrawerToggle actionBarDrawerToggle;
-    private BottomNavigationView navigationView;
-    private DataCache dataCache;
     private ViewPager2 viewPager;
+    private LinearLayout indicatorLayout;
     private List<String> imageUrls;
     private Timer timer;
-    private View hymnsImageView, agbyaImageView, copticImageView, taksImageView, formView;
+    private View hymnsCard, agbyaCard, copticCard, taksCard, formCard, classesCard;
+    private View searchButton, notificationButton, viewAllLink, attendanceCard;
     private ViewPagerAdapter adapter;
+    private ViewPager2.OnPageChangeCallback pageChangeCallback;
+    private static final int NOTIFICATION_PERMISSION_CODE = 101;
+    private static final String TAG = "MainActivity";
+
+    @Override
+    protected void attachBaseContext(Context newBase) {
+        super.attachBaseContext(LocaleHelper.onAttach(newBase));
+    }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        EdgeToEdge.enable(this);
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_main);
         try {
+            setContentView(R.layout.activity_main);
+            
             if (getSupportActionBar() != null) {
                 getSupportActionBar().hide();
             }
 
-        } catch (Exception e) {
-            throw new RuntimeException(e);
-        }
-        try {
-            Log.e( "onCreate: ", "the main activity const.");
-           var firebase = new FirebaseHelper();
             initializeViews();
-            setupNavigation();
+            requestNotificationPermission();
+            
+            findViewById(android.R.id.content).post(this::adjustBannerAspectRatio);
 
         } catch (Exception e) {
-            Toast.makeText(this, e.getMessage(), Toast.LENGTH_SHORT).show();
-            throw new RuntimeException(e);
+            Log.e(TAG, "Error in onCreate", e);
+            Toast.makeText(this, "حدث خطأ أثناء تشغيل التطبيق", Toast.LENGTH_SHORT).show();
         }
-        }
-
-    private void initializeViews() {
-        hymnsImageView = findViewById(R.id.hymns);
-        agbyaImageView = findViewById(R.id.agbya);
-        copticImageView = findViewById(R.id.coptic);
-        taksImageView = findViewById(R.id.taks);
-        formView = findViewById(R.id.form);
-        navigationView = findViewById(R.id.bottomNavView);
-        viewPager = findViewById(R.id.viewPager);
-        viewPager.setUserInputEnabled(false);
     }
 
-    private void setupNavigation() {
-        navigationView.getMenu().findItem(R.id.nav_logout).setOnMenuItemClickListener(menuItem -> {
-            showLogoutConfirmationDialog();
-            return false;
-        });
+    private void requestNotificationPermission() {
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+                    ActivityCompat.requestPermissions(this, new String[]{Manifest.permission.POST_NOTIFICATIONS}, NOTIFICATION_PERMISSION_CODE);
+                }
+            }
+        } catch (Exception e) {
+            Log.e(TAG, "Error requesting notification permission", e);
+        }
+    }
 
-        navigationView.getMenu().findItem(R.id.nav_settings).setOnMenuItemClickListener(menuItem -> {
-            startActivity(new Intent(MainActivity.this, SettingActivity.class));
-            return false;
-        });
+    private void showSampleHeadsUpNotification() {
+        try {
+            NotificationManager notificationManager = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
+            if (notificationManager == null) return;
+            
+            String channelId = "heads_up_channel";
 
-        navigationView.getMenu().findItem(R.id.nav_profile).setOnMenuItemClickListener(menuItem -> {
-            Intent profileIntent = (dataCache.getUser() == null) ?
-                    new Intent(MainActivity.this, LoginActivity.class) :
-                    new Intent(MainActivity.this, ProfileActivity.class);
-            startActivity(profileIntent);
-            return false;
-        });
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                NotificationChannel channel = new NotificationChannel(
+                        channelId,
+                        "Heads Up Notifications",
+                        NotificationManager.IMPORTANCE_HIGH
+                );
+                channel.setDescription("Shows pop-up notifications");
+                notificationManager.createNotificationChannel(channel);
+            }
 
-        navigationView.getMenu().findItem(R.id.attendance).setOnMenuItemClickListener(menuItem -> {
-            startActivity(new Intent(MainActivity.this, MyClass.class));
-            return true;
-        });
+            NotificationCompat.Builder builder = new NotificationCompat.Builder(this, channelId)
+                    .setSmallIcon(R.drawable.oip)
+                    .setContentTitle(getString(R.string.app_name))
+                    .setContentText("تم تفعيل التنبيهات بنجاح!")
+                    .setPriority(NotificationCompat.PRIORITY_HIGH)
+                    .setDefaults(Notification.DEFAULT_ALL)
+                    .setAutoCancel(true);
+
+            notificationManager.notify(1, builder.build());
+        } catch (Exception e) {
+            Log.e(TAG, "Error showing notification", e);
+        }
+    }
+
+    private void initializeViews() {
+        hymnsCard = findViewById(R.id.hymns_card);
+        agbyaCard = findViewById(R.id.agbya_card);
+        copticCard = findViewById(R.id.coptic_card);
+        taksCard = findViewById(R.id.taks_card);
+        formCard = findViewById(R.id.form_card);
+        classesCard = findViewById(R.id.classes_card);
+        
+        viewPager = findViewById(R.id.viewPager);
+        indicatorLayout = findViewById(R.id.indicatorLayout);
+        
+        searchButton = findViewById(R.id.searchButton);
+        notificationButton = findViewById(R.id.notificationButton);
+        viewAllLink = findViewById(R.id.viewAllLink);
+        attendanceCard = findViewById(R.id.attendanceCard);
+        
+        if (viewPager != null) {
+            viewPager.setUserInputEnabled(false);
+        }
+    }
+
+    @Override
+    protected int getNavigationMenuItemId() {
+        return R.id.nav_home;
     }
 
     @Override
     protected void onResume() {
         super.onResume();
         try {
-
             fetchBannerImages();
-            autoSlideImages();
-            navigationView.getMenu().getItem(0).setChecked(true);
             handleUserLoginStatus();
             setupClickListeners();
         } catch (Exception e) {
-            Toast.makeText(this, e.getMessage(), Toast.LENGTH_LONG).show();
-            throw new RuntimeException(e);
+            Log.e(TAG, "Error in onResume", e);
         }
-
     }
 
     private void handleUserLoginStatus() {
-        dataCache = DataCache.getInstance(this);
-        if (dataCache.getUser() != null && dataCache.getUser().isAdmin()) {
-            navigationView.getMenu().getItem(3).setVisible(true);
-        } else {
-            navigationView.getMenu().getItem(3).setVisible(false);
-            navigationView.getMenu().removeItem(3);
+        try {
+            dataCache = DataCache.getInstance(this);
+            boolean isAdmin = dataCache != null && dataCache.getUser() != null && dataCache.getUser().isAdmin();
+            if (classesCard != null) {
+                classesCard.setVisibility(isAdmin ? View.VISIBLE : View.GONE);
+                attendanceCard.setVisibility(isAdmin ? View.VISIBLE : View.GONE);
+            }
+        } catch (Exception e) {
+            Log.e(TAG, "Error handling user login status", e);
         }
     }
 
     private void setupClickListeners() {
-        formView.setOnClickListener(v -> startActivity(new Intent(MainActivity.this, SignupActivity.class)));
-        hymnsImageView.setOnClickListener(v -> startActivity(new Intent(MainActivity.this, HymnsActivity.class)));
-        agbyaImageView.setOnClickListener(v -> startActivity(new Intent(MainActivity.this, AgbyaActivity.class)));
-        taksImageView.setOnClickListener(v -> startActivity(new Intent(MainActivity.this, TaksActivity.class)));
+        if (hymnsCard != null) hymnsCard.setOnClickListener(v -> safeStartActivity(HymnsActivity.class));
+        if (agbyaCard != null) agbyaCard.setOnClickListener(v -> safeStartActivity(AgbyaActivity.class));
+        if (taksCard != null) taksCard.setOnClickListener(v -> safeStartActivity(TaksActivity.class));
+        if (copticCard != null) copticCard.setOnClickListener(v -> Toast.makeText(v.getContext(),"قريباً", Toast.LENGTH_SHORT).show());
+        
+        if (attendanceCard != null) attendanceCard.setOnClickListener(v -> safeStartActivity(QrCodeScannerActivity.class));
+        if (classesCard != null) classesCard.setOnClickListener(v -> safeStartActivity(ClassesActivity.class));
+        if (formCard != null) formCard.setOnClickListener(v -> safeStartActivity(SignupActivity.class));
+        
+        if (searchButton != null) searchButton.setOnClickListener(v -> handleSearchClick());
+        if (notificationButton != null) notificationButton.setOnClickListener(v -> handleNotificationClick());
+        if (viewAllLink != null) viewAllLink.setOnClickListener(v -> handleViewAllClick());
+    }
+
+    private void safeStartActivity(Class<?> cls) {
+        try {
+            startActivity(new Intent(this, cls));
+        } catch (Exception e) {
+            Log.e(TAG, "Error starting activity: " + cls.getSimpleName(), e);
+            Toast.makeText(this, "تعذر فتح الصفحة المطلوبة", Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private void handleSearchClick() {
+        try {
+            Toast.makeText(this, "البحث قريباً", Toast.LENGTH_SHORT).show();
+        } catch (Exception e) {
+            Log.e(TAG, "Error in handleSearchClick", e);
+        }
+    }
+
+    private void handleNotificationClick() {
+        try {
+            Toast.makeText(this, "لا توجد إشعارات جديدة", Toast.LENGTH_SHORT).show();
+        } catch (Exception e) {
+            Log.e(TAG, "Error in handleNotificationClick", e);
+        }
+    }
+
+    private void handleViewAllClick() {
+        try {
+            Toast.makeText(this, "عرض جميع الأقسام", Toast.LENGTH_SHORT).show();
+        } catch (Exception e) {
+            Log.e(TAG, "Error in handleViewAllClick", e);
+        }
     }
 
     private void autoSlideImages() {
-        if (adapter == null || adapter.getImageUrls() == null || adapter.getImageUrls().isEmpty()) {
-            Log.e("AutoSlide", "Adapter or image list is not initialized");
-            return;
-        }
-
-        final Handler handler = new Handler(Looper.getMainLooper());
-        final Runnable update = () -> {
-            if (viewPager == null || adapter == null) return;
-
-            int currentItem = viewPager.getCurrentItem();
-            int itemCount = adapter.getItemCount();
-
-            if (itemCount == 0) return;
-
-            int nextItem = (currentItem == itemCount - 1) ? 0 : currentItem + 1;
-            viewPager.setCurrentItem(nextItem, true);
-        };
-
-        // Cancel any existing timer
-        if (timer != null) {
-            timer.cancel();
-            timer = null;
-        }
-
-        timer = new Timer();
-        timer.schedule(new TimerTask() {
-            @Override
-            public void run() {
-                handler.post(update);
+        try {
+            if (adapter == null || adapter.getItemCount() == 0) {
+                return;
             }
-        }, 7000, 10000); // Delay and period in milliseconds
+
+            final Handler handler = new Handler(Looper.getMainLooper());
+            final Runnable update = () -> {
+                try {
+                    if (viewPager == null || adapter == null) return;
+                    int currentItem = viewPager.getCurrentItem();
+                    int itemCount = adapter.getItemCount();
+                    if (itemCount <= 1) return;
+                    int nextItem = (currentItem == itemCount - 1) ? 0 : currentItem + 1;
+                    viewPager.setCurrentItem(nextItem, true);
+                } catch (Exception e) {
+                    Log.e(TAG, "Error in autoSlide update runnable", e);
+                }
+            };
+
+            if (timer != null) {
+                timer.cancel();
+                timer = null;
+            }
+
+            timer = new Timer();
+            timer.schedule(new TimerTask() {
+                @Override
+                public void run() {
+                    handler.post(update);
+                }
+            }, 7000, 10000);
+        } catch (Exception e) {
+            Log.e(TAG, "Error starting autoSlideImages", e);
+        }
     }
 
     @Override
     public boolean onOptionsItemSelected(@NonNull MenuItem item) {
-        return actionBarDrawerToggle.onOptionsItemSelected(item) || super.onOptionsItemSelected(item);
-    }
-
-    private void showLogoutConfirmationDialog() {
-        AlertDialog.Builder builder = new AlertDialog.Builder(this);
-        builder.setTitle("تسجيل خروج")
-                .setMessage("هل تريد تسجيل خروج من التطبيق")
-                .setPositiveButton("نعم", (dialog, which) -> {
-                    dataCache.clearCache();
-                    startActivity(new Intent(MainActivity.this, MainActivity.class));
-                })
-                .setNegativeButton("لا", null)
-                .show();
-    }
-
-    private void scheduleNotification() {
-        OneTimeWorkRequest workRequest = new OneTimeWorkRequest.Builder(NotificationWorker.class)
-                .setInitialDelay(10, TimeUnit.SECONDS)
-                .build();
-        WorkManager.getInstance(this).enqueue(workRequest);
+        try {
+            if (actionBarDrawerToggle != null && actionBarDrawerToggle.onOptionsItemSelected(item)) {
+                return true;
+            }
+        } catch (Exception e) {
+            Log.e(TAG, "Error in onOptionsItemSelected", e);
+        }
+        return super.onOptionsItemSelected(item);
     }
 
     private void fetchBannerImages() {
-        FirebaseHelper.getBannerDatabase().get()
-                .addOnSuccessListener(queryDocumentSnapshots -> {
-                    imageUrls = new ArrayList<>();
-                    for (QueryDocumentSnapshot document : queryDocumentSnapshots) {
-                        Banner banner = document.toObject(Banner.class);
-                        if (banner != null && banner.getImageURL() != null) {
-                            Log.e("fetchBannerImages: ", "" + banner.getDescription());
-                            imageUrls.add(banner.getImageURL());
+        try {
+            FirebaseHelper.getBannerDatabase().get()
+                    .addOnSuccessListener(queryDocumentSnapshots -> {
+                        try {
+                            imageUrls = new ArrayList<>();
+                            for (QueryDocumentSnapshot document : queryDocumentSnapshots) {
+                                Banner banner = document.toObject(Banner.class);
+                                if (banner != null && banner.getImageURL() != null) {
+                                    imageUrls.add(banner.getImageURL());
+                                }
+                            }
+                            
+                            if (!imageUrls.isEmpty()) {
+                                adapter = new ViewPagerAdapter(imageUrls, MainActivity.this);
+                                if (viewPager != null) {
+                                    viewPager.setAdapter(adapter);
+                                    setupIndicators(adapter.getItemCount());
+                                    setCurrentIndicator(0);
+                                    
+                                    if (pageChangeCallback != null) {
+                                        viewPager.unregisterOnPageChangeCallback(pageChangeCallback);
+                                    }
+                                    pageChangeCallback = new ViewPager2.OnPageChangeCallback() {
+                                        @Override
+                                        public void onPageSelected(int position) {
+                                            super.onPageSelected(position);
+                                            setCurrentIndicator(position);
+                                        }
+                                    };
+                                    viewPager.registerOnPageChangeCallback(pageChangeCallback);
+                                    autoSlideImages();
+                                }
+                            } else {
+                                if (indicatorLayout != null) indicatorLayout.setVisibility(View.GONE);
+                            }
+                        } catch (Exception e) {
+                            Log.e(TAG, "Error processing banner images data", e);
                         }
-                    }
-                    adapter = new ViewPagerAdapter(imageUrls, MainActivity.this);
-                    viewPager.setAdapter(adapter);
-                })
-                .addOnFailureListener(e -> {
-                    Log.e("FirebaseError", "Error fetching banner images", e);
-                    Toast.makeText(this, "Failed to load images", Toast.LENGTH_SHORT).show();
-                });
+                    })
+                    .addOnFailureListener(e -> {
+                        Log.e(TAG, "Error fetching banner images from Firebase", e);
+                        if (indicatorLayout != null) indicatorLayout.setVisibility(View.GONE);
+                    });
+        } catch (Exception e) {
+            Log.e(TAG, "Error in fetchBannerImages", e);
+        }
+    }
+
+    private void setupIndicators(int count) {
+        if (indicatorLayout == null) return;
+        indicatorLayout.removeAllViews();
+        
+        if (count <= 1) {
+            indicatorLayout.setVisibility(View.GONE);
+            return;
+        }
+        
+        indicatorLayout.setVisibility(View.VISIBLE);
+        
+        float density = getResources().getDisplayMetrics().density;
+        int size = (int) (12 * density);
+        int margin = (int) (5 * density);
+        
+        for (int i = 0; i < count; i++) {
+            ImageView imageView = new ImageView(this);
+            imageView.setImageDrawable(ContextCompat.getDrawable(this, R.drawable.indicator_inactive));
+            
+            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(size, size);
+            params.setMargins(margin, 0, margin, 0);
+            
+            imageView.setLayoutParams(params);
+            imageView.setScaleType(ImageView.ScaleType.FIT_CENTER);
+            
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                imageView.setElevation(8 * density);
+            }
+            
+            indicatorLayout.addView(imageView);
+        }
+    }
+
+    private void setCurrentIndicator(int position) {
+        if (indicatorLayout == null || indicatorLayout.getChildCount() == 0) return;
+        int childCount = indicatorLayout.getChildCount();
+        for (int i = 0; i < childCount; i++) {
+            ImageView imageView = (ImageView) indicatorLayout.getChildAt(i);
+            if (i == position) {
+                imageView.setImageDrawable(ContextCompat.getDrawable(this, R.drawable.indicator_active));
+            } else {
+                imageView.setImageDrawable(ContextCompat.getDrawable(this, R.drawable.indicator_inactive));
+            }
+        }
     }
 
     @Override
@@ -213,23 +372,62 @@ public class MainActivity extends AppCompatActivity implements ViewPagerAdapter.
         if (timer != null) {
             timer.cancel();
         }
+        if (viewPager != null && pageChangeCallback != null) {
+            viewPager.unregisterOnPageChangeCallback(pageChangeCallback);
+        }
     }
 
     @Override
     public void onAllImagesLoaded() {
         runOnUiThread(() -> {
-            viewPager.setUserInputEnabled(true);
-            //Toast.makeText(this, "All images loaded", Toast.LENGTH_SHORT).show();
+            try {
+                if (viewPager != null) {
+                    viewPager.setUserInputEnabled(true);
+                }
+            } catch (Exception e) {
+                Log.e(TAG, "Error in onAllImagesLoaded", e);
+            }
         });
     }
 
     @Override
     public void onImageLoaded(int position) {
-        Log.d("ImageLoad", "Image loaded at position: " + position);
     }
 
     @Override
     public void onImageLoadFailed(int position) {
-        Log.e("ImageLoad", "Failed to load image at position: " + position);
+        runOnUiThread(() -> {
+            if (viewPager != null) viewPager.setUserInputEnabled(true);
+        });
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        try {
+            if (requestCode == NOTIFICATION_PERMISSION_CODE) {
+                if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+                    showSampleHeadsUpNotification();
+                }
+            }
+        } catch (Exception e) {
+            Log.e(TAG, "Error in onRequestPermissionsResult", e);
+        }
+    }
+
+    private void adjustBannerAspectRatio() {
+        try {
+            View bannerCard = findViewById(R.id.banner_card);
+            if (bannerCard != null) {
+                int width = bannerCard.getWidth();
+                if (width > 0) {
+                    ViewGroup.LayoutParams params = bannerCard.getLayoutParams();
+                    params.height = (int) (width * 9f / 16f);
+                    bannerCard.setLayoutParams(params);
+                }
+            }
+        } catch (Exception e) {
+            Log.e(TAG, "Error adjusting banner aspect ratio", e);
+        }
     }
 }

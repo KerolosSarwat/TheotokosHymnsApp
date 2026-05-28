@@ -1,6 +1,5 @@
 package com.example.theotokos;
 
-import android.util.SparseBooleanArray;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -8,20 +7,22 @@ import android.widget.Button;
 import android.widget.ImageView;
 import android.widget.ProgressBar;
 
-import androidx.annotation.Keep;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.squareup.picasso.Callback;
+import com.squareup.picasso.MemoryPolicy;
+import com.squareup.picasso.NetworkPolicy;
 import com.squareup.picasso.Picasso;
-import java.util.List;
 
-@Keep
+import java.util.List;
+import java.util.concurrent.atomic.AtomicInteger;
+
 public class ViewPagerAdapter extends RecyclerView.Adapter<ViewPagerAdapter.ViewHolder> {
-    private List<String> imageUrls;
-    private SparseBooleanArray loadedPositions = new SparseBooleanArray();
-    private OnAllImagesLoadedListener allImagesLoadedListener;
-    private int currentPosition = 0;
+
+    private final List<String> imageUrls;
+    private final OnAllImagesLoadedListener listener;
+    private final AtomicInteger loadedImagesCount = new AtomicInteger(0);
 
     public interface OnAllImagesLoadedListener {
         void onAllImagesLoaded();
@@ -31,56 +32,59 @@ public class ViewPagerAdapter extends RecyclerView.Adapter<ViewPagerAdapter.View
 
     public ViewPagerAdapter(List<String> imageUrls, OnAllImagesLoadedListener listener) {
         this.imageUrls = imageUrls;
-        this.allImagesLoadedListener = listener;
-        prefetchImages();
-    }
-
-    private void prefetchImages() {
-        for (int i = 0; i < imageUrls.size(); i++) {
-            final int position = i;
-            Picasso.get()
-                    .load(imageUrls.get(position))
-                    .fetch(new Callback() {
-                        @Override
-                        public void onSuccess() {
-                            loadedPositions.put(position, true);
-                            checkAllImagesLoaded();
-                        }
-
-                        @Override
-                        public void onError(Exception e) {
-                            loadedPositions.put(position, false);
-                        }
-                    });
-        }
-    }
-
-    private void checkAllImagesLoaded() {
-        if (loadedPositions.size() == imageUrls.size()) {
-            boolean allLoaded = true;
-            for (int i = 0; i < loadedPositions.size(); i++) {
-                if (!loadedPositions.valueAt(i)) {
-                    allLoaded = false;
-                    break;
-                }
-            }
-            if (allLoaded && allImagesLoadedListener != null) {
-                allImagesLoadedListener.onAllImagesLoaded();
-            }
-        }
+        this.listener = listener;
     }
 
     @NonNull
     @Override
     public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        View view = LayoutInflater.from(parent.getContext())
-                .inflate(R.layout.item_slider, parent, false);
+        View view = LayoutInflater.from(parent.getContext()).inflate(R.layout.item_banner_image, parent, false);
         return new ViewHolder(view);
     }
 
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
-        holder.bind(imageUrls.get(position), position);
+        loadImage(holder, position);
+    }
+
+    private void loadImage(ViewHolder holder, int position) {
+        String imageUrl = imageUrls.get(position);
+        holder.progressBar.setVisibility(View.VISIBLE);
+        holder.imageView.setVisibility(View.GONE);
+        holder.retryButton.setVisibility(View.GONE);
+
+        Picasso.get()
+                .load(imageUrl)
+                .into(holder.imageView, new Callback() {
+                    @Override
+                    public void onSuccess() {
+                        holder.progressBar.setVisibility(View.GONE);
+                        holder.imageView.setVisibility(View.VISIBLE);
+                        holder.retryButton.setVisibility(View.GONE);
+                        if (listener != null) {
+                            listener.onImageLoaded(position);
+                            if (loadedImagesCount.incrementAndGet() == imageUrls.size()) {
+                                listener.onAllImagesLoaded();
+                            }
+                        }
+                    }
+
+                    @Override
+                    public void onError(Exception e) {
+                        holder.progressBar.setVisibility(View.GONE);
+                        holder.imageView.setVisibility(View.GONE);
+                        holder.retryButton.setVisibility(View.VISIBLE);
+                        if (listener != null) {
+                            listener.onImageLoadFailed(position);
+                        }
+                    }
+                });
+
+        holder.retryButton.setOnClickListener(v -> {
+            // Clear cache and retry for this specific image
+            Picasso.get().invalidate(imageUrl);
+            loadImage(holder, position);
+        });
     }
 
     @Override
@@ -88,68 +92,20 @@ public class ViewPagerAdapter extends RecyclerView.Adapter<ViewPagerAdapter.View
         return imageUrls.size();
     }
 
-    public class ViewHolder extends RecyclerView.ViewHolder {
+    public List<String> getImageUrls() {
+        return imageUrls;
+    }
+
+    static class ViewHolder extends RecyclerView.ViewHolder {
         ImageView imageView;
         ProgressBar progressBar;
         Button retryButton;
 
-        public ViewHolder(@NonNull View itemView) {
+        ViewHolder(View itemView) {
             super(itemView);
-            imageView = itemView.findViewById(R.id.imageView);
+            imageView = itemView.findViewById(R.id.bannerImageView);
             progressBar = itemView.findViewById(R.id.progressBar);
             retryButton = itemView.findViewById(R.id.retryButton);
         }
-
-        public void bind(String imageUrl, int position) {
-            retryButton.setVisibility(View.GONE);
-
-            if (loadedPositions.get(position, false)) {
-                // Image already loaded from prefetch
-                progressBar.setVisibility(View.GONE);
-                Picasso.get().load(imageUrl).into(imageView);
-                imageView.setVisibility(View.VISIBLE);
-            } else {
-                ImageLoaderUtils.loadImageWithProgress(imageUrl, imageView, progressBar,
-                        new ImageLoaderUtils.OnImageLoadListener() {
-                            @Override
-                            public void onSuccess() {
-                                loadedPositions.put(position, true);
-                                checkAllImagesLoaded();
-                                if (allImagesLoadedListener != null) {
-                                    allImagesLoadedListener.onImageLoaded(position);
-                                }
-                            }
-
-                            @Override
-                            public void onError(Exception e) {
-                                retryButton.setVisibility(View.VISIBLE);
-                                if (allImagesLoadedListener != null) {
-                                    allImagesLoadedListener.onImageLoadFailed(position);
-                                }
-                            }
-                        });
-
-                retryButton.setOnClickListener(v -> {
-                    retryButton.setVisibility(View.GONE);
-                    progressBar.setVisibility(View.VISIBLE);
-                    ImageLoaderUtils.loadImageWithProgress(imageUrl, imageView, progressBar,
-                            new ImageLoaderUtils.OnImageLoadListener() {
-                                @Override
-                                public void onSuccess() {
-                                    loadedPositions.put(position, true);
-                                    checkAllImagesLoaded();
-                                }
-
-                                @Override
-                                public void onError(Exception e) {
-                                    retryButton.setVisibility(View.VISIBLE);
-                                }
-                            });
-                });
-            }
-        }
-    }
-    public List<String> getImageUrls() {
-        return imageUrls;
     }
 }

@@ -1,6 +1,6 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Base application theme. -->
-    <style name="Theme.Theotokos" parent="Theme.AppCompat.Light">
+    <style name="Theme.Theotokos" parent="Theme.MaterialComponents.Light">
         <!-- Primary brand color. -->
         <item name="colorPrimaryVariant">@color/dark_red_variant</item>
         <item name="colorOnPrimary">@color/white</item>
@@ -12,7 +12,6 @@
         <!-- Status bar color. -->
         <item name="android:statusBarColor">?attr/colorPrimaryVariant</item>
         <item name="android:fontFamily">@font/cairo</item>
-        <item name="android:typeface">@font/cairo</item>
         <item name="fontFamily">@font/cairo</item>
 
         <item name="colorPrimary">@color/black</item>
@@ -22,6 +21,7 @@
         <item name="editTextStyle">@style/Widget.Theotokos.TextInputEditText</item>
         <item name="navigationViewStyle">@style/Widget.Theotokos.NavigationView</item>
         <item name="bottomNavigationStyle">@style/Widget.Theotokos.BottomNavigationView</item>
+        <item name="textInputFilledExposedDropdownMenuStyle">@style/Widget.Theotokos.TextInputLayout.OutlinedBox.ExposedDropdownMenu</item>
 
 
     </style>

@@ -11,7 +11,7 @@ public class Term implements Serializable {
         hymns = taks = agbya = coptic = 0;
     }
 
-    public Term(int hymns, int taks, int agbya, int coptic, int attencance) {
+    public Term(float hymns, float taks, float agbya, float coptic, float attencance) {
         this.hymns = hymns;
         this.taks = taks;
         this.agbya = agbya;
@@ -24,7 +24,7 @@ public class Term implements Serializable {
         return hymns;
     }
 
-    public void setHymns(int hymns) {
+    public void setHymns(float hymns) {
         this.hymns = hymns;
     }
 
@@ -32,7 +32,7 @@ public class Term implements Serializable {
         return taks;
     }
 
-    public void setTaks(int taks) {
+    public void setTaks(float taks) {
         this.taks = taks;
     }
 
@@ -40,7 +40,7 @@ public class Term implements Serializable {
         return agbya;
     }
 
-    public void setAgbya(int agbya) {
+    public void setAgbya(float agbya) {
         this.agbya = agbya;
     }
 
@@ -48,7 +48,7 @@ public class Term implements Serializable {
         return coptic;
     }
 
-    public void setCoptic(int coptic) {
+    public void setCoptic(float coptic) {
         this.coptic = coptic;
     }
 
@@ -56,7 +56,7 @@ public class Term implements Serializable {
         return attencance;
     }
 
-    public void setAttencance(int attencance) {
+    public void setAttencance(float attencance) {
         this.attencance = attencance;
     }
 }

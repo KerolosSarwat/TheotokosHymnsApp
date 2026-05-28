@@ -6,11 +6,13 @@ import android.content.SharedPreferences;
 import androidx.annotation.Keep;
 
 import com.google.gson.*;
+
 @Keep
 public class DataCache {
 
     private static final String PREF_FILE_NAME = "my_prefs";
     private static final String KEY_USER = "user";
+    private static final String KEY_CONFIG = "config";
 
     private SharedPreferences sharedPreferences;
     private SharedPreferences.Editor editor;
@@ -21,10 +23,7 @@ public class DataCache {
     }
 
     public static DataCache getInstance(Context context) {
-        // Singleton pattern
-        DataCache instance = null;
-        instance = new DataCache(context);
-        return instance;
+        return new DataCache(context);
     }
 
     public void saveUser(User user) {
@@ -40,8 +39,23 @@ public class DataCache {
         }
         return null;
     }
-    public void clearCache(){
-        editor.putString(KEY_USER, null);
+
+    public void saveConfig(AppConfig config) {
+        String json = new Gson().toJson(config);
+        editor.putString(KEY_CONFIG, json);
+        editor.apply();
+    }
+
+    public AppConfig getConfig() {
+        String json = sharedPreferences.getString(KEY_CONFIG, null);
+        if (json != null) {
+            return new Gson().fromJson(json, AppConfig.class);
+        }
+        return null;
+    }
+
+    public void clearCache() {
+        editor.clear();
         editor.apply();
     }
 }

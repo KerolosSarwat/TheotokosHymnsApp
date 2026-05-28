@@ -24,16 +24,16 @@ import java.util.Locale;
 
 public class StudentAdapter extends RecyclerView.Adapter<StudentAdapter.StudentViewHolder> implements Filterable {
 
-    private List<User> studentList;
-    private List<User> studentListFiltered; // Filtered list
-
-    private Context context;
+    private final List<User> studentList;
+    private final List<User> studentListFiltered; // Filtered list
+    private final Context context;
 
     public StudentAdapter(List<User> studentList, Context context) {
         this.studentList = studentList;
         this.studentListFiltered = new ArrayList<>(studentList); // Initialize filtered list
         this.context = context;
     }
+
     @NonNull
     @Override
     public StudentViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
@@ -47,10 +47,22 @@ public class StudentAdapter extends RecyclerView.Adapter<StudentAdapter.StudentV
 
         holder.fullNameTextView.setText(student.getFullName());
         holder.codeTextView.setText(student.getCode());
-        holder.attendanceCheckBox.setChecked(student.isPresent());
+
+        String todayDate = new SimpleDateFormat("dd-MM-yyyy", Locale.getDefault()).format(new Date());
+
+        List<String> attendance = student.getAttendance();
+        boolean isPresent = attendance != null && attendance.contains(todayDate);
+
+        // Remove listener before setting checked state to avoid unwanted triggers
+        holder.attendanceCheckBox.setOnCheckedChangeListener(null);
+        holder.attendanceCheckBox.setChecked(isPresent);
+
         holder.attendanceCheckBox.setOnCheckedChangeListener((buttonView, isChecked) -> {
-            student.setPresent(isChecked); // Update the student's attendance status
-            submitAttendanceToFirebase(student);
+            if (isChecked) {
+                submitAttendanceToFirebase(student);
+            } else {
+                removeAttendanceFromFirebase(student);
+            }
         });
     }
 
@@ -58,9 +70,9 @@ public class StudentAdapter extends RecyclerView.Adapter<StudentAdapter.StudentV
     public int getItemCount() {
         return studentListFiltered.size();
     }
+
     @Override
     public Filter getFilter() {
-
         return new Filter() {
             @Override
             protected FilterResults performFiltering(CharSequence constraint) {
@@ -83,14 +95,18 @@ public class StudentAdapter extends RecyclerView.Adapter<StudentAdapter.StudentV
                 return results;
             }
 
+            @SuppressWarnings("unchecked")
             @Override
             protected void publishResults(CharSequence constraint, FilterResults results) {
                 studentListFiltered.clear();
-                studentListFiltered.addAll((List<User>) results.values);
+                if (results.values != null) {
+                    studentListFiltered.addAll((List<User>) results.values);
+                }
                 notifyDataSetChanged();
             }
         };
     }
+
     public static class StudentViewHolder extends RecyclerView.ViewHolder {
         TextView fullNameTextView, codeTextView;
         CheckBox attendanceCheckBox;
@@ -102,31 +118,45 @@ public class StudentAdapter extends RecyclerView.Adapter<StudentAdapter.StudentV
             attendanceCheckBox = itemView.findViewById(R.id.attendanceCheckBox);
         }
     }
+
     private void submitAttendanceToFirebase(User student) {
-        // Get the current date
         String currentDate = new SimpleDateFormat("dd-MM-yyyy", Locale.getDefault()).format(new Date());
 
-        // Update the student's attendance dates
-        if (student.isPresent()) {
-            if(!student.getAttendanceDates().contains(currentDate))
-                student.addAttendanceDate(currentDate);
-            else
-                Toast.makeText(context,"هذا الطالب مسجل بالفعل", Toast.LENGTH_SHORT).show();
+        List<String> attendance = student.getAttendance();
+        if (attendance == null) {
+            attendance = new ArrayList<>();
+            student.setAttendance(attendance);
         }
 
-        // Get a reference to the student's node in Firebase
-        DatabaseReference studentRef = FirebaseDatabase.getInstance().getReference("users")
-                .child(student.getCode()); // Use a unique identifier like "code"
+        if (!attendance.contains(currentDate)) {
+            attendance.add(currentDate);
 
-        // Update the student's attendance data in Firebase
-        studentRef.child("attendanceDates").setValue(student.getAttendanceDates())
-                .addOnSuccessListener(aVoid -> {
-                    // Show a success message
-                    Toast.makeText(context, "Attendance saved for " + student.getFullName(), Toast.LENGTH_SHORT).show();
-                })
-                .addOnFailureListener(e -> {
-                    // Show an error message
-                    Toast.makeText(context, "Failed to save attendance: " + e.getMessage(), Toast.LENGTH_SHORT).show();
-                });
+            // Get a reference to the student's node in Firebase
+            DatabaseReference studentRef = FirebaseDatabase.getInstance().getReference("users")
+                    .child(student.getCode());
+
+            // Update the student's attendance data in Firebase
+            studentRef.child("attendance").setValue(attendance)
+                    .addOnSuccessListener(aVoid -> Toast.makeText(context, "Attendance saved for " + student.getFullName(), Toast.LENGTH_SHORT).show())
+                    .addOnFailureListener(e -> Toast.makeText(context, "Failed to save attendance: " + e.getMessage(), Toast.LENGTH_SHORT).show());
+        } else {
+            Toast.makeText(context, "هذا الطالب مسجل بالفعل", Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private void removeAttendanceFromFirebase(User student) {
+        String currentDate = new SimpleDateFormat("dd-MM-yyyy", Locale.getDefault()).format(new Date());
+
+        List<String> attendance = student.getAttendance();
+        if (attendance != null && attendance.contains(currentDate)) {
+            attendance.remove(currentDate);
+
+            DatabaseReference studentRef = FirebaseDatabase.getInstance().getReference("users")
+                    .child(student.getCode());
+
+            studentRef.child("attendance").setValue(attendance)
+                    .addOnSuccessListener(aVoid -> Toast.makeText(context, "Attendance removed for " + student.getFullName(), Toast.LENGTH_SHORT).show())
+                    .addOnFailureListener(e -> Toast.makeText(context, "Failed to remove attendance: " + e.getMessage(), Toast.LENGTH_SHORT).show());
+        }
     }
 }
