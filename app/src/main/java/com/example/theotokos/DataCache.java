@@ -54,7 +54,12 @@ public class DataCache {
         return null;
     }
 
-    public void clearUser() {\n        editor.remove(KEY_USER);\n        editor.apply();\n    }\n\n    public void clearCache() {
+    public void clearUser() {
+        editor.remove(KEY_USER);
+        editor.apply();
+    }
+
+    public void clearCache() {
         editor.clear();
         editor.apply();
     }
