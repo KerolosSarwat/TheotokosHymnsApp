@@ -28,10 +28,11 @@ public class LoginActivity extends AppCompatActivity {
 
     private EditText etUsername;
     private TextInputLayout usernameLayout;
+    private Button btnLogin;
     private DataCache dataCache;
+    private SupabaseAuthClient supabaseAuth;
     private static final int REQUEST_STORAGE_PERMISSION = 100;
     private static final int REQUEST_CAMERA_PERMISSION = 101;
-    User user;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -41,38 +42,37 @@ public class LoginActivity extends AppCompatActivity {
 
         etUsername = findViewById(R.id.etUsername);
         usernameLayout = findViewById(R.id.usernameLayout);
-        Button btnLogin = findViewById(R.id.btnLogin);
+        btnLogin = findViewById(R.id.btnLogin);
         dataCache = DataCache.getInstance(this);
+        supabaseAuth = new SupabaseAuthClient(this);
 
-        try {
-            if (getSupportActionBar() != null) {
-                getSupportActionBar().hide();
-            }
-            if (ContextCompat.checkSelfPermission(this, Manifest.permission.WRITE_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED)
-                ActivityCompat.requestPermissions(this, new String[]{Manifest.permission.WRITE_EXTERNAL_STORAGE}, REQUEST_STORAGE_PERMISSION);
-            
-            fetchConfig(); // Always fetch/update config
+        if (getSupportActionBar() != null) getSupportActionBar().hide();
 
-            user = dataCache.getUser();
-            if (user != null) {
-                navigateToMainActivity();
-            }
-        } catch (Exception ex) {
-            dataCache.clearCache();
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.WRITE_EXTERNAL_STORAGE)
+                != PackageManager.PERMISSION_GRANTED) {
+            ActivityCompat.requestPermissions(this,
+                    new String[]{Manifest.permission.WRITE_EXTERNAL_STORAGE},
+                    REQUEST_STORAGE_PERMISSION);
         }
 
+        // Firebase is still used by other legacy screens for app configuration/content.
+        fetchConfig();
+
         usernameLayout.setEndIconOnClickListener(v -> {
-            if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
-                ActivityCompat.requestPermissions(this, new String[]{Manifest.permission.CAMERA}, REQUEST_CAMERA_PERMISSION);
+            if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA)
+                    != PackageManager.PERMISSION_GRANTED) {
+                ActivityCompat.requestPermissions(this,
+                        new String[]{Manifest.permission.CAMERA},
+                        REQUEST_CAMERA_PERMISSION);
             } else {
                 startQRScanner();
             }
         });
 
-        btnLogin.setOnClickListener(view -> {
-            String username = etUsername.getText().toString();
-            performLogin(username);
-        });
+        btnLogin.setOnClickListener(view ->
+                performLogin(etUsername.getText().toString().trim()));
+
+        restoreExistingSession();
     }
 
     private void fetchConfig() {
@@ -81,9 +81,7 @@ public class LoginActivity extends AppCompatActivity {
                     @Override
                     public void onDataChange(@NonNull DataSnapshot snapshot) {
                         AppConfig config = snapshot.getValue(AppConfig.class);
-                        if (config != null) {
-                            dataCache.saveConfig(config);
-                        }
+                        if (config != null) dataCache.saveConfig(config);
                     }
 
                     @Override
@@ -91,6 +89,35 @@ public class LoginActivity extends AppCompatActivity {
                         Log.e("LoginActivity", "Config fetch cancelled", error.toException());
                     }
                 });
+    }
+
+    private void restoreExistingSession() {
+        User cachedUser = dataCache.getUser();
+        if (cachedUser == null || !supabaseAuth.hasStoredSession()) {
+            dataCache.clearUser();
+            supabaseAuth.clearSession();
+            return;
+        }
+
+        setLoginEnabled(false);
+        new Thread(() -> {
+            try {
+                boolean refreshed = supabaseAuth.refreshStoredSession();
+                runOnUiThread(() -> {
+                    if (refreshed) {
+                        navigateToMainActivity();
+                    } else {
+                        dataCache.clearUser();
+                        setLoginEnabled(true);
+                    }
+                });
+            } catch (Exception error) {
+                Log.w("LoginActivity", "Could not restore Supabase session", error);
+                supabaseAuth.clearSession();
+                dataCache.clearUser();
+                runOnUiThread(() -> setLoginEnabled(true));
+            }
+        }).start();
     }
 
     private void startQRScanner() {
@@ -107,44 +134,52 @@ public class LoginActivity extends AppCompatActivity {
         IntentResult result = IntentIntegrator.parseActivityResult(requestCode, resultCode, data);
         if (result != null) {
             if (result.getContents() != null) {
-                if (etUsername != null) {
-                    etUsername.setText(result.getContents());
-                    performLogin(result.getContents());
-                }
+                etUsername.setText(result.getContents());
+                performLogin(result.getContents().trim());
             }
         } else {
             super.onActivityResult(requestCode, resultCode, data);
         }
     }
 
-    private void performLogin(String username) {
-        try {
-            if (username.isEmpty()) {
-                Toast.makeText(LoginActivity.this, "برجاء ادخال كود المستخدم", Toast.LENGTH_LONG).show();
-            } else {
-                if (NetworkUtils.isNetworkConnected(LoginActivity.this)) {
-                    FirebaseDatabase.getInstance().getReference("users").child(username).get().addOnCompleteListener(task -> {
-                        if (task.isSuccessful() && task.getResult().exists()) {
-                            user = task.getResult().getValue(User.class);
-                            if (user != null) {
-                                if (user.isActive()) {
-                                    dataCache.saveUser(user);
-                                    navigateToMainActivity();
-                                } else {
-                                    Toast.makeText(LoginActivity.this, "برجاء التواصل مع الخادم المسئول لتفعيل الكود", Toast.LENGTH_LONG).show();
-                                }
-                            }
-                        } else {
-                            Toast.makeText(LoginActivity.this, "المستخدم غير موجود", Toast.LENGTH_LONG).show();
-                        }
-                    });
-                } else {
-                    Toast.makeText(LoginActivity.this, "برجاء الاتصال بالانترنت", Toast.LENGTH_LONG).show();
-                }
-            }
-        } catch (Exception ex) {
-            Log.e("performLogin: ", ex.getMessage());
+    private void performLogin(String code) {
+        if (code.isEmpty()) {
+            Toast.makeText(this, "برجاء ادخال كود المستخدم", Toast.LENGTH_LONG).show();
+            return;
         }
+        if (!NetworkUtils.isNetworkConnected(this)) {
+            Toast.makeText(this, "برجاء الاتصال بالانترنت", Toast.LENGTH_LONG).show();
+            return;
+        }
+
+        setLoginEnabled(false);
+        new Thread(() -> {
+            try {
+                SupabaseAuthClient.LoginProfile profile = supabaseAuth.loginWithCode(code);
+
+                User loggedInUser = new User();
+                loggedInUser.setCode(code);
+                loggedInUser.setFullName(profile.fullName);
+                loggedInUser.setActive(true);
+                loggedInUser.setAdmin("admin".equalsIgnoreCase(profile.role));
+                dataCache.saveUser(loggedInUser);
+
+                runOnUiThread(this::navigateToMainActivity);
+            } catch (Exception error) {
+                Log.w("LoginActivity", "Supabase code login failed", error);
+                runOnUiThread(() -> {
+                    setLoginEnabled(true);
+                    Toast.makeText(LoginActivity.this,
+                            error.getMessage() == null ? "تعذر تسجيل الدخول، راجع الكود وحاول مرة أخرى" : error.getMessage(),
+                            Toast.LENGTH_LONG).show();
+                });
+            }
+        }).start();
+    }
+
+    private void setLoginEnabled(boolean enabled) {
+        btnLogin.setEnabled(enabled);
+        btnLogin.setAlpha(enabled ? 1.0f : 0.55f);
     }
 
     private void navigateToMainActivity() {
@@ -154,13 +189,16 @@ public class LoginActivity extends AppCompatActivity {
     }
 
     @Override
-    public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
+    public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions,
+                                           @NonNull int[] grantResults) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
         if (requestCode == REQUEST_CAMERA_PERMISSION) {
-            if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+            if (grantResults.length > 0
+                    && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
                 startQRScanner();
             } else {
-                Toast.makeText(this, "Camera permission is required to scan QR code", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, "Camera permission is required to scan QR code",
+                        Toast.LENGTH_SHORT).show();
             }
         }
     }
