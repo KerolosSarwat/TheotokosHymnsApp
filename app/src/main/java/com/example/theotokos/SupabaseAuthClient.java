@@ -131,7 +131,7 @@ public final class SupabaseAuthClient {
         }
 
         String endpoint = SUPABASE_URL
-                + "/rest/v1/students?select=student_code,full_name,phone,birthdate_raw,date_of_birth,address,church,gender,level,avatar_path"
+                + "/rest/v1/students?select=id,student_code,full_name,phone,birthdate_raw,date_of_birth,address,church,gender,level,avatar_path"
                 + "&profile_id=eq." + userId + "&limit=1";
         org.json.JSONArray rows = getArray(endpoint, accessToken);
         if (rows.length() == 0) {
