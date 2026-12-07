@@ -309,8 +309,8 @@ public final class SupabaseAuthClient {
     public org.json.JSONArray loadStudentTermDegrees(String studentId) throws Exception {
         String token=requireAccessToken();
         return getArray(SUPABASE_URL
-                + "/rest/v1/student_term_degrees?select=term,score,subject:subjects(code)"
-                + "&student_id=eq."+studentId
+                + "/rest/v1/student_term_degrees?select=term,score,subject:subjects(code),academic_year:academic_years!inner(is_current)"
+                + "&academic_year.is_current=eq.true&student_id=eq."+studentId
                 + "&limit=100",token);
     }
 
