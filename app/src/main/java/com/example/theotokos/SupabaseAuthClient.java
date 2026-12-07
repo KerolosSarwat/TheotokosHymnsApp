@@ -261,6 +261,73 @@ public final class SupabaseAuthClient {
 
 
 
+
+    /** Loads students from Supabase; RLS limits servant results to assigned stages. */
+    public org.json.JSONArray loadStudentsForLevels(List<String> levels) throws Exception {
+        org.json.JSONArray combined = new org.json.JSONArray();
+        java.util.HashSet<String> seen = new java.util.HashSet<>();
+        String token = requireAccessToken();
+        for (String level : levels) {
+            String filter = java.net.URLEncoder.encode(level, "UTF-8").replace("+", "%20");
+            String endpoint = SUPABASE_URL + "/rest/v1/students?select=id,student_code,full_name,phone,birthdate_raw,date_of_birth,address,church,gender,level,avatar_path,status"
+                    + "&level=eq." + filter + "&status=eq.active&is_legacy_admin=eq.false&order=full_name.asc&limit=1000";
+            org.json.JSONArray rows = getArray(endpoint, token);
+            for (int i=0;i<rows.length();i++) {
+                JSONObject row=rows.getJSONObject(i);
+                String code=row.optString("student_code","");
+                if (!code.isEmpty() && seen.add(code)) combined.put(row);
+            }
+        }
+        return combined;
+    }
+
+    public JSONObject loadStudentByCode(String studentCode) throws Exception {
+        String token=requireAccessToken();
+        String code=java.net.URLEncoder.encode(studentCode,"UTF-8").replace("+","%20");
+        org.json.JSONArray rows=getArray(SUPABASE_URL
+                + "/rest/v1/students?select=id,student_code,full_name,phone,birthdate_raw,date_of_birth,address,church,gender,level,avatar_path,status"
+                + "&student_code=eq."+code+"&limit=1",token);
+        if(rows.length()==0) throw new Exception("لم يتم العثور على الطالب أو لا تملك صلاحية عرضه.");
+        return rows.getJSONObject(0);
+    }
+
+    public org.json.JSONArray loadStudentAttendance(String studentId) throws Exception {
+        String token=requireAccessToken();
+        return getArray(SUPABASE_URL
+                + "/rest/v1/attendance?select=status,scanned_at,week_start,session_id"
+                + "&student_id=eq."+studentId+"&order=scanned_at.desc&limit=1000",token);
+    }
+
+    public org.json.JSONArray loadAdminClasses() throws Exception {
+        return postAuthenticatedArray(SUPABASE_URL + "/rest/v1/rpc/admin_list_classes", new JSONObject(), requireAccessToken());
+    }
+
+    public void saveAdminClass(JSONObject payload) throws Exception {
+        postAuthenticatedJson(SUPABASE_URL + "/rest/v1/rpc/admin_save_class", payload, requireAccessToken());
+    }
+
+    private org.json.JSONArray postAuthenticatedArray(String endpoint, JSONObject body, String accessToken) throws Exception {
+        return executeWithTokenRefresh(accessToken, token -> {
+            HttpURLConnection connection=null;
+            try {
+                connection=(HttpURLConnection)new URL(endpoint).openConnection();
+                connection.setRequestMethod("POST");
+                connection.setConnectTimeout(15000);
+                connection.setReadTimeout(20000);
+                connection.setDoOutput(true);
+                connection.setRequestProperty("apikey",SUPABASE_PUBLISHABLE_KEY);
+                connection.setRequestProperty("Authorization","Bearer "+token);
+                connection.setRequestProperty("Content-Type","application/json; charset=utf-8");
+                byte[] payload=body.toString().getBytes(StandardCharsets.UTF_8);
+                try(OutputStream output=connection.getOutputStream()){output.write(payload);}
+                int status=connection.getResponseCode();
+                String response=readFully(status>=200&&status<300?connection.getInputStream():connection.getErrorStream());
+                if(status<200||status>=300) throw new Exception("Supabase request failed (HTTP "+status+"): "+response);
+                return response.isEmpty()?new org.json.JSONArray():new org.json.JSONArray(response);
+            } finally { if(connection!=null) connection.disconnect(); }
+        });
+    }
+
     /** Admin-only data used by the servant/stage assignment screen. RLS enforces admin access. */
     public org.json.JSONArray loadAdminServants() throws Exception {
         String token = requireAccessToken();
