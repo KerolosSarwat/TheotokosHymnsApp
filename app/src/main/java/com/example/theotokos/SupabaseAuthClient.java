@@ -291,6 +291,15 @@ public final class SupabaseAuthClient {
         return rows.getJSONObject(0);
     }
 
+
+    public org.json.JSONArray loadStudentTermDegrees(String studentId) throws Exception {
+        String token=requireAccessToken();
+        return getArray(SUPABASE_URL
+                + "/rest/v1/student_term_degrees?select=term,score,subject:subjects(code)"
+                + "&student_id=eq."+studentId
+                + "&academic_year_id=eq.686c46a3-88c5-4b0e-b89f-59c8ee7ee1bb&limit=100",token);
+    }
+
     public org.json.JSONArray loadStudentAttendance(String studentId) throws Exception {
         String token=requireAccessToken();
         return getArray(SUPABASE_URL
