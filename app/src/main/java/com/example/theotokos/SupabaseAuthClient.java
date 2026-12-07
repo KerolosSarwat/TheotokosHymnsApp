@@ -85,6 +85,28 @@ public final class SupabaseAuthClient {
         );
     }
 
+    /** Refreshes staff permissions after restoring a saved login session. */
+    public void refreshStaffAccess(User user) throws Exception {
+        if (user == null) throw new Exception("بيانات المستخدم غير متاحة.");
+        JSONObject access = postAuthenticatedJson(
+                SUPABASE_URL + "/rest/v1/rpc/get_my_staff_access",
+                new JSONObject(),
+                requireAccessToken()
+        );
+        List<String> stages = new ArrayList<>();
+        org.json.JSONArray rows = access.optJSONArray("stages");
+        if (rows != null) {
+            for (int i = 0; i < rows.length(); i++) {
+                String stage = rows.optString(i, "").trim();
+                if (!stage.isEmpty()) stages.add(stage);
+            }
+        }
+        user.setAdmin(access.optBoolean("is_general_admin", false));
+        user.setServant(access.optBoolean("is_servant", false));
+        user.setCanManageAttendance(access.optBoolean("can_manage_attendance", false));
+        user.setAssignedStages(stages);
+    }
+
     /**
      * Loads the authenticated student's own profile using the current Supabase session.
      * Row-level security on the students table limits this request to auth.uid().
