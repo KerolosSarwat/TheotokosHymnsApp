@@ -210,7 +210,7 @@ public class MainActivity extends BaseActivity implements ViewPagerAdapter.OnAll
                 menu.findItem(R.id.nav_signout).setVisible(isLoggedIn);
             }
             if (classesCard != null) {
-                classesCard.setVisibility(isAdmin ? View.VISIBLE : View.GONE);
+                classesCard.setVisibility((isAdmin || isServant) ? View.VISIBLE : View.GONE);
             }
             if (attendanceCard != null) {
                 attendanceCard.setVisibility(canManageAttendance ? View.VISIBLE : View.GONE);
