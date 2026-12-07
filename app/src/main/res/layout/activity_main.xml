@@ -106,7 +106,7 @@
                         android:id="@+id/menuButton"
                         android:layout_width="40dp"
                         android:layout_height="40dp"
-                        android:src="@drawable/baseline_menu_24"
+                        android:src="@android:drawable/ic_menu_sort_by_size"
                         android:background="?attr/selectableItemBackgroundBorderless"
                         android:contentDescription="القائمة الجانبية"
                         android:layout_marginStart="4dp"
