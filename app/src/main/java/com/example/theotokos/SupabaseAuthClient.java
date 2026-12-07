@@ -209,6 +209,21 @@ public final class SupabaseAuthClient {
     }
 
 
+    /** Records attendance through the server-side, staff-authorized weekly attendance RPC. */
+    public JSONObject recordPrimary56Attendance(String studentCode) throws Exception {
+        String accessToken = sessionStore.getAccessToken();
+        if (accessToken == null || accessToken.isEmpty()) {
+            throw new Exception("انتهت جلسة الدخول. سجّل دخول المشرف مرة أخرى.");
+        }
+        JSONObject request = new JSONObject();
+        request.put("p_student_code", studentCode);
+        return postAuthenticatedJson(
+                SUPABASE_URL + "/rest/v1/rpc/record_primary_5_6_attendance",
+                request,
+                accessToken
+        );
+    }
+
     private JSONObject postAuthenticatedJson(String endpoint, JSONObject body, String accessToken) throws Exception {
         HttpURLConnection connection = null;
         try {
