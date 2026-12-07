@@ -169,6 +169,7 @@ public class MainActivity extends BaseActivity implements ViewPagerAdapter.OnAll
             dataCache = DataCache.getInstance(this);
             boolean isLoggedIn = dataCache != null && dataCache.getUser() != null;
             boolean isAdmin = isLoggedIn && dataCache.getUser().isAdmin();
+            boolean canManageAttendance = isLoggedIn && dataCache.getUser().canManageAttendance();
             if (bottomNavigationView != null) {
                 android.view.Menu menu = bottomNavigationView.getMenu();
                 menu.findItem(R.id.nav_login).setTitle(isLoggedIn ? R.string.profile : R.string.nav_login);
@@ -176,7 +177,9 @@ public class MainActivity extends BaseActivity implements ViewPagerAdapter.OnAll
             }
             if (classesCard != null) {
                 classesCard.setVisibility(isAdmin ? View.VISIBLE : View.GONE);
-                attendanceCard.setVisibility(isAdmin ? View.VISIBLE : View.GONE);
+                if (attendanceCard != null) {
+                    attendanceCard.setVisibility(canManageAttendance ? View.VISIBLE : View.GONE);
+                }
             }
         } catch (Exception e) {
             Log.e(TAG, "Error handling user login status", e);
