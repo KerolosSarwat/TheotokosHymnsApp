@@ -130,7 +130,7 @@ public class QrCodeScannerActivity extends AppCompatActivity {
         isProcessing = true;
         new Thread(() -> {
             try {
-                org.json.JSONObject result = supabaseAuth.recordPrimary56Attendance(studentCode.trim());
+                org.json.JSONObject result = supabaseAuth.recordStageAttendance(studentCode.trim());
                 String status = result.optString("status", "");
                 String name = result.optString("student_name", "طالب");
                 String level = result.optString("level", "");
