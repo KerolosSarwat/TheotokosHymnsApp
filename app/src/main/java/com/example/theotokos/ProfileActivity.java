@@ -421,13 +421,16 @@ public class ProfileActivity extends BaseActivity {
                     || status.equals("غائب");
             boolean isLate = status.equals("late") || status.equals("متأخر")
                     || status.equals("متاخر");
+            boolean isPresent = status.equals("present") || status.equals("حاضر")
+                    || status.equals("تم الحضور");
 
             if (isAbsent) absent++;
             else if (isLate) { late++; present++; }
-            else present++;
+            else if (isPresent) present++;
 
             android.widget.TextView row = new android.widget.TextView(this);
-            String label = isAbsent ? "غياب" : (isLate ? "حضور متأخر" : "حضور");
+            String label = isAbsent ? "غياب" : (isLate ? "حضور متأخر"
+                    : (isPresent ? "حضور" : "حالة مسجلة"));
             row.setText(safeText(record.getDate()) + "   •   " + label);
             row.setTextColor(ContextCompat.getColor(this, R.color.text_secondary));
             row.setTextSize(13);
