@@ -265,7 +265,7 @@ public final class SupabaseAuthClient {
 
     public org.json.JSONArray loadVisibleClasses() throws Exception {
         return getArray(SUPABASE_URL
-                + "/rest/v1/classes?select=id,name,class_stages(stage)&is_active=eq.true&order=name.asc&limit=500",
+                + "/rest/v1/classes?select=id,name,class_stages!inner(stage,is_active)&class_stages.is_active=eq.true&is_active=eq.true&order=name.asc&limit=500",
                 requireAccessToken());
     }
 
@@ -284,7 +284,7 @@ public final class SupabaseAuthClient {
         for (String level : levels) {
             String filter = java.net.URLEncoder.encode(level, "UTF-8").replace("+", "%20");
             String endpoint = SUPABASE_URL + "/rest/v1/students?select=id,student_code,full_name,phone,birthdate_raw,date_of_birth,address,church,gender,level,avatar_path,status"
-                    + "&level=eq." + filter + "&status=eq.active&is_legacy_admin=eq.false&order=full_name.asc&limit=1000";
+                    + "&level=eq." + filter + "&status=eq.active&or=(is_legacy_admin.is.null,is_legacy_admin.eq.false)&order=full_name.asc&limit=1000";
             org.json.JSONArray rows = getArray(endpoint, token);
             for (int i=0;i<rows.length();i++) {
                 JSONObject row=rows.getJSONObject(i);
