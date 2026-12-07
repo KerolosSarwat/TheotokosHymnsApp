@@ -64,6 +64,87 @@ public final class SupabaseAuthClient {
         );
     }
 
+    /**
+     * Loads the authenticated student's own profile using the current Supabase session.
+     * Row-level security on the students table limits this request to auth.uid().
+     */
+    public User fetchCurrentStudentProfile() throws Exception {
+        String accessToken = sessionStore.getAccessToken();
+        if (accessToken == null || accessToken.isEmpty()) {
+            throw new Exception("Supabase session is missing. Please sign in again.");
+        }
+
+        JSONObject authUser = getJson(SUPABASE_URL + "/auth/v1/user", accessToken);
+        String userId = authUser.optString("id", "");
+        if (userId.isEmpty()) {
+            throw new Exception("Could not identify the signed-in Supabase user.");
+        }
+
+        String endpoint = SUPABASE_URL
+                + "/rest/v1/students?select=student_code,full_name,phone,birthdate_raw,date_of_birth,address,church,gender,level"
+                + "&profile_id=eq." + userId + "&limit=1";
+        org.json.JSONArray rows = getArray(endpoint, accessToken);
+        if (rows.length() == 0) {
+            throw new Exception("No student profile is linked to this account.");
+        }
+
+        JSONObject row = rows.getJSONObject(0);
+        User user = new User();
+        user.setCode(row.optString("student_code", ""));
+        user.setFullName(row.optString("full_name", ""));
+        user.setPhoneNumber(row.optString("phone", ""));
+        String birthdate = row.optString("birthdate_raw", "");
+        if (birthdate.isEmpty() || "null".equals(birthdate)) {
+            birthdate = row.optString("date_of_birth", "");
+        }
+        user.setBirthdate("null".equals(birthdate) ? "" : birthdate);
+        user.setAddress(row.optString("address", ""));
+        user.setChurch(row.optString("church", ""));
+        user.setGender(row.optString("gender", ""));
+        user.setLevel(row.optString("level", ""));
+        user.setActive(true);
+        return user;
+    }
+
+    private JSONObject getJson(String endpoint, String accessToken) throws Exception {
+        HttpURLConnection connection = openGet(endpoint, accessToken);
+        try {
+            String body = readFully(connection.getInputStream());
+            return new JSONObject(body);
+        } finally {
+            connection.disconnect();
+        }
+    }
+
+    private org.json.JSONArray getArray(String endpoint, String accessToken) throws Exception {
+        HttpURLConnection connection = openGet(endpoint, accessToken);
+        try {
+            int status = connection.getResponseCode();
+            InputStream stream = status >= 200 && status < 300
+                    ? connection.getInputStream() : connection.getErrorStream();
+            String body = readFully(stream);
+            if (status < 200 || status >= 300) {
+                JSONObject error = body.isEmpty() ? new JSONObject() : new JSONObject(body);
+                throw new Exception(error.optString("message",
+                        error.optString("details", "Could not load student profile.")));
+            }
+            return new org.json.JSONArray(body);
+        } finally {
+            connection.disconnect();
+        }
+    }
+
+    private HttpURLConnection openGet(String endpoint, String accessToken) throws Exception {
+        HttpURLConnection connection = (HttpURLConnection) new URL(endpoint).openConnection();
+        connection.setRequestMethod("GET");
+        connection.setConnectTimeout(15000);
+        connection.setReadTimeout(20000);
+        connection.setRequestProperty("apikey", SUPABASE_PUBLISHABLE_KEY);
+        connection.setRequestProperty("Authorization", "Bearer " + accessToken);
+        connection.setRequestProperty("Accept", "application/json");
+        return connection;
+    }
+
     public boolean refreshStoredSession() throws Exception {
         String refreshToken = sessionStore.getRefreshToken();
         if (refreshToken == null || refreshToken.isEmpty()) return false;
