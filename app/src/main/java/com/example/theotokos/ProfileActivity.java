@@ -347,6 +347,11 @@ public class ProfileActivity extends BaseActivity {
         updateDegreesUI();
     }
 
+    private float calculatePercentage(float earned, float maximum) {
+        if (maximum <= 0 || Float.isNaN(earned) || Float.isInfinite(earned)) return 0f;
+        return Math.max(0f, Math.min(100f, (earned / maximum) * 100f));
+    }
+
     private void updateDegreesUI() {
         if (user == null || appConfig == null || appConfig.getDegrees() == null) {
             Log.e("ProfileActivity", "User or Config is null");
@@ -367,30 +372,30 @@ public class ProfileActivity extends BaseActivity {
 
         AppConfig.DegreesConfig maxDegrees = appConfig.getDegrees();
         
-        float hymnsPct = maxDegrees.getHymns() > 0 ? (termData.getHymns() / maxDegrees.getHymns()) * 100 : 0;
-        float taksPct = maxDegrees.getTaks() > 0 ? (termData.getTaks() / maxDegrees.getTaks()) * 100 : 0;
-        float copticPct = maxDegrees.getCoptic() > 0 ? (termData.getCoptic() / maxDegrees.getCoptic()) * 100 : 0;
-        float agbyaPct = maxDegrees.getAgbya() > 0 ? (termData.getAgbya() / maxDegrees.getAgbya()) * 100 : 0;
+        float hymnsPct = calculatePercentage(termData.getHymns(), maxDegrees.getHymns());
+        float taksPct = calculatePercentage(termData.getTaks(), maxDegrees.getTaks());
+        float copticPct = calculatePercentage(termData.getCoptic(), maxDegrees.getCoptic());
+        float agbyaPct = calculatePercentage(termData.getAgbya(), maxDegrees.getAgbya());
 
         List<Attendance> currentAttendance = (selectedTerm == 1) ? attendanceTerm1 : (selectedTerm == 2) ? attendanceTerm2 : attendanceTerm3;
         float attendanceScore = appConfig.calculateAttendanceDegree(currentAttendance.size(), selectedTerm);
-        float attendancePct = maxDegrees.getAttendance() > 0 ? (attendanceScore / maxDegrees.getAttendance()) * 100 : 0;
+        float attendancePct = calculatePercentage(attendanceScore, maxDegrees.getAttendance());
 
         float totalEarned = termData.getHymns() + termData.getTaks() + termData.getCoptic() + termData.getAgbya() + attendanceScore;
         float totalMax = maxDegrees.getHymns() + maxDegrees.getTaks() + maxDegrees.getCoptic() + maxDegrees.getAgbya() + maxDegrees.getAttendance();
-        float totalPct = totalMax > 0 ? (totalEarned / totalMax) * 100 : 0;
+        float totalPct = calculatePercentage(totalEarned, totalMax);
 
         tvHymnsPercent.setText(String.format(Locale.getDefault(), "%.1f%%", hymnsPct));
-        pbHymns.setProgress((int) hymnsPct);
+        pbHymns.setProgress(Math.round(hymnsPct));
 
         tvTaksPercent.setText(String.format(Locale.getDefault(), "%.1f%%", taksPct));
-        pbTaks.setProgress((int) taksPct);
+        pbTaks.setProgress(Math.round(taksPct));
 
         tvCopticPercent.setText(String.format(Locale.getDefault(), "%.1f%%", copticPct));
-        pbCoptic.setProgress((int) copticPct);
+        pbCoptic.setProgress(Math.round(copticPct));
 
         tvAgbyaPercent.setText(String.format(Locale.getDefault(), "%.1f%%", agbyaPct));
-        pbAgbya.setProgress((int) agbyaPct);
+        pbAgbya.setProgress(Math.round(agbyaPct));
 
         tvAttendancePercent.setText(String.format(Locale.getDefault(), "%.1f%%", attendancePct));
         tvTotalPercent.setText(String.format(Locale.getDefault(), "%.1f%%", totalPct));
