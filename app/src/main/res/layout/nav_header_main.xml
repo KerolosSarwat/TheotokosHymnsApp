@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="190dp"
+    android:background="#7E1735" android:gravity="bottom|start"
+    android:orientation="vertical" android:padding="20dp">
+    <ImageView android:id="@+id/drawer_avatar" android:layout_width="64dp"
+        android:layout_height="64dp" android:background="@drawable/icon_background"
+        android:padding="14dp" android:src="@drawable/baseline_person_24"
+        android:contentDescription="الصورة الشخصية" />
+    <TextView android:id="@+id/drawer_user_name" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:layout_marginTop="10dp"
+        android:text="مرحباً بك" android:textColor="#FFFFFF" android:textSize="18sp"
+        android:textStyle="bold" />
+    <TextView android:id="@+id/drawer_user_subtitle" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:layout_marginTop="3dp"
+        android:text="زائر" android:textColor="#F5DCE4" android:textSize="13sp" />
+</LinearLayout>
