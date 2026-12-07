@@ -361,7 +361,7 @@ public final class SupabaseAuthClient {
         String token = requireAccessToken();
         return getArray(SUPABASE_URL
                 + "/rest/v1/students?select=level&level=not.is.null"
-                + "&or=(is_legacy_admin.is.null,is_legacy_admin.eq.false)&order=level.asc&limit=1000", token);
+                + "&or=(is_legacy_admin.is.null,is_legacy_admin.eq.false)&level=neq.%D8%AE%D8%AF%D8%A7%D9%85&order=level.asc&limit=1000", token);
     }
 
     public org.json.JSONArray loadAdminAssignments() throws Exception {
