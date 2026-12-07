@@ -103,6 +103,11 @@ public class LoginActivity extends AppCompatActivity {
         new Thread(() -> {
             try {
                 boolean refreshed = supabaseAuth.refreshStoredSession();
+                if (refreshed) {
+                    User restoredUser = dataCache.getUser();
+                    supabaseAuth.refreshStaffAccess(restoredUser);
+                    dataCache.saveUser(restoredUser);
+                }
                 runOnUiThread(() -> {
                     if (refreshed) {
                         navigateToMainActivity();
