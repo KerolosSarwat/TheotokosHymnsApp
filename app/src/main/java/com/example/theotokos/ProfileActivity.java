@@ -42,9 +42,8 @@ public class ProfileActivity extends BaseActivity {
     private static final String KEY_USER_DATA = "user_data";
     private User user;
     private TextView fullName, phone, code, address, church, birthdate, schoolLevel;
-    private DatabaseReference userRef;
-    private ValueEventListener userListener;
     private String studentCode;
+    private String supabaseStudentId;
     private AppConfig appConfig;
     private ImageView profilePicture;
     private ActivityResultLauncher<String> avatarPicker;
@@ -139,9 +138,9 @@ public class ProfileActivity extends BaseActivity {
                 runOnUiThread(() -> {
                     if (isFinishing() || isDestroyed()) return;
                     user = profileFromSupabase;
-                    dataCache.saveUser(user);
+                    supabaseStudentId = ""; // current-profile fetch is keyed by auth; load by student code below
                     updateUserUI(user);
-                    loadAttendanceHistory();
+                    loadOwnStudentIdAndAttendance();
                 });
             } catch (Exception error) {
                 Log.e("ProfileActivity", "Supabase profile fetch failed", error);
@@ -156,6 +155,18 @@ public class ProfileActivity extends BaseActivity {
         }).start();
     }
 
+
+    private void loadOwnStudentIdAndAttendance() {
+        new Thread(() -> {
+            try {
+                org.json.JSONObject row=new SupabaseAuthClient(this).loadStudentByCode(user.getCode());
+                supabaseStudentId=row.optString("id","");
+                org.json.JSONArray degreeRows=new SupabaseAuthClient(this).loadStudentTermDegrees(supabaseStudentId);
+                user.setDegree(mapSupabaseDegrees(degreeRows));
+                runOnUiThread(() -> { if(!isFinishing()&&!isDestroyed()){updateDegreesUI();loadAttendanceHistory();} });
+            } catch(Exception e){Log.e("ProfileActivity","Could not load Supabase student records",e);}
+        }).start();
+    }
 
     private void loadProfilePicture(User profile) {
         if (profilePicture == null) return;
@@ -254,23 +265,60 @@ public class ProfileActivity extends BaseActivity {
     }
 
     private void fetchStudentData(String code) {
-        FirebaseDatabase.getInstance().getReference("users").child(code)
-                .addValueEventListener(new ValueEventListener() {
-                    @Override
-                    public void onDataChange(@NonNull DataSnapshot snapshot) {
-                        User student = snapshot.getValue(User.class);
-                        if (student != null) {
-                            user = student;
-                            updateUserUI(user);
-                            loadAttendanceHistory();
-                        }
-                    }
-
-                    @Override
-                    public void onCancelled(@NonNull DatabaseError error) {
-                        Toast.makeText(ProfileActivity.this, "Error: " + error.getMessage(), Toast.LENGTH_SHORT).show();
-                    }
+        new Thread(() -> {
+            try {
+                SupabaseAuthClient client=new SupabaseAuthClient(this);
+                org.json.JSONObject row=client.loadStudentByCode(code);
+                User student=mapSupabaseStudent(row);
+                org.json.JSONArray degreeRows=client.loadStudentTermDegrees(row.optString("id",""));
+                student.setDegree(mapSupabaseDegrees(degreeRows));
+                runOnUiThread(() -> {
+                    if(isFinishing()||isDestroyed()) return;
+                    user=student; supabaseStudentId=row.optString("id","");
+                    updateUserUI(user); loadAttendanceHistory();
                 });
+            } catch(Exception error) {
+                runOnUiThread(() -> Toast.makeText(this,"تعذر تحميل بيانات الطالب من Supabase: "+error.getMessage(),Toast.LENGTH_LONG).show());
+            }
+        }).start();
+    }
+
+    private User mapSupabaseStudent(org.json.JSONObject row) {
+        User student=new User();
+        student.setCode(row.optString("student_code",""));
+        student.setFullName(row.optString("full_name",""));
+        student.setPhoneNumber(row.optString("phone",""));
+        String birth=row.optString("birthdate_raw","");
+        if(birth.isEmpty()||"null".equals(birth)) birth=row.optString("date_of_birth","");
+        student.setBirthdate("null".equals(birth)?"":birth);
+        student.setAddress(row.optString("address",""));
+        student.setChurch(row.optString("church",""));
+        student.setGender(row.optString("gender",""));
+        student.setLevel(row.optString("level",""));
+        student.setAvatarPath(row.optString("avatar_path",""));
+        student.setActive("active".equals(row.optString("status","")));
+        return student;
+    }
+
+    private Degree mapSupabaseDegrees(org.json.JSONArray rows) {
+        Term first=new Term(), second=new Term(), third=new Term();
+        for(int i=0;i<rows.length();i++) {
+            org.json.JSONObject row=rows.optJSONObject(i);
+            if(row==null) continue;
+            org.json.JSONObject subject=row.optJSONObject("subject");
+            String subjectCode=subject==null?"":subject.optString("code","");
+            String termName=row.optString("term","");
+            Term target="first".equals(termName)?first:("second".equals(termName)?second:("third".equals(termName)?third:null));
+            if(target==null) continue;
+            float score=(float)row.optDouble("score",0);
+            switch(subjectCode) {
+                case "HYMNS": target.setHymns(score); break;
+                case "TAKS": target.setTaks(score); break;
+                case "COPTIC": target.setCoptic(score); break;
+                case "AGBYA": target.setAgbya(score); break;
+            }
+        }
+        return new Degree(first,second,third);
     }
 
     private void initializeViews() {
@@ -466,57 +514,31 @@ public class ProfileActivity extends BaseActivity {
         return value == null || value.trim().isEmpty() ? "—" : value.trim();
     }
 
-    private void setupRealtimeSync() {
-        if (user == null || user.getCode() == null) return;
-        userRef = FirebaseDatabase.getInstance().getReference("users").child(user.getCode());
-        userListener = new ValueEventListener() {
-            @Override
-            public void onDataChange(@NonNull DataSnapshot snapshot) {
-                User updatedUser = snapshot.getValue(User.class);
-                if (updatedUser != null) {
-                    user = updatedUser;
-                    updateUserUI(user);
-                    dataCache.saveUser(user);
-                    loadAttendanceHistory();
-                }
-            }
-            @Override
-            public void onCancelled(@NonNull DatabaseError error) {}
-        };
-        userRef.addValueEventListener(userListener);
-    }
-
     private void loadAttendanceHistory() {
-        if (user == null || user.getCode() == null) return;
-        DatabaseReference attRef = FirebaseDatabase.getInstance().getReference("attendance").child(user.getCode());
-        attRef.addValueEventListener(new ValueEventListener() {
-            @Override
-            public void onDataChange(@NonNull DataSnapshot dataSnapshot) {
-                attendanceTerm1.clear();
-                attendanceTerm2.clear();
-                attendanceTerm3.clear();
-
-                for (DataSnapshot snapshot : dataSnapshot.getChildren()) {
-                    Attendance attendance = snapshot.getValue(Attendance.class);
-                    if (attendance != null && attendance.getDate() != null) {
-                        int term = attendance.getTerm();
-                        // If term is not set or 0, try to determine it from date for legacy data
-                        if (term <= 0 && appConfig != null) {
-                            term = appConfig.getTermForDate(attendance.getDate());
-                        }
-                        
-                        switch (term) {
-                            case 1: attendanceTerm1.add(attendance); break;
-                            case 2: attendanceTerm2.add(attendance); break;
-                            case 3: attendanceTerm3.add(attendance); break;
-                        }
-                    }
+        if(user==null || supabaseStudentId==null || supabaseStudentId.isEmpty()) return;
+        new Thread(() -> {
+            try {
+                org.json.JSONArray rows=new SupabaseAuthClient(this).loadStudentAttendance(supabaseStudentId);
+                List<Attendance> t1=new ArrayList<>(),t2=new ArrayList<>(),t3=new ArrayList<>();
+                for(int i=0;i<rows.length();i++) {
+                    org.json.JSONObject row=rows.getJSONObject(i);
+                    String date=row.optString("week_start","");
+                    if(date.isEmpty()||"null".equals(date)) date=row.optString("scanned_at","");
+                    String status=row.optString("status","");
+                    int term=appConfig==null?1:appConfig.getTermForDate(date);
+                    Attendance record=new Attendance(date,status,term);
+                    if(term==1)t1.add(record); else if(term==2)t2.add(record); else if(term==3)t3.add(record);
                 }
-                updateDegreesUI();
+                runOnUiThread(() -> {
+                    attendanceTerm1.clear();attendanceTerm1.addAll(t1);
+                    attendanceTerm2.clear();attendanceTerm2.addAll(t2);
+                    attendanceTerm3.clear();attendanceTerm3.addAll(t3);
+                    updateDegreesUI();
+                });
+            } catch(Exception error) {
+                Log.e("ProfileActivity","Supabase attendance load failed",error);
             }
-            @Override
-            public void onCancelled(@NonNull DatabaseError databaseError) {}
-        });
+        }).start();
     }
 
     private void showQRCodeDialog(String qrCodeContent) {
@@ -544,9 +566,6 @@ public class ProfileActivity extends BaseActivity {
     @Override
     protected void onDestroy() {
         super.onDestroy();
-        if (userRef != null && userListener != null) {
-            userRef.removeEventListener(userListener);
-        }
     }
     @Override
     protected int getNavigationMenuItemId() {
