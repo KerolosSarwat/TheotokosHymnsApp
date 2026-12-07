@@ -14,6 +14,7 @@ public class User implements Serializable {
     private String address;
     private String church;
     private String level;
+    private String avatarPath;
     private Degree degree;
     public String code;
     private boolean admin;
@@ -100,6 +101,10 @@ public class User implements Serializable {
     public void setLevel(String level) {
         this.level = level;
     }
+
+    public String getAvatarPath() { return avatarPath; }
+
+    public void setAvatarPath(String avatarPath) { this.avatarPath = avatarPath; }
 
     public String getCode() {
         return code;
