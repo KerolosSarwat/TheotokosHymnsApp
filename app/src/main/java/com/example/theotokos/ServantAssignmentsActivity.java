@@ -215,9 +215,15 @@ public class ServantAssignmentsActivity extends AppCompatActivity {
         setBusy(true);
         new Thread(() -> {
             try {
+                JSONArray payload = new JSONArray();
                 for (String stage : stages) {
-                    api.saveAdminAssignment(servantId, stage, changes.get(stage));
+                    JSONObject assignment = new JSONObject();
+                    assignment.put("servant_id", servantId);
+                    assignment.put("stage", stage);
+                    assignment.put("is_active", changes.get(stage));
+                    payload.put(assignment);
                 }
+                api.saveAdminAssignments(payload);
                 runOnUiThread(() -> {
                     for (String stage : stages) {
                         savedAssignments.put(servantId + "|" + stage, changes.get(stage));
