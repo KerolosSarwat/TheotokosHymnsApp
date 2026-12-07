@@ -161,7 +161,10 @@ public class LoginActivity extends AppCompatActivity {
                 loggedInUser.setCode(code);
                 loggedInUser.setFullName(profile.fullName);
                 loggedInUser.setActive(true);
-                loggedInUser.setAdmin("admin".equalsIgnoreCase(profile.role));
+                loggedInUser.setAdmin(profile.isGeneralAdmin);
+                loggedInUser.setServant(profile.isServant);
+                loggedInUser.setCanManageAttendance(profile.canManageAttendance);
+                loggedInUser.setAssignedStages(profile.assignedStages);
                 dataCache.saveUser(loggedInUser);
 
                 runOnUiThread(this::navigateToMainActivity);
