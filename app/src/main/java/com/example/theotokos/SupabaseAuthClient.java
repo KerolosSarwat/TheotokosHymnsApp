@@ -229,6 +229,66 @@ public final class SupabaseAuthClient {
     }
 
 
+
+    /** Admin-only data used by the servant/stage assignment screen. RLS enforces admin access. */
+    public org.json.JSONArray loadAdminServants() throws Exception {
+        String token = requireAccessToken();
+        return getArray(SUPABASE_URL + "/rest/v1/servants?select=id,full_name,is_active&order=full_name.asc", token);
+    }
+
+    public org.json.JSONArray loadAdminStages() throws Exception {
+        String token = requireAccessToken();
+        return getArray(SUPABASE_URL
+                + "/rest/v1/students?select=level&level=not.is.null"
+                + "&or=(is_legacy_admin.is.null,is_legacy_admin.eq.false)&order=level.asc&limit=1000", token);
+    }
+
+    public org.json.JSONArray loadAdminAssignments() throws Exception {
+        String token = requireAccessToken();
+        return getArray(SUPABASE_URL
+                + "/rest/v1/servant_stage_assignments?select=id,servant_id,stage,is_active&limit=2000", token);
+    }
+
+    /** Upserts an active or inactive assignment; inactive rows are retained for auditability. */
+    public void saveAdminAssignment(String servantId, String stage, boolean active) throws Exception {
+        String token = requireAccessToken();
+        JSONObject body = new JSONObject();
+        body.put("servant_id", servantId);
+        body.put("stage", stage);
+        body.put("is_active", active);
+        HttpURLConnection connection = null;
+        try {
+            connection = (HttpURLConnection) new URL(SUPABASE_URL
+                    + "/rest/v1/servant_stage_assignments?on_conflict=servant_id,stage").openConnection();
+            connection.setRequestMethod("POST");
+            connection.setConnectTimeout(15000);
+            connection.setReadTimeout(20000);
+            connection.setDoOutput(true);
+            connection.setRequestProperty("apikey", SUPABASE_PUBLISHABLE_KEY);
+            connection.setRequestProperty("Authorization", "Bearer " + token);
+            connection.setRequestProperty("Content-Type", "application/json; charset=utf-8");
+            connection.setRequestProperty("Prefer", "resolution=merge-duplicates,return=minimal");
+            byte[] payload = body.toString().getBytes(StandardCharsets.UTF_8);
+            try (OutputStream output = connection.getOutputStream()) { output.write(payload); }
+            int status = connection.getResponseCode();
+            String response = readFully(status >= 200 && status < 300
+                    ? connection.getInputStream() : connection.getErrorStream());
+            if (status < 200 || status >= 300) {
+                throw new Exception("تعذر حفظ توزيع المرحلة: " + response);
+            }
+        } finally {
+            if (connection != null) connection.disconnect();
+        }
+    }
+
+    private String requireAccessToken() throws Exception {
+        String token = sessionStore.getAccessToken();
+        if (token == null || token.isEmpty()) {
+            throw new Exception("انتهت جلسة الدخول. سجّل الدخول مرة أخرى.");
+        }
+        return token;
+    }
+
     /** Records attendance through the server-side, staff-authorized weekly attendance RPC. */
     public JSONObject recordPrimary56Attendance(String studentCode) throws Exception {
         String accessToken = sessionStore.getAccessToken();
