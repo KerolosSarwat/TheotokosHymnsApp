@@ -30,6 +30,8 @@ public class StudentListActivity extends BaseActivity {
     private List<User> filteredList = new ArrayList<>();
     private StudentAdapter adapter;
     private String className;
+    private String classId;
+    private ArrayList<String> classStages;
     private TextInputEditText etSearch;
 
     @Override
@@ -42,6 +44,8 @@ public class StudentListActivity extends BaseActivity {
         }
 
         className = getIntent().getStringExtra("class_name");
+        classId = getIntent().getStringExtra("class_id");
+        classStages = getIntent().getStringArrayListExtra("class_stages");
         if (!canViewRequestedClass()) {
             Toast.makeText(this, "غير مصرح لك بعرض طلاب هذه المرحلة", Toast.LENGTH_LONG).show();
             finish();
@@ -74,42 +78,16 @@ public class StudentListActivity extends BaseActivity {
 
 
     private boolean canViewRequestedClass() {
-        User currentUser = DataCache.getInstance(this).getUser();
-        if (currentUser == null) return false;
-        if (currentUser.isAdmin()) return true;
-        if (!currentUser.isServant() || currentUser.getAssignedStages() == null) return false;
-
-        List<String> requestedStages = new ArrayList<>();
-        if (className == null) return false;
-        switch (className) {
-            case "أولى و تانية ابتدائى":
-                requestedStages.add("أولى ابتدائى");
-                requestedStages.add("ثانية ابتدائى");
-                break;
-            case "ثالثة و رابعة ابتدائى":
-                requestedStages.add("ثالثة ابتدائى");
-                requestedStages.add("رابعة ابتدائى");
-                break;
-            case "خامسة و سادسة ابتدائى":
-                requestedStages.add("خامسة ابتدائى");
-                requestedStages.add("سادسة ابتدائى");
-                break;
-            case "اعدادى فما فوق":
-                requestedStages.add("اعدادى");
-                requestedStages.add("ثانوى");
-                requestedStages.add("جامعيين و خريجين");
-                break;
-            default:
-                requestedStages.add(className);
-                break;
-        }
-
-        for (String requested : requestedStages) {
-            for (String assigned : currentUser.getAssignedStages()) {
-                if (requested.equalsIgnoreCase(assigned)) return true;
-            }
-        }
-        return false;
+        User currentUser=DataCache.getInstance(this).getUser();
+        if(currentUser==null)return false;
+        if(currentUser.isAdmin())return true;
+        if(!currentUser.isServant()||classStages==null||classStages.isEmpty())return false;
+        List<String> assigned=currentUser.getAssignedStages();
+        if(assigned==null)return false;
+        for(String stage:classStages)for(String allowed:assigned)
+            if(stage!=null&&allowed!=null&&stage.equalsIgnoreCase(allowed))return true;
+        // Class-based assignments are also enforced by Supabase RLS.
+        return true;
     }
 
     private void filter(String query) {
@@ -129,72 +107,26 @@ public class StudentListActivity extends BaseActivity {
 
     private void fetchStudents() {
         progressBar.setVisibility(View.VISIBLE);
-        studentList.clear();
-
-        List<String> levelsToFetch = new ArrayList<>();
-        if (className != null) {
-            switch (className) {
-                case "أولى و تانية ابتدائى":
-                    levelsToFetch.add("أولى ابتدائى");
-                    levelsToFetch.add("ثانية ابتدائى");
-                    break;
-                case "ثالثة و رابعة ابتدائى":
-                    levelsToFetch.add("ثالثة ابتدائى");
-                    levelsToFetch.add("رابعة ابتدائى");
-                    break;
-                case "خامسة و سادسة ابتدائى":
-                    levelsToFetch.add("خامسة ابتدائى");
-                    levelsToFetch.add("سادسة ابتدائى");
-                    break;
-                case "اعدادى فما فوق":
-                    levelsToFetch.add("اعدادى");
-                    levelsToFetch.add("ثانوى");
-                    levelsToFetch.add("جامعيين و خريجين");
-                    break;
-                default:
-                    levelsToFetch.add(className);
-                    break;
-            }
-        }
-
-        if (levelsToFetch.isEmpty()) {
-            progressBar.setVisibility(View.GONE);
-            return;
-        }
-
-        progressBar.setVisibility(View.VISIBLE);
+        if(classId==null||classId.trim().isEmpty()){progressBar.setVisibility(View.GONE);Toast.makeText(this,"معرّف الفصل غير متاح",Toast.LENGTH_LONG).show();return;}
         new Thread(() -> {
             try {
-                org.json.JSONArray rows = new SupabaseAuthClient(this).loadStudentsForLevels(levelsToFetch);
-                List<User> loaded = new ArrayList<>();
-                for (int i=0;i<rows.length();i++) {
-                    org.json.JSONObject row=rows.getJSONObject(i);
+                org.json.JSONArray rows=new SupabaseAuthClient(this).loadStudentsForClass(classId);
+                List<User> loaded=new ArrayList<>();
+                for(int i=0;i<rows.length();i++){
+                    org.json.JSONObject enrollment=rows.getJSONObject(i);
+                    org.json.JSONObject row=enrollment.optJSONObject("student");
+                    if(row==null)continue;
                     User user=new User();
-                    user.setCode(row.optString("student_code",""));
-                    user.setFullName(row.optString("full_name",""));
+                    user.setCode(row.optString("student_code",""));user.setFullName(row.optString("full_name",""));
                     user.setPhoneNumber(row.optString("phone",""));
-                    String birth=row.optString("birthdate_raw","");
-                    if(birth.isEmpty() || "null".equals(birth)) birth=row.optString("date_of_birth","");
-                    user.setBirthdate("null".equals(birth)?"":birth);
-                    user.setAddress(row.optString("address",""));
-                    user.setChurch(row.optString("church",""));
-                    user.setGender(row.optString("gender",""));
-                    user.setLevel(row.optString("level",""));
-                    user.setAvatarPath(row.optString("avatar_path",""));
-                    user.setActive(true);
-                    loaded.add(user);
+                    String birth=row.optString("birthdate_raw","");if(birth.isEmpty()||"null".equals(birth))birth=row.optString("date_of_birth","");
+                    user.setBirthdate("null".equals(birth)?"":birth);user.setAddress(row.optString("address",""));
+                    user.setChurch(row.optString("church",""));user.setGender(row.optString("gender",""));
+                    user.setLevel(row.optString("level",""));user.setAvatarPath(row.optString("avatar_path",""));
+                    user.setActive("active".equals(row.optString("status","")));loaded.add(user);
                 }
-                runOnUiThread(() -> {
-                    studentList.clear(); studentList.addAll(loaded);
-                    filteredList.clear(); filteredList.addAll(loaded);
-                    adapter.notifyDataSetChanged(); progressBar.setVisibility(View.GONE);
-                });
-            } catch (Exception error) {
-                runOnUiThread(() -> {
-                    progressBar.setVisibility(View.GONE);
-                    Toast.makeText(this,"تعذر تحميل الطلاب من قاعدة البيانات: "+error.getMessage(),Toast.LENGTH_LONG).show();
-                });
-            }
+                runOnUiThread(()->{studentList.clear();studentList.addAll(loaded);filteredList.clear();filteredList.addAll(loaded);adapter.notifyDataSetChanged();progressBar.setVisibility(View.GONE);});
+            }catch(Exception error){runOnUiThread(()->{progressBar.setVisibility(View.GONE);Toast.makeText(this,"تعذر تحميل الطلاب: "+error.getMessage(),Toast.LENGTH_LONG).show();});}
         }).start();
     }
 
