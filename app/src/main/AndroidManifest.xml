@@ -36,6 +36,9 @@
             android:windowSoftInputMode="stateAlwaysHidden" />
 
         <activity
+            android:name=".ServantAssignmentsActivity"
+            android:exported="false" />
+        <activity
             android:name=".QrCodeScannerActivity"
             android:exported="false" />
         <activity
