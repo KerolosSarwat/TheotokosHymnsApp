@@ -47,7 +47,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="كنيسة السيدة العذراء مريم و الشهيد أبانوب النهيسى"
+                            android:text="كنيسة السيدة العذراء مريم و الشهيد ابانوب"
                             android:textSize="11sp"
                             android:textColor="@color/dark_red"
                             android:letterSpacing="0.1"
