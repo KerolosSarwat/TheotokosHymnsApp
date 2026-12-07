@@ -176,6 +176,11 @@ public final class SupabaseAuthClient {
         if (accessToken == null || accessToken.isEmpty()) {
             throw new Exception("Supabase session is missing.");
         }
+        JSONObject authUser = getJson(SUPABASE_URL + "/auth/v1/user", accessToken);
+        String userId = authUser.optString("id", "");
+        if (userId.isEmpty() || !objectPath.equals(userId + "/profile.jpg")) {
+            throw new Exception("Avatar path does not belong to the signed-in user.");
+        }
         HttpURLConnection connection = null;
         try {
             connection = (HttpURLConnection) new URL(
@@ -227,7 +232,8 @@ public final class SupabaseAuthClient {
             if (status < 200 || status >= 300) {
                 throw new Exception("تعذر حفظ بيانات الصورة: " + responseBody);
             }
-            return responseBody.isEmpty() ? new JSONObject() : new JSONObject(responseBody);
+            return responseBody.isEmpty() || "null".equals(responseBody.trim())
+                    ? new JSONObject() : new JSONObject(responseBody);
         } finally {
             if (connection != null) connection.disconnect();
         }
