@@ -32,6 +32,7 @@ public class QrCodeScannerActivity extends AppCompatActivity {
     private static final int MAX_RETRY_ATTEMPTS = 3;
     
     private DataCache dataCache;
+    private SupabaseAuthClient supabaseAuth;
     private Set<String> scannedStudentsInSession;
     private int successfulScans = 0;
     private boolean isProcessing = false;
@@ -46,6 +47,13 @@ public class QrCodeScannerActivity extends AppCompatActivity {
         try {
             FirebaseApp.initializeApp(this);
             dataCache = DataCache.getInstance(this);
+            supabaseAuth = new SupabaseAuthClient(this);
+            User currentUser = dataCache.getUser();
+            if (currentUser == null || !currentUser.isAdmin()) {
+                Toast.makeText(this, "غير مصرح لك بفتح ماسح الحضور", Toast.LENGTH_LONG).show();
+                finish();
+                return;
+            }
             scannedStudentsInSession = new HashSet<>();
             scanRetryHandler = new Handler(Looper.getMainLooper());
         } catch (Exception e) {
@@ -111,173 +119,55 @@ public class QrCodeScannerActivity extends AppCompatActivity {
         }
     }
 
-    @RequiresApi(api = Build.VERSION_CODES.O)
-    public void markAttendance(String studentId) {
-        if (isProcessing || isDestroyed) {
+    public void markAttendance(String studentCode) {
+        if (isProcessing || isDestroyed) return;
+        if (studentCode == null || studentCode.trim().isEmpty()) {
+            Toast.makeText(this, "كود الطالب غير صالح", Toast.LENGTH_SHORT).show();
+            scheduleNextScan();
             return;
         }
-        
-        try {
-            isProcessing = true;
-            
-            // Validate student ID
-            if (studentId == null || studentId.isEmpty()) {
-                Toast.makeText(this, "⚠️ معرف الطالب غير صالح", Toast.LENGTH_SHORT).show();
-                scheduleNextScan();
-                return;
-            }
-            
-            // Check if already scanned in this session
-            if (scannedStudentsInSession != null && scannedStudentsInSession.contains(studentId)) {
-                Toast.makeText(this, "⚠️ تم مسح هذا الطالب في هذه الجلسة", Toast.LENGTH_SHORT).show();
-                scheduleNextScan();
-                return;
-            }
-            
-            String fullDateTime = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
-            String dateOnly = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd"));
-            
-            int term = 1;
+
+        isProcessing = true;
+        new Thread(() -> {
             try {
-                AppConfig config = dataCache != null ? dataCache.getConfig() : null;
-                if (config != null) {
-                    term = config.getCurrentTermValue();
-                }
-            } catch (Exception e) {
-                Log.e(TAG, "Error getting term config", e);
-            }
+                org.json.JSONObject result = supabaseAuth.recordPrimary56Attendance(studentCode.trim());
+                String status = result.optString("status", "");
+                String name = result.optString("student_name", "طالب");
+                String level = result.optString("level", "");
 
-            final int finalTerm = term;
-            DatabaseReference attendanceRef = FirebaseDatabase.getInstance()
-                    .getReference("attendance").child(studentId);
-
-            // Check if student already attended today
-            attendanceRef.addListenerForSingleValueEvent(new ValueEventListener() {
-                @Override
-                public void onDataChange(@NonNull DataSnapshot snapshot) {
-                    try {
-                        if (isDestroyed) return;
-                        
-                        boolean alreadyAttended = false;
-                        for (DataSnapshot child : snapshot.getChildren()) {
-                            try {
-                                Attendance existingAttendance = child.getValue(Attendance.class);
-                                if (existingAttendance != null && 
-                                    existingAttendance.getDate() != null && 
-                                    existingAttendance.getDate().startsWith(dateOnly)) {
-                                    alreadyAttended = true;
-                                    break;
-                                }
-                            } catch (Exception e) {
-                                Log.e(TAG, "Error parsing attendance data", e);
-                            }
-                        }
-
-                        if (alreadyAttended) {
-                            Toast.makeText(QrCodeScannerActivity.this, 
-                                "⚠️ تم تسجيل حضور هذا الطالب اليوم", Toast.LENGTH_SHORT).show();
-                            scheduleNextScan();
-                        } else {
-                            saveAttendance(studentId, fullDateTime, finalTerm);
-                        }
-                    } catch (Exception e) {
-                        Log.e(TAG, "Error in onDataChange", e);
-                        handleException(e, "خطأ في التحقق من الحضور");
-                        scheduleNextScan();
-                    }
-                }
-
-                @Override
-                public void onCancelled(@NonNull DatabaseError error) {
-                    Log.e(TAG, "Database error: " + error.getMessage());
-                    if (!isDestroyed) {
-                        Toast.makeText(QrCodeScannerActivity.this, 
-                            "❌ خطأ في قاعدة البيانات", Toast.LENGTH_SHORT).show();
-                        scheduleNextScan();
-                    }
-                }
-            });
-        } catch (Exception e) {
-            Log.e(TAG, "Error in markAttendance", e);
-            handleException(e, "خطأ في تسجيل الحضور");
-            scheduleNextScan();
-        }
-    }
-
-    @RequiresApi(api = Build.VERSION_CODES.O)
-    private void saveAttendance(String studentId, String fullDateTime, int term) {
-        try {
-            if (isDestroyed) return;
-            
-            Attendance attendance = new Attendance(fullDateTime, "تم الحضور", term);
-            DatabaseReference attendanceRef = FirebaseDatabase.getInstance()
-                    .getReference("attendance").child(studentId);
-
-            DatabaseReference userRef = FirebaseDatabase.getInstance()
-                    .getReference("users").child(studentId);
-
-            userRef.get().addOnSuccessListener(dataSnapshot -> {
-                try {
+                runOnUiThread(() -> {
                     if (isDestroyed) return;
-                    
-                    if (dataSnapshot.exists()) {
-                        String name = dataSnapshot.child("fullName").getValue(String.class);
-                        String level = dataSnapshot.child("level").getValue(String.class);
-                        
-                        if (name == null) name = "غير معروف";
-                        if (level == null) level = "غير محدد";
-                        
-                        final String finalName = name;
-                        final String finalLevel = level;
-
-                        attendanceRef.push().setValue(attendance)
-                            .addOnSuccessListener(task -> {
-                                try {
-                                    if (isDestroyed) return;
-                                    
-                                    // Mark as successfully scanned
-                                    if (scannedStudentsInSession != null) {
-                                        scannedStudentsInSession.add(studentId);
-                                    }
-                                    successfulScans++;
-                                    
-                                    String message = "✅ " + finalName + " - " + finalLevel;
-                                    Toast.makeText(this, message, Toast.LENGTH_SHORT).show();
-                                    
-                                    scheduleNextScan();
-                                } catch (Exception e) {
-                                    Log.e(TAG, "Error after successful save", e);
-                                    scheduleNextScan();
-                                }
-                            })
-                            .addOnFailureListener(task -> {
-                                Log.e(TAG, "Failed to save attendance", task);
-                                if (!isDestroyed) {
-                                    Toast.makeText(this, "❌ فشل الحفظ", Toast.LENGTH_SHORT).show();
-                                    scheduleNextScan();
-                                }
-                            });
-                    } else {
-                        Toast.makeText(this, "❌ الطالب غير موجود", Toast.LENGTH_SHORT).show();
-                        scheduleNextScan();
+                    String message;
+                    switch (status) {
+                        case "present":
+                            message = "تم تسجيل الحضور: " + name + " - " + level;
+                            break;
+                        case "late":
+                            message = "تم تسجيل الحضور متأخرًا: " + name + " - " + level;
+                            break;
+                        case "already_recorded":
+                            message = "تم تسجيل حضور الطالب هذا الأسبوع بالفعل: " + name;
+                            break;
+                        default:
+                            message = "لم يتم تأكيد تسجيل الحضور";
+                            break;
                     }
-                } catch (Exception e) {
-                    Log.e(TAG, "Error in user data callback", e);
-                    handleException(e, "خطأ في معالجة بيانات الطالب");
+                    Toast.makeText(this, message, Toast.LENGTH_LONG).show();
+                    if ("present".equals(status) || "late".equals(status)) successfulScans++;
                     scheduleNextScan();
-                }
-            }).addOnFailureListener(e -> {
-                Log.e(TAG, "Failed to get user data", e);
-                if (!isDestroyed) {
-                    Toast.makeText(this, "❌ خطأ في جلب البيانات", Toast.LENGTH_SHORT).show();
+                });
+            } catch (Exception error) {
+                Log.e(TAG, "Supabase attendance recording failed", error);
+                runOnUiThread(() -> {
+                    if (isDestroyed) return;
+                    String message = error.getMessage();
+                    Toast.makeText(this,
+                            message == null ? "تعذر تسجيل الحضور. حاول مرة أخرى." : message,
+                            Toast.LENGTH_LONG).show();
                     scheduleNextScan();
-                }
-            });
-        } catch (Exception e) {
-            Log.e(TAG, "Error in saveAttendance", e);
-            handleException(e, "خطأ في حفظ الحضور");
-            scheduleNextScan();
-        }
+                });
+            }
+        }).start();
     }
 
     private void scheduleNextScan() {
@@ -344,6 +234,7 @@ public class QrCodeScannerActivity extends AppCompatActivity {
             scanRetryHandler = null;
             scannedStudentsInSession = null;
             dataCache = null;
+            supabaseAuth = null;
         } catch (Exception e) {
             Log.e(TAG, "Error in onDestroy", e);
         } finally {
