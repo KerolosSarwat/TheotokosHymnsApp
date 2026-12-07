@@ -118,6 +118,7 @@ public final class SupabaseAuthClient {
         }
 
         JSONObject authUser = getJson(SUPABASE_URL + "/auth/v1/user", accessToken);
+        accessToken = requireAccessToken();
         String userId = authUser.optString("id", "");
         if (userId.isEmpty()) {
             throw new Exception("Could not identify the signed-in Supabase user.");
@@ -355,6 +356,11 @@ public final class SupabaseAuthClient {
     }
 
     private JSONObject postAuthenticatedJson(String endpoint, JSONObject body, String accessToken) throws Exception {
+        return executeWithTokenRefresh(accessToken,
+                token -> postAuthenticatedJsonOnce(endpoint, body, token));
+    }
+
+    private JSONObject postAuthenticatedJsonOnce(String endpoint, JSONObject body, String accessToken) throws Exception {
         HttpURLConnection connection = null;
         try {
             connection = (HttpURLConnection) new URL(endpoint).openConnection();
@@ -375,7 +381,7 @@ public final class SupabaseAuthClient {
                     ? connection.getInputStream() : connection.getErrorStream();
             String responseBody = readFully(stream);
             if (status < 200 || status >= 300) {
-                throw new Exception("تعذر حفظ بيانات الصورة: " + responseBody);
+                throw new Exception("Supabase request failed (HTTP " + status + "): " + responseBody);
             }
             return responseBody.isEmpty() || "null".equals(responseBody.trim())
                     ? new JSONObject() : new JSONObject(responseBody);
@@ -385,16 +391,10 @@ public final class SupabaseAuthClient {
     }
 
     private JSONObject getJson(String endpoint, String accessToken) throws Exception {
-        HttpURLConnection connection = openGet(endpoint, accessToken);
-        try {
-            String body = readFully(connection.getInputStream());
-            return new JSONObject(body);
-        } finally {
-            connection.disconnect();
-        }
+        return executeWithTokenRefresh(accessToken, token -> getJsonOnce(endpoint, token));
     }
 
-    private org.json.JSONArray getArray(String endpoint, String accessToken) throws Exception {
+    private JSONObject getJsonOnce(String endpoint, String accessToken) throws Exception {
         HttpURLConnection connection = openGet(endpoint, accessToken);
         try {
             int status = connection.getResponseCode();
@@ -402,14 +402,74 @@ public final class SupabaseAuthClient {
                     ? connection.getInputStream() : connection.getErrorStream();
             String body = readFully(stream);
             if (status < 200 || status >= 300) {
-                JSONObject error = body.isEmpty() ? new JSONObject() : new JSONObject(body);
-                throw new Exception(error.optString("message",
-                        error.optString("details", "Could not load student profile.")));
+                throw new Exception("Supabase request failed (HTTP " + status + "): " + body);
+            }
+            return new JSONObject(body);
+        } finally {
+            connection.disconnect();
+        }
+    }
+
+    private org.json.JSONArray getArray(String endpoint, String accessToken) throws Exception {
+        return executeWithTokenRefresh(accessToken, token -> getArrayOnce(endpoint, token));
+    }
+
+    private org.json.JSONArray getArrayOnce(String endpoint, String accessToken) throws Exception {
+        HttpURLConnection connection = openGet(endpoint, accessToken);
+        try {
+            int status = connection.getResponseCode();
+            InputStream stream = status >= 200 && status < 300
+                    ? connection.getInputStream() : connection.getErrorStream();
+            String body = readFully(stream);
+            if (status < 200 || status >= 300) {
+                throw new Exception("Supabase request failed (HTTP " + status + "): " + body);
             }
             return new org.json.JSONArray(body);
         } finally {
             connection.disconnect();
         }
+    }
+
+    private interface AuthenticatedRequest<T> {
+        T execute(String accessToken) throws Exception;
+    }
+
+    /**
+     * Retries one authenticated request after refreshing an expired access token.
+     * A failed request is retried only for an explicit JWT-expired response.
+     */
+    private <T> T executeWithTokenRefresh(String failedToken,
+                                          AuthenticatedRequest<T> request) throws Exception {
+        try {
+            return request.execute(failedToken);
+        } catch (Exception firstError) {
+            if (!isExpiredJwtError(firstError)) throw firstError;
+
+            String validToken;
+            synchronized (this) {
+                String currentToken = sessionStore.getAccessToken();
+                if (currentToken != null && !currentToken.isEmpty()
+                        && !currentToken.equals(failedToken)) {
+                    // Another request already refreshed and rotated the session.
+                    validToken = currentToken;
+                } else {
+                    if (!refreshStoredSession()) {
+                        throw new Exception("انتهت جلسة الدخول. سجّل الدخول مرة أخرى.", firstError);
+                    }
+                    validToken = requireAccessToken();
+                }
+            }
+            return request.execute(validToken);
+        }
+    }
+
+    private boolean isExpiredJwtError(Exception error) {
+        String message = error.getMessage();
+        if (message == null) return false;
+        String normalized = message.toLowerCase(java.util.Locale.ROOT);
+        return normalized.contains("token is expired")
+                || normalized.contains("jwt expired")
+                || normalized.contains("token has expired");
     }
 
     private HttpURLConnection openGet(String endpoint, String accessToken) throws Exception {
