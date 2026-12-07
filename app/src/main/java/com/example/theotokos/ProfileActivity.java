@@ -59,6 +59,8 @@ public class ProfileActivity extends BaseActivity {
     private List<Attendance> attendanceTerm2 = new ArrayList<>();
     private List<Attendance> attendanceTerm3 = new ArrayList<>();
     private int selectedTerm = 1;
+    private TextView tvPresentCount, tvAbsentCount, tvAttendanceRecordsCount;
+    private android.widget.LinearLayout attendanceHistoryContainer;
 
     @SuppressLint("MissingInflatedId")
     @Override
@@ -298,6 +300,11 @@ public class ProfileActivity extends BaseActivity {
         pbTaks = findViewById(R.id.pbTaks);
         pbCoptic = findViewById(R.id.pbCoptic);
         pbAgbya = findViewById(R.id.pbAgbya);
+
+        tvPresentCount = findViewById(R.id.tvPresentCount);
+        tvAbsentCount = findViewById(R.id.tvAbsentCount);
+        tvAttendanceRecordsCount = findViewById(R.id.tvAttendanceRecordsCount);
+        attendanceHistoryContainer = findViewById(R.id.attendanceHistoryContainer);
     }
 
     private void setupTermTabs() {
@@ -387,6 +394,68 @@ public class ProfileActivity extends BaseActivity {
 
         tvAttendancePercent.setText(String.format(Locale.getDefault(), "%.1f%%", attendancePct));
         tvTotalPercent.setText(String.format(Locale.getDefault(), "%.1f%%", totalPct));
+        updateAttendanceSummary(currentAttendance);
+    }
+
+
+    /**
+     * Shows only attendance states actually stored in the attendance history.
+     * Absence is never inferred from future or unrecorded meetings.
+     */
+    private void updateAttendanceSummary(List<Attendance> records) {
+        if (tvPresentCount == null || tvAbsentCount == null
+                || tvAttendanceRecordsCount == null || attendanceHistoryContainer == null) return;
+
+        int present = 0;
+        int absent = 0;
+        int late = 0;
+        attendanceHistoryContainer.removeAllViews();
+
+        List<Attendance> sortedRecords = new ArrayList<>(records);
+        java.util.Collections.sort(sortedRecords, (left, right) ->
+                safeText(right.getDate()).compareTo(safeText(left.getDate())));
+
+        for (Attendance record : sortedRecords) {
+            String status = safeText(record.getStatus()).trim().toLowerCase(Locale.ROOT);
+            boolean isAbsent = status.equals("absent") || status.equals("غياب")
+                    || status.equals("غائب");
+            boolean isLate = status.equals("late") || status.equals("متأخر")
+                    || status.equals("متاخر");
+
+            if (isAbsent) absent++;
+            else if (isLate) { late++; present++; }
+            else present++;
+
+            android.widget.TextView row = new android.widget.TextView(this);
+            String label = isAbsent ? "غياب" : (isLate ? "حضور متأخر" : "حضور");
+            row.setText(safeText(record.getDate()) + "   •   " + label);
+            row.setTextColor(ContextCompat.getColor(this, R.color.text_secondary));
+            row.setTextSize(13);
+            row.setPadding(0, 12, 0, 12);
+            attendanceHistoryContainer.addView(row);
+
+            android.view.View divider = new android.view.View(this);
+            divider.setLayoutParams(new android.widget.LinearLayout.LayoutParams(
+                    android.widget.LinearLayout.LayoutParams.MATCH_PARENT, 1));
+            divider.setBackgroundColor(0xFFECEEF2);
+            attendanceHistoryContainer.addView(divider);
+        }
+
+        tvPresentCount.setText(String.valueOf(present));
+        tvAbsentCount.setText(String.valueOf(absent));
+        tvAttendanceRecordsCount.setText(String.valueOf(records.size()));
+        if (sortedRecords.isEmpty()) {
+            android.widget.TextView empty = new android.widget.TextView(this);
+            empty.setText("لا توجد سجلات حضور لهذا الترم حتى الآن");
+            empty.setTextColor(ContextCompat.getColor(this, R.color.text_secondary));
+            empty.setTextSize(13);
+            empty.setPadding(0, 12, 0, 4);
+            attendanceHistoryContainer.addView(empty);
+        }
+    }
+
+    private String safeText(String value) {
+        return value == null || value.trim().isEmpty() ? "—" : value.trim();
     }
 
     private void setupRealtimeSync() {
