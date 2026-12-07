@@ -5,6 +5,7 @@ import android.content.Context;
 import org.json.JSONObject;
 
 import java.io.BufferedReader;
+import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.OutputStream;
@@ -81,7 +82,7 @@ public final class SupabaseAuthClient {
         }
 
         String endpoint = SUPABASE_URL
-                + "/rest/v1/students?select=student_code,full_name,phone,birthdate_raw,date_of_birth,address,church,gender,level"
+                + "/rest/v1/students?select=student_code,full_name,phone,birthdate_raw,date_of_birth,address,church,gender,level,avatar_path"
                 + "&profile_id=eq." + userId + "&limit=1";
         org.json.JSONArray rows = getArray(endpoint, accessToken);
         if (rows.length() == 0) {
@@ -102,8 +103,125 @@ public final class SupabaseAuthClient {
         user.setChurch(row.optString("church", ""));
         user.setGender(row.optString("gender", ""));
         user.setLevel(row.optString("level", ""));
+        user.setAvatarPath(row.optString("avatar_path", ""));
         user.setActive(true);
         return user;
+    }
+
+
+    /**
+     * Uploads the current student's private avatar and stores only its object path in students.
+     * The bucket policies restrict the object path to the authenticated user's UUID folder.
+     */
+    public String uploadCurrentStudentAvatar(byte[] imageBytes) throws Exception {
+        if (imageBytes == null || imageBytes.length == 0 || imageBytes.length > 5 * 1024 * 1024) {
+            throw new Exception("الصورة غير صالحة أو أكبر من 5 ميجابايت.");
+        }
+        String accessToken = sessionStore.getAccessToken();
+        if (accessToken == null || accessToken.isEmpty()) {
+            throw new Exception("Supabase session is missing. Please sign in again.");
+        }
+
+        JSONObject authUser = getJson(SUPABASE_URL + "/auth/v1/user", accessToken);
+        String userId = authUser.optString("id", "");
+        if (userId.isEmpty()) throw new Exception("Could not identify the signed-in user.");
+
+        String objectPath = userId + "/profile.jpg";
+        HttpURLConnection upload = null;
+        try {
+            upload = (HttpURLConnection) new URL(
+                    SUPABASE_URL + "/storage/v1/object/student-avatars/" + objectPath
+            ).openConnection();
+            upload.setRequestMethod("POST");
+            upload.setConnectTimeout(20000);
+            upload.setReadTimeout(30000);
+            upload.setDoOutput(true);
+            upload.setRequestProperty("apikey", SUPABASE_PUBLISHABLE_KEY);
+            upload.setRequestProperty("Authorization", "Bearer " + accessToken);
+            upload.setRequestProperty("Content-Type", "image/jpeg");
+            upload.setRequestProperty("x-upsert", "true");
+            upload.setFixedLengthStreamingMode(imageBytes.length);
+            try (OutputStream output = upload.getOutputStream()) {
+                output.write(imageBytes);
+            }
+            int status = upload.getResponseCode();
+            InputStream responseStream = status >= 200 && status < 300
+                    ? upload.getInputStream() : upload.getErrorStream();
+            String responseBody = readFully(responseStream);
+            if (status < 200 || status >= 300) {
+                throw new Exception("فشل رفع الصورة: " + responseBody);
+            }
+        } finally {
+            if (upload != null) upload.disconnect();
+        }
+
+        JSONObject update = new JSONObject();
+        update.put("avatar_path", objectPath);
+        HttpURLConnection patch = null;
+        try {
+            patch = (HttpURLConnection) new URL(
+                    SUPABASE_URL + "/rest/v1/students?profile_id=eq." + userId
+            ).openConnection();
+            patch.setRequestMethod("PATCH");
+            patch.setConnectTimeout(15000);
+            patch.setReadTimeout(20000);
+            patch.setDoOutput(true);
+            patch.setRequestProperty("apikey", SUPABASE_PUBLISHABLE_KEY);
+            patch.setRequestProperty("Authorization", "Bearer " + accessToken);
+            patch.setRequestProperty("Content-Type", "application/json; charset=utf-8");
+            patch.setRequestProperty("Prefer", "return=minimal");
+            byte[] payload = update.toString().getBytes(StandardCharsets.UTF_8);
+            try (OutputStream output = patch.getOutputStream()) {
+                output.write(payload);
+            }
+            int status = patch.getResponseCode();
+            InputStream responseStream = status >= 200 && status < 300
+                    ? patch.getInputStream() : patch.getErrorStream();
+            String responseBody = readFully(responseStream);
+            if (status < 200 || status >= 300) {
+                throw new Exception("تم رفع الصورة لكن تعذر حفظ مسارها: " + responseBody);
+            }
+        } finally {
+            if (patch != null) patch.disconnect();
+        }
+        return objectPath;
+    }
+
+    /** Downloads the signed-in student's avatar from the private Storage bucket. */
+    public byte[] downloadCurrentStudentAvatar(String objectPath) throws Exception {
+        if (objectPath == null || objectPath.isEmpty() || objectPath.contains("..")
+                || objectPath.startsWith("/") || objectPath.contains("\\\\")) {
+            throw new Exception("Invalid avatar path.");
+        }
+        String accessToken = sessionStore.getAccessToken();
+        if (accessToken == null || accessToken.isEmpty()) {
+            throw new Exception("Supabase session is missing.");
+        }
+        HttpURLConnection connection = null;
+        try {
+            connection = (HttpURLConnection) new URL(
+                    SUPABASE_URL + "/storage/v1/object/student-avatars/" + objectPath
+            ).openConnection();
+            connection.setRequestMethod("GET");
+            connection.setConnectTimeout(15000);
+            connection.setReadTimeout(20000);
+            connection.setRequestProperty("apikey", SUPABASE_PUBLISHABLE_KEY);
+            connection.setRequestProperty("Authorization", "Bearer " + accessToken);
+            int status = connection.getResponseCode();
+            InputStream stream = status >= 200 && status < 300
+                    ? connection.getInputStream() : connection.getErrorStream();
+            if (status < 200 || status >= 300) {
+                throw new Exception("تعذر تحميل الصورة الشخصية (HTTP " + status + ").");
+            }
+            try (InputStream input = stream; ByteArrayOutputStream output = new ByteArrayOutputStream()) {
+                byte[] buffer = new byte[8192];
+                int count;
+                while ((count = input.read(buffer)) != -1) output.write(buffer, 0, count);
+                return output.toByteArray();
+            }
+        } finally {
+            if (connection != null) connection.disconnect();
+        }
     }
 
     private JSONObject getJson(String endpoint, String accessToken) throws Exception {
