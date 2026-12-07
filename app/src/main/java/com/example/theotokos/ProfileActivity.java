@@ -4,11 +4,14 @@ import android.annotation.SuppressLint;
 import android.app.Dialog;
 import android.content.Intent;
 import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.net.Uri;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.View;
 import android.widget.Button;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import android.widget.ImageView;
 import android.widget.ProgressBar;
 import android.widget.TextView;
@@ -27,6 +30,8 @@ import com.google.zxing.BarcodeFormat;
 import com.google.zxing.WriterException;
 import com.journeyapps.barcodescanner.BarcodeEncoder;
 
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
@@ -42,6 +47,10 @@ public class ProfileActivity extends BaseActivity {
     private ValueEventListener userListener;
     private String studentCode;
     private AppConfig appConfig;
+    private ImageView profilePicture;
+    private ActivityResultLauncher<String> avatarPicker;
+    private String displayedAvatarPath;
+    private boolean uploadingAvatar;
 
     private TextView tvTerm1, tvTerm2, tvTerm3;
     private TextView tvHymnsPercent, tvTaksPercent, tvCopticPercent, tvAgbyaPercent, tvAttendancePercent, tvTotalPercent;
@@ -56,6 +65,9 @@ public class ProfileActivity extends BaseActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        avatarPicker = registerForActivityResult(new ActivityResultContracts.GetContent(), uri -> {
+            if (uri != null && studentCode == null) uploadProfilePicture(uri);
+        });
         setContentView(R.layout.activity_profile);
 
         dataCache = DataCache.getInstance(this);
@@ -66,6 +78,9 @@ public class ProfileActivity extends BaseActivity {
         studentCode = getIntent().getStringExtra("student_code");
 
         initializeViews();
+        profilePicture.setOnClickListener(v -> {
+            if (studentCode == null && !uploadingAvatar) avatarPicker.launch("image/*");
+        });
         setupTermTabs();
         if (getSupportActionBar() != null) {
             getSupportActionBar().hide();
@@ -140,6 +155,103 @@ public class ProfileActivity extends BaseActivity {
         }).start();
     }
 
+
+    private void loadProfilePicture(User profile) {
+        if (profilePicture == null) return;
+        String path = profile == null ? null : profile.getAvatarPath();
+        if (path == null || path.trim().isEmpty()) {
+            displayedAvatarPath = null;
+            profilePicture.setImageResource(R.drawable.baseline_person_24);
+            return;
+        }
+        if (path.equals(displayedAvatarPath)) return;
+        displayedAvatarPath = path;
+        new Thread(() -> {
+            try {
+                byte[] image = new SupabaseAuthClient(this).downloadCurrentStudentAvatar(path);
+                Bitmap bitmap = BitmapFactory.decodeByteArray(image, 0, image.length);
+                runOnUiThread(() -> {
+                    if (!isFinishing() && !isDestroyed() && user != null
+                            && path.equals(user.getAvatarPath()) && bitmap != null) {
+                        profilePicture.setImageBitmap(bitmap);
+                    }
+                });
+            } catch (Exception error) {
+                Log.e("ProfileActivity", "Could not load student avatar", error);
+            }
+        }).start();
+    }
+
+    private void uploadProfilePicture(Uri imageUri) {
+        if (uploadingAvatar) return;
+        uploadingAvatar = true;
+        Toast.makeText(this, "جاري تجهيز الصورة ورفعها...", Toast.LENGTH_SHORT).show();
+        new Thread(() -> {
+            try {
+                byte[] imageBytes = prepareAvatarImage(imageUri);
+                SupabaseAuthClient client = new SupabaseAuthClient(this);
+                String path = client.uploadCurrentStudentAvatar(imageBytes);
+                byte[] uploadedImage = client.downloadCurrentStudentAvatar(path);
+                Bitmap bitmap = BitmapFactory.decodeByteArray(uploadedImage, 0, uploadedImage.length);
+                runOnUiThread(() -> {
+                    uploadingAvatar = false;
+                    if (isFinishing() || isDestroyed()) return;
+                    if (user != null) {
+                        user.setAvatarPath(path);
+                        dataCache.saveUser(user);
+                    }
+                    displayedAvatarPath = path;
+                    if (bitmap != null) profilePicture.setImageBitmap(bitmap);
+                    Toast.makeText(this, "تم تحديث الصورة الشخصية بنجاح", Toast.LENGTH_LONG).show();
+                });
+            } catch (Exception error) {
+                Log.e("ProfileActivity", "Avatar upload failed", error);
+                runOnUiThread(() -> {
+                    uploadingAvatar = false;
+                    if (!isFinishing() && !isDestroyed()) {
+                        Toast.makeText(this, "تعذر رفع الصورة: " + error.getMessage(),
+                                Toast.LENGTH_LONG).show();
+                    }
+                });
+            }
+        }).start();
+    }
+
+    private byte[] prepareAvatarImage(Uri imageUri) throws Exception {
+        BitmapFactory.Options bounds = new BitmapFactory.Options();
+        bounds.inJustDecodeBounds = true;
+        try (InputStream input = getContentResolver().openInputStream(imageUri)) {
+            if (input == null) throw new Exception("تعذر قراءة الصورة المختارة.");
+            BitmapFactory.decodeStream(input, null, bounds);
+        }
+        if (bounds.outWidth <= 0 || bounds.outHeight <= 0) {
+            throw new Exception("ملف الصورة غير صالح.");
+        }
+
+        BitmapFactory.Options options = new BitmapFactory.Options();
+        options.inSampleSize = 1;
+        while (bounds.outWidth / options.inSampleSize > 900
+                || bounds.outHeight / options.inSampleSize > 900) {
+            options.inSampleSize *= 2;
+        }
+
+        Bitmap bitmap;
+        try (InputStream input = getContentResolver().openInputStream(imageUri)) {
+            if (input == null) throw new Exception("تعذر قراءة الصورة المختارة.");
+            bitmap = BitmapFactory.decodeStream(input, null, options);
+        }
+        if (bitmap == null) throw new Exception("تعذر معالجة الصورة.");
+
+        ByteArrayOutputStream output = new ByteArrayOutputStream();
+        bitmap.compress(Bitmap.CompressFormat.JPEG, 85, output);
+        bitmap.recycle();
+        byte[] bytes = output.toByteArray();
+        if (bytes.length == 0 || bytes.length > 5 * 1024 * 1024) {
+            throw new Exception("حجم الصورة بعد الضغط غير مناسب.");
+        }
+        return bytes;
+    }
+
     private void fetchStudentData(String code) {
         FirebaseDatabase.getInstance().getReference("users").child(code)
                 .addValueEventListener(new ValueEventListener() {
@@ -168,6 +280,9 @@ public class ProfileActivity extends BaseActivity {
         birthdate = findViewById(R.id.birthdateTextView);
         schoolLevel = findViewById(R.id.levelTextView);
         code = findViewById(R.id.codeTextView);
+        profilePicture = findViewById(R.id.ivProfilePicture);
+        TextView changePictureHint = findViewById(R.id.tvChangeProfilePicture);
+        if (changePictureHint != null) changePictureHint.setVisibility(studentCode == null ? View.VISIBLE : View.GONE);
 
         tvTerm1 = findViewById(R.id.tvTerm1);
         tvTerm2 = findViewById(R.id.tvTerm2);
@@ -221,6 +336,7 @@ public class ProfileActivity extends BaseActivity {
         church.setText(user.getChurch());
         birthdate.setText(user.getBirthdate());
         schoolLevel.setText(user.getLevel());
+        loadProfilePicture(user);
 
         updateDegreesUI();
     }
