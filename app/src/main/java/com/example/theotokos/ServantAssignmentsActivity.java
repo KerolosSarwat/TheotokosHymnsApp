@@ -193,7 +193,9 @@ public class ServantAssignmentsActivity extends AppCompatActivity {
         stagesContainer.removeAllViews();
         stageChecks.clear();
         if (servants.isEmpty()) return;
-        String servantId = servants.get(servantSpinner.getSelectedItemPosition()).optString("id");
+        int selectedPosition = servantSpinner.getSelectedItemPosition();
+        if (selectedPosition < 0 || selectedPosition >= servants.size()) return;
+        String servantId = servants.get(selectedPosition).optString("id");
         for (String stage : stages) {
             CheckBox check = new CheckBox(this);
             check.setText(stage);

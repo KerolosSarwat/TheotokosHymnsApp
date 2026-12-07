@@ -24,6 +24,12 @@ public final class SupabaseAuthClient {
     private static final String SUPABASE_PUBLISHABLE_KEY =
             "sb_publishable_z1rZdBzwOjQ_v3wpskXscw_V2cXstCH";
 
+    /**
+     * Shared by every client instance: each Activity creates its own SupabaseAuthClient, but all of
+     * them share one stored session, so refresh-token rotation must be serialized process-wide.
+     */
+    private static final Object REFRESH_LOCK = new Object();
+
     private final SupabaseSessionStore sessionStore;
 
     public SupabaseAuthClient(Context context) {
@@ -213,7 +219,7 @@ public final class SupabaseAuthClient {
     /** Downloads the signed-in student's avatar from the private Storage bucket. */
     public byte[] downloadCurrentStudentAvatar(String objectPath) throws Exception {
         if (objectPath == null || objectPath.isEmpty() || objectPath.contains("..")
-                || objectPath.startsWith("/") || objectPath.contains("\\\\")) {
+                || objectPath.startsWith("/") || objectPath.contains("\\")) {
             throw new Exception("Invalid avatar path.");
         }
         String accessToken = sessionStore.getAccessToken();
@@ -277,6 +283,13 @@ public final class SupabaseAuthClient {
     /** Saves the full stage selection in one PostgREST upsert request. */
     public void saveAdminAssignments(org.json.JSONArray assignments) throws Exception {
         String token = requireAccessToken();
+        executeWithTokenRefresh(token, validToken -> {
+            saveAdminAssignmentsOnce(assignments, validToken);
+            return null;
+        });
+    }
+
+    private void saveAdminAssignmentsOnce(org.json.JSONArray assignments, String token) throws Exception {
         HttpURLConnection connection = null;
         try {
             connection = (HttpURLConnection) new URL(SUPABASE_URL
@@ -305,6 +318,14 @@ public final class SupabaseAuthClient {
     /** Upserts an active or inactive assignment; inactive rows are retained for auditability. */
     public void saveAdminAssignment(String servantId, String stage, boolean active) throws Exception {
         String token = requireAccessToken();
+        executeWithTokenRefresh(token, validToken -> {
+            saveAdminAssignmentOnce(servantId, stage, active, validToken);
+            return null;
+        });
+    }
+
+    private void saveAdminAssignmentOnce(String servantId, String stage, boolean active,
+                                         String token) throws Exception {
         JSONObject body = new JSONObject();
         body.put("servant_id", servantId);
         body.put("stage", stage);
@@ -448,7 +469,7 @@ public final class SupabaseAuthClient {
             if (!isExpiredJwtError(firstError)) throw firstError;
 
             String validToken;
-            synchronized (this) {
+            synchronized (REFRESH_LOCK) {
                 String currentToken = sessionStore.getAccessToken();
                 if (currentToken != null && !currentToken.isEmpty()
                         && !currentToken.equals(failedToken)) {

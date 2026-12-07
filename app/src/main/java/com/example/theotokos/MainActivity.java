@@ -55,11 +55,6 @@ public class MainActivity extends BaseActivity implements ViewPagerAdapter.OnAll
     private static final String TAG = "MainActivity";
 
     @Override
-    protected void attachBaseContext(Context newBase) {
-        super.attachBaseContext(LocaleHelper.onAttach(newBase));
-    }
-
-    @Override
     protected void onCreate(Bundle savedInstanceState) {
         EdgeToEdge.enable(this);
         super.onCreate(savedInstanceState);

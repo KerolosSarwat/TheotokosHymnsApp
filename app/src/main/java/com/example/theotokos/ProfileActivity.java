@@ -40,7 +40,6 @@ import java.util.Locale;
 public class ProfileActivity extends BaseActivity {
 
     private static final String KEY_USER_DATA = "user_data";
-    private DataCache dataCache;
     private User user;
     private TextView fullName, phone, code, address, church, birthdate, schoolLevel;
     private DatabaseReference userRef;

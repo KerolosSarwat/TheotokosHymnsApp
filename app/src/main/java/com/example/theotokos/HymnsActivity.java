@@ -63,7 +63,6 @@ public class HymnsActivity extends BaseActivity implements AdapterView.OnItemCli
     private SeekBar audioSeekBar;
     private TextView tvCurrentTime, tvTotalTime;
     private MaterialCardView playerControlCard;
-    private DataCache dataCache;
     private ExoPlayer exoPlayer;
     private TabLayout termTabLayout;
     private String[] studentLevels = {"حضانة", "أولى و تانية ابتدائى", "ثالثة و رابعة ابتدائى", "خامسة و سادسة ابتدائى", "اعدادى فما فوق"};
