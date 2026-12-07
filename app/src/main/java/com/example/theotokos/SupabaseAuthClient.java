@@ -12,6 +12,8 @@ import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Minimal Java REST client for the code-login Edge Function and Supabase Auth.
@@ -59,9 +61,27 @@ public final class SupabaseAuthClient {
             throw new Exception("The login service returned an incomplete profile.");
         }
 
+        JSONObject staffAccess = postAuthenticatedJson(
+                SUPABASE_URL + "/rest/v1/rpc/get_my_staff_access",
+                new JSONObject(),
+                sessionStore.getAccessToken()
+        );
+        org.json.JSONArray stagesJson = staffAccess.optJSONArray("stages");
+        List<String> assignedStages = new ArrayList<>();
+        if (stagesJson != null) {
+            for (int i = 0; i < stagesJson.length(); i++) {
+                String stage = stagesJson.optString(i, "");
+                if (!stage.isEmpty()) assignedStages.add(stage);
+            }
+        }
+
         return new LoginProfile(
                 profile.optString("full_name", ""),
-                profile.optString("role", "student")
+                profile.optString("role", "student"),
+                staffAccess.optBoolean("is_general_admin", false),
+                staffAccess.optBoolean("is_servant", false),
+                staffAccess.optBoolean("can_manage_attendance", false),
+                assignedStages
         );
     }
 
@@ -376,10 +396,19 @@ public final class SupabaseAuthClient {
     public static final class LoginProfile {
         public final String fullName;
         public final String role;
+        public final boolean isGeneralAdmin;
+        public final boolean isServant;
+        public final boolean canManageAttendance;
+        public final List<String> assignedStages;
 
-        LoginProfile(String fullName, String role) {
+        LoginProfile(String fullName, String role, boolean isGeneralAdmin,
+                     boolean isServant, boolean canManageAttendance, List<String> assignedStages) {
             this.fullName = fullName;
             this.role = role;
+            this.isGeneralAdmin = isGeneralAdmin;
+            this.isServant = isServant;
+            this.canManageAttendance = canManageAttendance;
+            this.assignedStages = assignedStages;
         }
     }
 }
