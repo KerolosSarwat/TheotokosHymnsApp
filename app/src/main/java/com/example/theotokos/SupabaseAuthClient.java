@@ -262,6 +262,20 @@ public final class SupabaseAuthClient {
 
 
 
+
+    public org.json.JSONArray loadVisibleClasses() throws Exception {
+        return getArray(SUPABASE_URL
+                + "/rest/v1/classes?select=id,name,class_stages(stage)&is_active=eq.true&order=name.asc&limit=500",
+                requireAccessToken());
+    }
+
+    public org.json.JSONArray loadStudentsForClass(String classId) throws Exception {
+        return getArray(SUPABASE_URL
+                + "/rest/v1/enrollments?select=student:students(id,student_code,full_name,phone,birthdate_raw,date_of_birth,address,church,gender,level,avatar_path,status)"
+                + "&class_id=eq."+classId+"&is_active=eq.true&withdrawn_at=is.null&limit=1000",
+                requireAccessToken());
+    }
+
     /** Loads students from Supabase; RLS limits servant results to assigned stages. */
     public org.json.JSONArray loadStudentsForLevels(List<String> levels) throws Exception {
         org.json.JSONArray combined = new org.json.JSONArray();
