@@ -203,6 +203,7 @@ public class MainActivity extends BaseActivity implements ViewPagerAdapter.OnAll
                 drawerMenu.findItem(R.id.drawer_attendance).setVisible(canManageAttendance);
                 drawerMenu.findItem(R.id.drawer_students).setVisible(isServant || isAdmin);
                 drawerMenu.findItem(R.id.drawer_assignments).setVisible(isAdmin);
+                drawerMenu.findItem(R.id.drawer_class_management).setVisible(isAdmin);
             }
             if (bottomNavigationView != null) {
                 android.view.Menu menu = bottomNavigationView.getMenu();
@@ -238,6 +239,7 @@ public class MainActivity extends BaseActivity implements ViewPagerAdapter.OnAll
             else if (id == R.id.drawer_attendance) safeStartActivity(QrCodeScannerActivity.class);
             else if (id == R.id.drawer_students) safeStartActivity(ClassesActivity.class);
             else if (id == R.id.drawer_assignments) safeStartActivity(ServantAssignmentsActivity.class);
+            else if (id == R.id.drawer_class_management) safeStartActivity(ClassManagementActivity.class);
             else if (id == R.id.drawer_signout) {
                 new androidx.appcompat.app.AlertDialog.Builder(this).setMessage(R.string.logout_confirmation)
                     .setNegativeButton(R.string.no, (d,w) -> d.dismiss())
