@@ -11,6 +11,7 @@ import android.view.ViewGroup;
 import android.widget.TextView;
 import androidx.annotation.NonNull;
 import java.util.Arrays;
+import java.util.ArrayList;
 import java.util.List;
 
 public class ClassesActivity extends BaseActivity {
@@ -29,7 +30,23 @@ public class ClassesActivity extends BaseActivity {
 
         recyclerView = findViewById(R.id.classesRecyclerView);
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
-        recyclerView.setAdapter(new ClassesAdapter(classes));
+
+        DataCache cache = DataCache.getInstance(this);
+        User currentUser = cache != null ? cache.getUser() : null;
+        List<String> visibleClasses = new ArrayList<>();
+        if (currentUser != null && currentUser.isAdmin()) {
+            visibleClasses.addAll(classes);
+        } else if (currentUser != null && currentUser.isServant() && currentUser.getAssignedStages() != null) {
+            for (String assignedStage : currentUser.getAssignedStages()) {
+                if (assignedStage == null) continue;
+                for (String className : classes) {
+                    if (className.equalsIgnoreCase(assignedStage.trim()) && !visibleClasses.contains(className)) {
+                        visibleClasses.add(className);
+                    }
+                }
+            }
+        }
+        recyclerView.setAdapter(new ClassesAdapter(visibleClasses));
     }
 
     private class ClassesAdapter extends RecyclerView.Adapter<ClassesAdapter.ViewHolder> {
