@@ -49,7 +49,7 @@ public class QrCodeScannerActivity extends AppCompatActivity {
             dataCache = DataCache.getInstance(this);
             supabaseAuth = new SupabaseAuthClient(this);
             User currentUser = dataCache.getUser();
-            if (currentUser == null || !currentUser.isAdmin()) {
+            if (currentUser == null || !currentUser.canManageAttendance()) {
                 Toast.makeText(this, "غير مصرح لك بفتح ماسح الحضور", Toast.LENGTH_LONG).show();
                 finish();
                 return;
