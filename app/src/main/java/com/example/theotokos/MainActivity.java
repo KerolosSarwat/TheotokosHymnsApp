@@ -18,6 +18,9 @@ import android.view.ViewGroup;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.Toast;
+import android.widget.TextView;
+import androidx.drawerlayout.widget.DrawerLayout;
+import com.google.android.material.navigation.NavigationView;
 
 import androidx.activity.EdgeToEdge;
 import androidx.annotation.NonNull;
@@ -49,6 +52,11 @@ public class MainActivity extends BaseActivity implements ViewPagerAdapter.OnAll
     private View hymnsCard, agbyaCard, copticCard, taksCard, formCard, classesCard, servantAssignmentsCard;
     private View searchButton, notificationButton, viewAllLink, attendanceCard;
     private BottomNavigationView bottomNavigationView;
+    private DrawerLayout drawerLayout;
+    private NavigationView sideNavigationView;
+    private TextView drawerUserName, drawerUserSubtitle;
+    private ImageView drawerAvatar, menuButton, welcomeAvatar;
+    private TextView welcomeTitle, welcomeSubtitle;
     private ViewPagerAdapter adapter;
     private ViewPager2.OnPageChangeCallback pageChangeCallback;
     private static final int NOTIFICATION_PERMISSION_CODE = 101;
@@ -136,6 +144,14 @@ public class MainActivity extends BaseActivity implements ViewPagerAdapter.OnAll
         viewAllLink = findViewById(R.id.viewAllLink);
         attendanceCard = findViewById(R.id.attendanceCard);
         bottomNavigationView = findViewById(R.id.bottomNavigationView);
+        drawerLayout = findViewById(R.id.main_drawer);
+        sideNavigationView = findViewById(R.id.side_navigation);
+        welcomeTitle = findViewById(R.id.welcome_title);
+        welcomeSubtitle = findViewById(R.id.welcome_subtitle);
+        welcomeAvatar = findViewById(R.id.welcome_avatar);
+        menuButton = findViewById(R.id.menuButton);
+        if (menuButton != null) menuButton.setOnClickListener(v -> { if (drawerLayout != null) drawerLayout.openDrawer(android.view.Gravity.END); });
+        setupSideNavigation();
         setupBottomNavigation();
         
         if (viewPager != null) {
@@ -166,6 +182,28 @@ public class MainActivity extends BaseActivity implements ViewPagerAdapter.OnAll
             boolean isLoggedIn = dataCache != null && dataCache.getUser() != null;
             boolean isAdmin = isLoggedIn && dataCache.getUser().isAdmin();
             boolean canManageAttendance = isLoggedIn && dataCache.getUser().canManageAttendance();
+            User currentUser = isLoggedIn ? dataCache.getUser() : null;
+            boolean isServant = currentUser != null && currentUser.isServant();
+            if (welcomeTitle != null) welcomeTitle.setText(isLoggedIn ? "أهلاً بك يا " + safeName(currentUser.getFullName()) : "أهلاً بك في مدرسة الشمامسة");
+            if (welcomeSubtitle != null) welcomeSubtitle.setText(isLoggedIn ? "سعداء بوجودك معانا في " + getString(R.string.app_name) : "سجّل دخولك لمتابعة دروسك ودرجاتك");
+            if (welcomeAvatar != null) welcomeAvatar.setVisibility(isLoggedIn ? View.VISIBLE : View.GONE);
+            if (sideNavigationView != null) {
+                View header = sideNavigationView.getHeaderView(0);
+                if (header != null) {
+                    TextView name = header.findViewById(R.id.drawer_user_name);
+                    TextView subtitle = header.findViewById(R.id.drawer_user_subtitle);
+                    ImageView avatar = header.findViewById(R.id.drawer_avatar);
+                    if (name != null) name.setText(isLoggedIn ? safeName(currentUser.getFullName()) : "مرحباً بك");
+                    if (subtitle != null) subtitle.setText(isLoggedIn ? (isServant ? "خادم" : "طالب") : "زائر");
+                    if (avatar != null) avatar.setImageResource(R.drawable.baseline_person_24);
+                }
+                android.view.Menu drawerMenu = sideNavigationView.getMenu();
+                drawerMenu.findItem(R.id.drawer_profile).setVisible(isLoggedIn);
+                drawerMenu.findItem(R.id.drawer_signout).setVisible(isLoggedIn);
+                drawerMenu.findItem(R.id.drawer_attendance).setVisible(canManageAttendance);
+                drawerMenu.findItem(R.id.drawer_students).setVisible(isServant || isAdmin);
+                drawerMenu.findItem(R.id.drawer_assignments).setVisible(isAdmin);
+            }
             if (bottomNavigationView != null) {
                 android.view.Menu menu = bottomNavigationView.getMenu();
                 menu.findItem(R.id.nav_login).setTitle(isLoggedIn ? R.string.profile : R.string.nav_login);
@@ -183,6 +221,32 @@ public class MainActivity extends BaseActivity implements ViewPagerAdapter.OnAll
         } catch (Exception e) {
             Log.e(TAG, "Error handling user login status", e);
         }
+    }
+
+    private String safeName(String name) { return name == null || name.trim().isEmpty() ? "صديقنا" : name.trim(); }
+
+    private void setupSideNavigation() {
+        if (sideNavigationView == null) return;
+        sideNavigationView.setNavigationItemSelectedListener(item -> {
+            int id = item.getItemId();
+            if (id == R.id.drawer_profile) safeStartActivity(ProfileActivity.class);
+            else if (id == R.id.drawer_hymns) safeStartActivity(HymnsActivity.class);
+            else if (id == R.id.drawer_taks) safeStartActivity(TaksActivity.class);
+            else if (id == R.id.drawer_agbya) safeStartActivity(AgbyaActivity.class);
+            else if (id == R.id.drawer_coptic) Toast.makeText(this, "قريباً", Toast.LENGTH_SHORT).show();
+            else if (id == R.id.drawer_settings) safeStartActivity(SettingActivity.class);
+            else if (id == R.id.drawer_attendance) safeStartActivity(QrCodeScannerActivity.class);
+            else if (id == R.id.drawer_students) safeStartActivity(ClassesActivity.class);
+            else if (id == R.id.drawer_assignments) safeStartActivity(ServantAssignmentsActivity.class);
+            else if (id == R.id.drawer_signout) {
+                new androidx.appcompat.app.AlertDialog.Builder(this).setMessage(R.string.logout_confirmation)
+                    .setNegativeButton(R.string.no, (d,w) -> d.dismiss())
+                    .setPositiveButton(R.string.yes, (d,w) -> { new SupabaseAuthClient(this).clearSession(); if (dataCache != null) dataCache.clearUser(); handleUserLoginStatus(); drawerLayout.closeDrawer(android.view.Gravity.END); })
+                    .show();
+            }
+            if (drawerLayout != null) drawerLayout.closeDrawer(android.view.Gravity.END);
+            return true;
+        });
     }
 
     private void setupBottomNavigation() {
