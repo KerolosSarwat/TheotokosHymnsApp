@@ -103,7 +103,8 @@ public final class SupabaseAuthClient {
         user.setChurch(row.optString("church", ""));
         user.setGender(row.optString("gender", ""));
         user.setLevel(row.optString("level", ""));
-        user.setAvatarPath(row.optString("avatar_path", ""));
+        String avatarPath = row.optString("avatar_path", "");
+        user.setAvatarPath("null".equals(avatarPath) ? "" : avatarPath);
         user.setActive(true);
         return user;
     }
@@ -156,34 +157,12 @@ public final class SupabaseAuthClient {
         }
 
         JSONObject update = new JSONObject();
-        update.put("avatar_path", objectPath);
-        HttpURLConnection patch = null;
-        try {
-            patch = (HttpURLConnection) new URL(
-                    SUPABASE_URL + "/rest/v1/students?profile_id=eq." + userId
-            ).openConnection();
-            patch.setRequestMethod("PATCH");
-            patch.setConnectTimeout(15000);
-            patch.setReadTimeout(20000);
-            patch.setDoOutput(true);
-            patch.setRequestProperty("apikey", SUPABASE_PUBLISHABLE_KEY);
-            patch.setRequestProperty("Authorization", "Bearer " + accessToken);
-            patch.setRequestProperty("Content-Type", "application/json; charset=utf-8");
-            patch.setRequestProperty("Prefer", "return=minimal");
-            byte[] payload = update.toString().getBytes(StandardCharsets.UTF_8);
-            try (OutputStream output = patch.getOutputStream()) {
-                output.write(payload);
-            }
-            int status = patch.getResponseCode();
-            InputStream responseStream = status >= 200 && status < 300
-                    ? patch.getInputStream() : patch.getErrorStream();
-            String responseBody = readFully(responseStream);
-            if (status < 200 || status >= 300) {
-                throw new Exception("تم رفع الصورة لكن تعذر حفظ مسارها: " + responseBody);
-            }
-        } finally {
-            if (patch != null) patch.disconnect();
-        }
+        update.put("p_avatar_path", objectPath);
+        postAuthenticatedJson(
+                SUPABASE_URL + "/rest/v1/rpc/set_my_student_avatar_path",
+                update,
+                accessToken
+        );
         return objectPath;
     }
 
@@ -219,6 +198,36 @@ public final class SupabaseAuthClient {
                 while ((count = input.read(buffer)) != -1) output.write(buffer, 0, count);
                 return output.toByteArray();
             }
+        } finally {
+            if (connection != null) connection.disconnect();
+        }
+    }
+
+
+    private JSONObject postAuthenticatedJson(String endpoint, JSONObject body, String accessToken) throws Exception {
+        HttpURLConnection connection = null;
+        try {
+            connection = (HttpURLConnection) new URL(endpoint).openConnection();
+            connection.setRequestMethod("POST");
+            connection.setConnectTimeout(15000);
+            connection.setReadTimeout(20000);
+            connection.setDoOutput(true);
+            connection.setRequestProperty("apikey", SUPABASE_PUBLISHABLE_KEY);
+            connection.setRequestProperty("Authorization", "Bearer " + accessToken);
+            connection.setRequestProperty("Content-Type", "application/json; charset=utf-8");
+            connection.setRequestProperty("Accept", "application/json");
+            byte[] payload = body.toString().getBytes(StandardCharsets.UTF_8);
+            try (OutputStream output = connection.getOutputStream()) {
+                output.write(payload);
+            }
+            int status = connection.getResponseCode();
+            InputStream stream = status >= 200 && status < 300
+                    ? connection.getInputStream() : connection.getErrorStream();
+            String responseBody = readFully(stream);
+            if (status < 200 || status >= 300) {
+                throw new Exception("تعذر حفظ بيانات الصورة: " + responseBody);
+            }
+            return responseBody.isEmpty() ? new JSONObject() : new JSONObject(responseBody);
         } finally {
             if (connection != null) connection.disconnect();
         }
