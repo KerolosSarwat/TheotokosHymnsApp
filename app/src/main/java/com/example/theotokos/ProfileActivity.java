@@ -81,14 +81,13 @@ public class ProfileActivity extends BaseActivity {
         super.onResume();
         fetchConfigRealtime();
         if (studentCode != null) {
+            // Admin/teacher viewing another student: retain the existing legacy lookup for now.
             fetchStudentData(studentCode);
         } else {
             user = dataCache.getUser();
-            if (user != null) {
-                updateUserUI(user);
-                setupRealtimeSync();
-                loadAttendanceHistory();
-            }
+            if (user != null) updateUserUI(user);
+            fetchCurrentStudentProfileFromSupabase();
+            if (user != null) loadAttendanceHistory();
         }
 
         phone.setOnClickListener(v -> {
@@ -115,6 +114,30 @@ public class ProfileActivity extends BaseActivity {
                     @Override
                     public void onCancelled(@NonNull DatabaseError error) {}
                 });
+    }
+
+    private void fetchCurrentStudentProfileFromSupabase() {
+        new Thread(() -> {
+            try {
+                User profileFromSupabase = new SupabaseAuthClient(this).fetchCurrentStudentProfile();
+                runOnUiThread(() -> {
+                    if (isFinishing() || isDestroyed()) return;
+                    user = profileFromSupabase;
+                    dataCache.saveUser(user);
+                    updateUserUI(user);
+                    loadAttendanceHistory();
+                });
+            } catch (Exception error) {
+                Log.e("ProfileActivity", "Supabase profile fetch failed", error);
+                runOnUiThread(() -> {
+                    if (!isFinishing() && !isDestroyed()) {
+                        Toast.makeText(this,
+                                "تعذر تحميل بيانات الملف الشخصي من Supabase: " + error.getMessage(),
+                                Toast.LENGTH_LONG).show();
+                    }
+                });
+            }
+        }).start();
     }
 
     private void fetchStudentData(String code) {
