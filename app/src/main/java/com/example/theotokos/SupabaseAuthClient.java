@@ -167,6 +167,7 @@ public final class SupabaseAuthClient {
         }
 
         JSONObject authUser = getJson(SUPABASE_URL + "/auth/v1/user", accessToken);
+        accessToken = requireAccessToken();
         String userId = authUser.optString("id", "");
         if (userId.isEmpty()) throw new Exception("Could not identify the signed-in user.");
 
@@ -220,6 +221,7 @@ public final class SupabaseAuthClient {
             throw new Exception("Supabase session is missing.");
         }
         JSONObject authUser = getJson(SUPABASE_URL + "/auth/v1/user", accessToken);
+        accessToken = requireAccessToken();
         String userId = authUser.optString("id", "");
         if (userId.isEmpty() || !objectPath.equals(userId + "/profile.jpg")) {
             throw new Exception("Avatar path does not belong to the signed-in user.");
