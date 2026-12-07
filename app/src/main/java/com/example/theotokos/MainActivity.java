@@ -144,7 +144,7 @@ public class MainActivity extends BaseActivity implements ViewPagerAdapter.OnAll
         viewAllLink = findViewById(R.id.viewAllLink);
         attendanceCard = findViewById(R.id.attendanceCard);
         bottomNavigationView = findViewById(R.id.bottomNavigationView);
-        drawerLayout = findViewById(R.id.main_drawer);
+        drawerLayout = findViewById(R.id.main);
         sideNavigationView = findViewById(R.id.side_navigation);
         welcomeTitle = findViewById(R.id.welcome_title);
         welcomeSubtitle = findViewById(R.id.welcome_subtitle);
