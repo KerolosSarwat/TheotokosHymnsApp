@@ -46,7 +46,7 @@ public class MainActivity extends BaseActivity implements ViewPagerAdapter.OnAll
     private LinearLayout indicatorLayout;
     private List<String> imageUrls;
     private Timer timer;
-    private View hymnsCard, agbyaCard, copticCard, taksCard, formCard, classesCard;
+    private View hymnsCard, agbyaCard, copticCard, taksCard, formCard, classesCard, servantAssignmentsCard;
     private View searchButton, notificationButton, viewAllLink, attendanceCard;
     private BottomNavigationView bottomNavigationView;
     private ViewPagerAdapter adapter;
@@ -131,6 +131,7 @@ public class MainActivity extends BaseActivity implements ViewPagerAdapter.OnAll
         taksCard = findViewById(R.id.taks_card);
         formCard = findViewById(R.id.form_card);
         classesCard = findViewById(R.id.classes_card);
+        servantAssignmentsCard = findViewById(R.id.servant_assignments_card);
         
         viewPager = findViewById(R.id.viewPager);
         indicatorLayout = findViewById(R.id.indicatorLayout);
@@ -177,9 +178,12 @@ public class MainActivity extends BaseActivity implements ViewPagerAdapter.OnAll
             }
             if (classesCard != null) {
                 classesCard.setVisibility(isAdmin ? View.VISIBLE : View.GONE);
-                if (attendanceCard != null) {
-                    attendanceCard.setVisibility(canManageAttendance ? View.VISIBLE : View.GONE);
-                }
+            }
+            if (attendanceCard != null) {
+                attendanceCard.setVisibility(canManageAttendance ? View.VISIBLE : View.GONE);
+            }
+            if (servantAssignmentsCard != null) {
+                servantAssignmentsCard.setVisibility(isAdmin ? View.VISIBLE : View.GONE);
             }
         } catch (Exception e) {
             Log.e(TAG, "Error handling user login status", e);
@@ -227,6 +231,7 @@ public class MainActivity extends BaseActivity implements ViewPagerAdapter.OnAll
         
         if (attendanceCard != null) attendanceCard.setOnClickListener(v -> safeStartActivity(QrCodeScannerActivity.class));
         if (classesCard != null) classesCard.setOnClickListener(v -> safeStartActivity(ClassesActivity.class));
+        if (servantAssignmentsCard != null) servantAssignmentsCard.setOnClickListener(v -> safeStartActivity(ServantAssignmentsActivity.class));
         if (formCard != null) formCard.setOnClickListener(v -> safeStartActivity(SignupActivity.class));
         
         if (searchButton != null) searchButton.setOnClickListener(v -> handleSearchClick());
