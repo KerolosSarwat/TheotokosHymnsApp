@@ -12,6 +12,7 @@
             <item android:id="@+id/drawer_attendance" android:icon="@drawable/baseline_qr_code_scanner_24" android:title="تسجيل حضور الطلاب" />
             <item android:id="@+id/drawer_students" android:icon="@drawable/baseline_school_24" android:title="طلاب الفصل" />
             <item android:id="@+id/drawer_assignments" android:icon="@drawable/baseline_school_24" android:title="توزيع المراحل" />
+            <item android:id="@+id/drawer_class_management" android:icon="@drawable/baseline_school_24" android:title="إدارة الفصول والمواعيد" />
         </menu>
     </item>
     <item android:id="@+id/drawer_settings" android:icon="@drawable/baseline_settings_24" android:title="@string/nav_settings" />
