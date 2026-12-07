@@ -69,7 +69,7 @@ public class ServantAssignmentsActivity extends AppCompatActivity {
         root.addView(title);
 
         TextView description = new TextView(this);
-        description.setText("اختر الخادم ثم حدد مرحلة واحدة أو أكثر. لن يتمكن الخادم من تسجيل الحضور إلا للمراحل المفعّلة هنا.");
+        description.setText("اختر الخادم ثم حدد مرحلة واحدة أو أكثر. الخادم غير المفعّل لن يستطيع تسجيل الحضور حتى يتم تفعيل حسابه وملف الخادم.");
         description.setTextSize(14);
         description.setPadding(0, dp(8), 0, dp(18));
         root.addView(description);
@@ -124,7 +124,7 @@ public class ServantAssignmentsActivity extends AppCompatActivity {
                 List<JSONObject> loadedServants = new ArrayList<>();
                 for (int i = 0; i < servantRows.length(); i++) {
                     JSONObject row = servantRows.getJSONObject(i);
-                    if (row.optBoolean("is_active", false)) loadedServants.add(row);
+                    loadedServants.add(row);
                 }
 
                 Set<String> uniqueStages = new LinkedHashSet<>();
@@ -168,7 +168,7 @@ public class ServantAssignmentsActivity extends AppCompatActivity {
 
     private void bindServants() {
         List<String> names = new ArrayList<>();
-        for (JSONObject servant : servants) names.add(servant.optString("full_name", "خادم بدون اسم"));
+        for (JSONObject servant : servants) {\n            String label = servant.optString("full_name", "خادم بدون اسم");\n            if (!servant.optBoolean("is_active", false)) label += " (غير مفعّل)";\n            names.add(label);\n        }
         ArrayAdapter<String> adapter = new ArrayAdapter<>(
                 this, android.R.layout.simple_spinner_item, names);
         adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
