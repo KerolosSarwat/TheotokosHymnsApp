@@ -48,6 +48,7 @@ public class MainActivity extends BaseActivity implements ViewPagerAdapter.OnAll
     private Timer timer;
     private View hymnsCard, agbyaCard, copticCard, taksCard, formCard, classesCard;
     private View searchButton, notificationButton, viewAllLink, attendanceCard;
+    private BottomNavigationView bottomNavigationView;
     private ViewPagerAdapter adapter;
     private ViewPager2.OnPageChangeCallback pageChangeCallback;
     private static final int NOTIFICATION_PERMISSION_CODE = 101;
@@ -138,6 +139,8 @@ public class MainActivity extends BaseActivity implements ViewPagerAdapter.OnAll
         notificationButton = findViewById(R.id.notificationButton);
         viewAllLink = findViewById(R.id.viewAllLink);
         attendanceCard = findViewById(R.id.attendanceCard);
+        bottomNavigationView = findViewById(R.id.bottomNavigationView);
+        setupBottomNavigation();
         
         if (viewPager != null) {
             viewPager.setUserInputEnabled(false);
@@ -164,7 +167,13 @@ public class MainActivity extends BaseActivity implements ViewPagerAdapter.OnAll
     private void handleUserLoginStatus() {
         try {
             dataCache = DataCache.getInstance(this);
-            boolean isAdmin = dataCache != null && dataCache.getUser() != null && dataCache.getUser().isAdmin();
+            boolean isLoggedIn = dataCache != null && dataCache.getUser() != null;
+            boolean isAdmin = isLoggedIn && dataCache.getUser().isAdmin();
+            if (bottomNavigationView != null) {
+                android.view.Menu menu = bottomNavigationView.getMenu();
+                menu.findItem(R.id.nav_login).setTitle(isLoggedIn ? R.string.profile : R.string.nav_login);
+                menu.findItem(R.id.nav_signout).setVisible(isLoggedIn);
+            }
             if (classesCard != null) {
                 classesCard.setVisibility(isAdmin ? View.VISIBLE : View.GONE);
                 attendanceCard.setVisibility(isAdmin ? View.VISIBLE : View.GONE);
@@ -172,6 +181,39 @@ public class MainActivity extends BaseActivity implements ViewPagerAdapter.OnAll
         } catch (Exception e) {
             Log.e(TAG, "Error handling user login status", e);
         }
+    }
+
+    private void setupBottomNavigation() {
+        if (bottomNavigationView == null) return;
+
+        bottomNavigationView.setOnItemSelectedListener(item -> {
+            int itemId = item.getItemId();
+
+            if (itemId == R.id.nav_home) {
+                return true;
+            } else if (itemId == R.id.nav_login) {
+                boolean isLoggedIn = dataCache != null && dataCache.getUser() != null;
+                safeStartActivity(isLoggedIn ? ProfileActivity.class : LoginActivity.class);
+                return true;
+            } else if (itemId == R.id.nav_settings) {
+                safeStartActivity(SettingActivity.class);
+                return true;
+            } else if (itemId == R.id.nav_signout) {
+                new androidx.appcompat.app.AlertDialog.Builder(this)
+                        .setMessage(R.string.logout_confirmation)
+                        .setNegativeButton(R.string.no, (dialog, which) -> dialog.dismiss())
+                        .setPositiveButton(R.string.yes, (dialog, which) -> {
+                            new SupabaseAuthClient(this).clearSession();
+                            if (dataCache != null) dataCache.clearUser();
+                            Toast.makeText(this, R.string.logout, Toast.LENGTH_SHORT).show();
+                            handleUserLoginStatus();
+                            bottomNavigationView.setSelectedItemId(R.id.nav_home);
+                        })
+                        .show();
+                return true;
+            }
+            return false;
+        });
     }
 
     private void setupClickListeners() {
