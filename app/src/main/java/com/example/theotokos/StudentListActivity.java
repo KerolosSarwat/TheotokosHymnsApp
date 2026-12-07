@@ -48,6 +48,11 @@ public class StudentListActivity extends BaseActivity {
         }
 
         className = getIntent().getStringExtra("class_name");
+        if (!canViewRequestedClass()) {
+            Toast.makeText(this, "غير مصرح لك بعرض طلاب هذه المرحلة", Toast.LENGTH_LONG).show();
+            finish();
+            return;
+        }
         
         recyclerView = findViewById(R.id.studentRecyclerView);
         progressBar = findViewById(R.id.studentProgressBar);
@@ -71,6 +76,46 @@ public class StudentListActivity extends BaseActivity {
         });
 
         fetchStudents();
+    }
+
+
+    private boolean canViewRequestedClass() {
+        User currentUser = DataCache.getInstance(this).getUser();
+        if (currentUser == null) return false;
+        if (currentUser.isAdmin()) return true;
+        if (!currentUser.isServant() || currentUser.getAssignedStages() == null) return false;
+
+        List<String> requestedStages = new ArrayList<>();
+        if (className == null) return false;
+        switch (className) {
+            case "أولى و تانية ابتدائى":
+                requestedStages.add("أولى ابتدائى");
+                requestedStages.add("ثانية ابتدائى");
+                break;
+            case "ثالثة و رابعة ابتدائى":
+                requestedStages.add("ثالثة ابتدائى");
+                requestedStages.add("رابعة ابتدائى");
+                break;
+            case "خامسة و سادسة ابتدائى":
+                requestedStages.add("خامسة ابتدائى");
+                requestedStages.add("سادسة ابتدائى");
+                break;
+            case "اعدادى فما فوق":
+                requestedStages.add("اعدادى");
+                requestedStages.add("ثانوى");
+                requestedStages.add("جامعيين و خريجين");
+                break;
+            default:
+                requestedStages.add(className);
+                break;
+        }
+
+        for (String requested : requestedStages) {
+            for (String assigned : currentUser.getAssignedStages()) {
+                if (requested.equalsIgnoreCase(assigned)) return true;
+            }
+        }
+        return false;
     }
 
     private void filter(String query) {
