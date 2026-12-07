@@ -18,6 +18,9 @@ public class User implements Serializable {
     private Degree degree;
     public String code;
     private boolean admin;
+    private boolean servant;
+    private boolean canManageAttendance;
+    private List<String> assignedStages;
     private boolean active;
     private List<String> attendance;
 
@@ -45,6 +48,15 @@ public class User implements Serializable {
     public void setAdmin(boolean admin) {
         this.admin = admin;
     }
+
+    public boolean isServant() { return servant; }
+    public void setServant(boolean servant) { this.servant = servant; }
+
+    public boolean canManageAttendance() { return canManageAttendance; }
+    public void setCanManageAttendance(boolean canManageAttendance) { this.canManageAttendance = canManageAttendance; }
+
+    public List<String> getAssignedStages() { return assignedStages; }
+    public void setAssignedStages(List<String> assignedStages) { this.assignedStages = assignedStages; }
 
     public String getFullName() {
         return fullName;
