@@ -169,7 +169,13 @@ public class ServantAssignmentsActivity extends AppCompatActivity {
 
     private void bindServants() {
         List<String> names = new ArrayList<>();
-        for (JSONObject servant : servants) {\n            String label = servant.optString("full_name", "خادم بدون اسم");\n            if (!servant.optBoolean("is_active", false)) label += " (غير مفعّل)";\n            names.add(label);\n        }
+        for (JSONObject servant : servants) {
+            String label = servant.optString("full_name", "خادم بدون اسم");
+            if (!servant.optBoolean("is_active", false)) {
+                label += " (غير مفعّل)";
+            }
+            names.add(label);
+        }
         ArrayAdapter<String> adapter = new ArrayAdapter<>(
                 this, android.R.layout.simple_spinner_item, names);
         adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
