@@ -249,6 +249,34 @@ public final class SupabaseAuthClient {
                 + "/rest/v1/servant_stage_assignments?select=id,servant_id,stage,is_active&limit=2000", token);
     }
 
+    /** Saves the full stage selection in one PostgREST upsert request. */
+    public void saveAdminAssignments(org.json.JSONArray assignments) throws Exception {
+        String token = requireAccessToken();
+        HttpURLConnection connection = null;
+        try {
+            connection = (HttpURLConnection) new URL(SUPABASE_URL
+                    + "/rest/v1/servant_stage_assignments?on_conflict=servant_id,stage").openConnection();
+            connection.setRequestMethod("POST");
+            connection.setConnectTimeout(15000);
+            connection.setReadTimeout(20000);
+            connection.setDoOutput(true);
+            connection.setRequestProperty("apikey", SUPABASE_PUBLISHABLE_KEY);
+            connection.setRequestProperty("Authorization", "Bearer " + token);
+            connection.setRequestProperty("Content-Type", "application/json; charset=utf-8");
+            connection.setRequestProperty("Prefer", "resolution=merge-duplicates,return=minimal");
+            byte[] payload = assignments.toString().getBytes(StandardCharsets.UTF_8);
+            try (OutputStream output = connection.getOutputStream()) { output.write(payload); }
+            int status = connection.getResponseCode();
+            String response = readFully(status >= 200 && status < 300
+                    ? connection.getInputStream() : connection.getErrorStream());
+            if (status < 200 || status >= 300) {
+                throw new Exception("تعذر حفظ توزيع المراحل: " + response);
+            }
+        } finally {
+            if (connection != null) connection.disconnect();
+        }
+    }
+
     /** Upserts an active or inactive assignment; inactive rows are retained for auditability. */
     public void saveAdminAssignment(String servantId, String stage, boolean active) throws Exception {
         String token = requireAccessToken();
