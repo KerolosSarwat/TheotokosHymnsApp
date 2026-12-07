@@ -110,12 +110,10 @@ public class StudentListActivity extends BaseActivity {
         if(classId==null||classId.trim().isEmpty()){progressBar.setVisibility(View.GONE);Toast.makeText(this,"معرّف الفصل غير متاح",Toast.LENGTH_LONG).show();return;}
         new Thread(() -> {
             try {
-                org.json.JSONArray rows=new SupabaseAuthClient(this).loadStudentsForClass(classId);
+                org.json.JSONArray rows=new SupabaseAuthClient(this).loadStudentsForLevels(classStages);
                 List<User> loaded=new ArrayList<>();
                 for(int i=0;i<rows.length();i++){
-                    org.json.JSONObject enrollment=rows.getJSONObject(i);
-                    org.json.JSONObject row=enrollment.optJSONObject("student");
-                    if(row==null)continue;
+                    org.json.JSONObject row=rows.getJSONObject(i);
                     User user=new User();
                     user.setCode(row.optString("student_code",""));user.setFullName(row.optString("full_name",""));
                     user.setPhoneNumber(row.optString("phone",""));
