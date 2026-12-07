@@ -4,7 +4,6 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
-import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -18,14 +17,9 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.textfield.TextInputEditText;
-import com.google.firebase.database.DataSnapshot;
-import com.google.firebase.database.DatabaseError;
-import com.google.firebase.database.FirebaseDatabase;
-import com.google.firebase.database.ValueEventListener;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
 
 public class StudentListActivity extends BaseActivity {
@@ -168,41 +162,40 @@ public class StudentListActivity extends BaseActivity {
             return;
         }
 
-        AtomicInteger remainingQueries = new AtomicInteger(levelsToFetch.size());
-
-        for (String level : levelsToFetch) {
-            FirebaseDatabase.getInstance().getReference("users")
-                    .orderByChild("level").equalTo(level)
-                    .addListenerForSingleValueEvent(new ValueEventListener() {
-                        @Override
-                        public void onDataChange(@NonNull DataSnapshot snapshot) {
-                            for (DataSnapshot data : snapshot.getChildren()) {
-                                Log.e( "onDataChange:", "onDataChange:"+ data.getKey() );
-                                User user = data.getValue(User.class);
-                                if (user != null) {
-                                    studentList.add(user);
-                                }
-                            }
-                            if (remainingQueries.decrementAndGet() == 0) {
-                                filteredList.clear();
-                                filteredList.addAll(studentList);
-                                adapter.notifyDataSetChanged();
-                                progressBar.setVisibility(View.GONE);
-                            }
-                        }
-
-                        @Override
-                        public void onCancelled(@NonNull DatabaseError error) {
-                            if (remainingQueries.decrementAndGet() == 0) {
-                                filteredList.clear();
-                                filteredList.addAll(studentList);
-                                adapter.notifyDataSetChanged();
-                                progressBar.setVisibility(View.GONE);
-                            }
-                            Toast.makeText(StudentListActivity.this, "Error: " + error.getMessage(), Toast.LENGTH_SHORT).show();
-                        }
-                    });
-        }
+        progressBar.setVisibility(View.VISIBLE);
+        new Thread(() -> {
+            try {
+                org.json.JSONArray rows = new SupabaseAuthClient(this).loadStudentsForLevels(levelsToFetch);
+                List<User> loaded = new ArrayList<>();
+                for (int i=0;i<rows.length();i++) {
+                    org.json.JSONObject row=rows.getJSONObject(i);
+                    User user=new User();
+                    user.setCode(row.optString("student_code",""));
+                    user.setFullName(row.optString("full_name",""));
+                    user.setPhoneNumber(row.optString("phone",""));
+                    String birth=row.optString("birthdate_raw","");
+                    if(birth.isEmpty() || "null".equals(birth)) birth=row.optString("date_of_birth","");
+                    user.setBirthdate("null".equals(birth)?"":birth);
+                    user.setAddress(row.optString("address",""));
+                    user.setChurch(row.optString("church",""));
+                    user.setGender(row.optString("gender",""));
+                    user.setLevel(row.optString("level",""));
+                    user.setAvatarPath(row.optString("avatar_path",""));
+                    user.setActive(true);
+                    loaded.add(user);
+                }
+                runOnUiThread(() -> {
+                    studentList.clear(); studentList.addAll(loaded);
+                    filteredList.clear(); filteredList.addAll(loaded);
+                    adapter.notifyDataSetChanged(); progressBar.setVisibility(View.GONE);
+                });
+            } catch (Exception error) {
+                runOnUiThread(() -> {
+                    progressBar.setVisibility(View.GONE);
+                    Toast.makeText(this,"تعذر تحميل الطلاب من قاعدة البيانات: "+error.getMessage(),Toast.LENGTH_LONG).show();
+                });
+            }
+        }).start();
     }
 
     private class StudentAdapter extends RecyclerView.Adapter<StudentAdapter.ViewHolder> {
