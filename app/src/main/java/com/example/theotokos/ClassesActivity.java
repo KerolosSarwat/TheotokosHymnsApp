@@ -51,7 +51,11 @@ public class ClassesActivity extends BaseActivity {
                 intent.putExtra("class_id",row.optString("id"));
                 intent.putExtra("class_name",row.optString("name"));
                 JSONArray stageRows=row.optJSONArray("class_stages");ArrayList<String> stageNames=new ArrayList<>();
-                if(stageRows!=null)for(int i=0;i<stageRows.length();i++)stageNames.add(stageRows.optJSONObject(i)==null?"":stageRows.optJSONObject(i).optString("stage",""));
+                if(stageRows!=null)for(int i=0;i<stageRows.length();i++){
+                    JSONObject classStage=stageRows.optJSONObject(i);
+                    JSONObject stage=classStage==null?null:classStage.optJSONObject("stage_ref");
+                    if(stage!=null)stageNames.add(stage.optString("name",""));
+                }
                 intent.putStringArrayListExtra("class_stages",stageNames);startActivity(intent);
             });
         }
