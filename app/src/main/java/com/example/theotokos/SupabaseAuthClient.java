@@ -265,7 +265,7 @@ public final class SupabaseAuthClient {
 
     public org.json.JSONArray loadVisibleClasses() throws Exception {
         return getArray(SUPABASE_URL
-                + "/rest/v1/classes?select=id,name,class_stages!inner(stage,is_active)&class_stages.is_active=eq.true&is_active=eq.true&order=name.asc&limit=500",
+                + "/rest/v1/classes?select=id,name,class_stages!inner(stage_ref:stages!inner(name),is_active)&class_stages.is_active=eq.true&is_active=eq.true&order=name.asc&limit=500",
                 requireAccessToken());
     }
 
@@ -402,7 +402,7 @@ public final class SupabaseAuthClient {
     public org.json.JSONArray loadAdminAssignments() throws Exception {
         String token = requireAccessToken();
         return getArray(SUPABASE_URL
-                + "/rest/v1/servant_stage_assignments?select=id,servant_id,stage,is_active&limit=2000", token);
+                + "/rest/v1/servant_stage_assignments?select=id,servant_id,stage_id,stage_ref:stages(name),is_active&limit=2000", token);
     }
 
     /** Saves the full stage selection in one PostgREST upsert request. */
