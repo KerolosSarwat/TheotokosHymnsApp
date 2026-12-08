@@ -150,8 +150,10 @@ public final class SupabaseAuthClient {
         JSONObject church = row.optJSONObject("church");
         JSONObject stage = row.optJSONObject("stage");
         user.setChurch(church == null ? "" : church.optString("name", ""));
+        user.setChurchId(row.optString("church_id", ""));
         user.setGender(row.optString("gender", ""));
         user.setLevel(stage == null ? "" : stage.optString("name", ""));
+        user.setStageId(row.optString("stage_id", ""));
         String avatarPath = row.optString("avatar_path", "");
         user.setAvatarPath("null".equals(avatarPath) ? "" : avatarPath);
         user.setActive(true);
