@@ -294,8 +294,10 @@ public class ProfileActivity extends BaseActivity {
         org.json.JSONObject church=row.optJSONObject("church");
         org.json.JSONObject stage=row.optJSONObject("stage");
         student.setChurch(church==null?"":church.optString("name",""));
+        student.setChurchId(row.optString("church_id",""));
         student.setGender(row.optString("gender",""));
         student.setLevel(stage==null?"":stage.optString("name",""));
+        student.setStageId(row.optString("stage_id",""));
         student.setAvatarPath(row.optString("avatar_path",""));
         student.setActive("active".equals(row.optString("status","")));
         return student;
