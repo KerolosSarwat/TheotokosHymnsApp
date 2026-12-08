@@ -445,6 +445,137 @@ public final class SupabaseAuthClient {
         }
     }
 
+    // Admin management APIs. All requests use the signed-in user's JWT; RLS remains authoritative.
+    public JSONArray loadManagementStages() throws Exception {
+        return getArray(SUPABASE_URL + "/rest/v1/stages?select=id,code,name,display_order,is_active&order=display_order.asc,name.asc", requireAccessToken());
+    }
+
+    public JSONArray loadManagementServants() throws Exception {
+        return getArray(SUPABASE_URL + "/rest/v1/servants?select=id,profile_id,full_name,phone,is_active,education_stage_id&order=full_name.asc", requireAccessToken());
+    }
+
+    public JSONArray loadManagementSubjects() throws Exception {
+        return getArray(SUPABASE_URL + "/rest/v1/subjects?select=id,code,name,name_ar,is_active&order=display_order.asc", requireAccessToken());
+    }
+
+    public JSONArray loadManagementStageManagers() throws Exception {
+        return getArray(SUPABASE_URL + "/rest/v1/stage_managers?select=id,stage_id,servant_id,is_active&is_active=eq.true", requireAccessToken());
+    }
+
+    public JSONArray loadManagementStagePermissions() throws Exception {
+        return getArray(SUPABASE_URL + "/rest/v1/servant_stage_permissions?select=id,servant_id,stage_id,can_view_students,can_take_attendance,is_active", requireAccessToken());
+    }
+
+    public JSONArray loadManagementSubjectPermissions() throws Exception {
+        return getArray(SUPABASE_URL + "/rest/v1/servant_subject_permissions?select=id,servant_id,stage_id,subject_id,can_enter_grades,is_active", requireAccessToken());
+    }
+
+    public void createManagementStage(String name) throws Exception {
+        JSONObject row = new JSONObject();
+        row.put("name", name.trim());
+        row.put("code", "STAGE_" + java.util.UUID.randomUUID().toString().replace("-", "").substring(0, 12).toUpperCase(java.util.Locale.ROOT));
+        row.put("display_order", 100);
+        row.put("is_active", true);
+        JSONArray payload = new JSONArray();
+        payload.put(row);
+        postRestArray("/rest/v1/stages", payload, "return=minimal");
+    }
+
+    public void setManagementStageActive(String stageId, boolean active) throws Exception {
+        patchRest("/rest/v1/stages?id=eq." + stageId, new JSONObject().put("is_active", active));
+    }
+
+    public void saveManagementStageManager(String stageId, String servantId) throws Exception {
+        String token = requireAccessToken();
+        JSONArray current = getArray(SUPABASE_URL + "/rest/v1/stage_managers?select=id,servant_id&stage_id=eq."
+                + stageId + "&is_active=eq.true", token);
+        boolean selectedExists = false;
+        for (int i = 0; i < current.length(); i++) {
+            JSONObject row = current.getJSONObject(i);
+            String id = row.optString("id");
+            if (servantId.equals(row.optString("servant_id"))) selectedExists = true;
+            else patchRest("/rest/v1/stage_managers?id=eq." + id, new JSONObject().put("is_active", false));
+        }
+        if (selectedExists) return;
+        JSONObject row = new JSONObject();
+        row.put("stage_id", stageId);
+        row.put("servant_id", servantId);
+        row.put("is_active", true);
+        JSONArray payload = new JSONArray();
+        payload.put(row);
+        postRestArray("/rest/v1/stage_managers", payload, "return=minimal");
+    }
+
+    public void saveManagementStagePermission(String servantId, String stageId,
+                                              boolean canView, boolean canAttend) throws Exception {
+        JSONObject row = new JSONObject();
+        row.put("servant_id", servantId);
+        row.put("stage_id", stageId);
+        row.put("can_view_students", canView);
+        row.put("can_take_attendance", canAttend);
+        row.put("is_active", canView || canAttend);
+        JSONArray payload = new JSONArray();
+        payload.put(row);
+        postRestArray("/rest/v1/servant_stage_permissions?on_conflict=servant_id,stage_id",
+                payload, "resolution=merge-duplicates,return=minimal");
+    }
+
+    public void saveManagementSubjectPermissions(String servantId, String stageId,
+                                                  JSONArray permissions) throws Exception {
+        JSONArray payload = new JSONArray();
+        for (int i = 0; i < permissions.length(); i++) {
+            JSONObject item = permissions.getJSONObject(i);
+            JSONObject row = new JSONObject();
+            row.put("servant_id", servantId);
+            row.put("stage_id", stageId);
+            row.put("subject_id", item.getString("subject_id"));
+            boolean allowed = item.optBoolean("can_enter_grades", false);
+            row.put("can_enter_grades", allowed);
+            row.put("is_active", allowed);
+            payload.put(row);
+        }
+        if (payload.length() > 0) {
+            postRestArray("/rest/v1/servant_subject_permissions?on_conflict=servant_id,stage_id,subject_id",
+                    payload, "resolution=merge-duplicates,return=minimal");
+        }
+    }
+
+    private void postRestArray(String path, JSONArray body, String prefer) throws Exception {
+        restWrite("POST", path, body.toString(), prefer);
+    }
+
+    private void patchRest(String path, JSONObject body) throws Exception {
+        restWrite("PATCH", path, body.toString(), "return=minimal");
+    }
+
+    private void restWrite(String method, String path, String body, String prefer) throws Exception {
+        HttpURLConnection connection = null;
+        try {
+            connection = (HttpURLConnection) new URL(SUPABASE_URL + path).openConnection();
+            connection.setRequestMethod(method);
+            connection.setConnectTimeout(15000);
+            connection.setReadTimeout(20000);
+            connection.setDoOutput(true);
+            connection.setRequestProperty("apikey", SUPABASE_PUBLISHABLE_KEY);
+            connection.setRequestProperty("Authorization", "Bearer " + requireAccessToken());
+            connection.setRequestProperty("Content-Type", "application/json; charset=utf-8");
+            connection.setRequestProperty("Accept", "application/json");
+            if (prefer != null && !prefer.isEmpty()) connection.setRequestProperty("Prefer", prefer);
+            byte[] bytes = body.getBytes(StandardCharsets.UTF_8);
+            try (OutputStream output = connection.getOutputStream()) { output.write(bytes); }
+            int status = connection.getResponseCode();
+            String response = readFully(status >= 200 && status < 300
+                    ? connection.getInputStream() : connection.getErrorStream());
+            if (status < 200 || status >= 300) {
+                JSONObject error = response.isEmpty() ? new JSONObject() : new JSONObject(response);
+                throw new Exception(error.optString("message",
+                        error.optString("details", "HTTP " + status + ": " + response)));
+            }
+        } finally {
+            if (connection != null) connection.disconnect();
+        }
+    }
+
     private String requireAccessToken() throws Exception {
         String token = sessionStore.getAccessToken();
         if (token == null || token.isEmpty()) {
