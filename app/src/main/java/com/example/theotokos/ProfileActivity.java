@@ -96,7 +96,7 @@ public class ProfileActivity extends BaseActivity {
         super.onResume();
         fetchConfigRealtime();
         if (studentCode != null) {
-            // Admin/teacher viewing another student: retain the existing legacy lookup for now.
+            // Staff viewing another student: load the normalized Supabase student record.
             fetchStudentData(studentCode);
         } else {
             user = dataCache.getUser();
@@ -288,13 +288,14 @@ public class ProfileActivity extends BaseActivity {
         student.setCode(row.optString("student_code",""));
         student.setFullName(row.optString("full_name",""));
         student.setPhoneNumber(row.optString("phone",""));
-        String birth=row.optString("birthdate_raw","");
-        if(birth.isEmpty()||"null".equals(birth)) birth=row.optString("date_of_birth","");
+        String birth=row.optString("date_of_birth","");
         student.setBirthdate("null".equals(birth)?"":birth);
         student.setAddress(row.optString("address",""));
-        student.setChurch(row.optString("church",""));
+        org.json.JSONObject church=row.optJSONObject("church");
+        org.json.JSONObject stage=row.optJSONObject("stage");
+        student.setChurch(church==null?"":church.optString("name",""));
         student.setGender(row.optString("gender",""));
-        student.setLevel(row.optString("level",""));
+        student.setLevel(stage==null?"":stage.optString("name",""));
         student.setAvatarPath(row.optString("avatar_path",""));
         student.setActive("active".equals(row.optString("status","")));
         return student;
