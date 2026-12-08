@@ -121,8 +121,9 @@ public class StudentListActivity extends BaseActivity {
                     user.setBirthdate("null".equals(birth)?"":birth);user.setAddress(row.optString("address",""));
                     org.json.JSONObject church=row.optJSONObject("church");
                     org.json.JSONObject stage=row.optJSONObject("stage");
-                    user.setChurch(church==null?"":church.optString("name",""));user.setGender(row.optString("gender",""));
-                    user.setLevel(stage==null?"":stage.optString("name",""));user.setAvatarPath(row.optString("avatar_path",""));
+                    user.setChurch(church==null?"":church.optString("name",""));user.setChurchId(row.optString("church_id",""));
+                    user.setGender(row.optString("gender",""));
+                    user.setLevel(stage==null?"":stage.optString("name",""));user.setStageId(row.optString("stage_id",""));user.setAvatarPath(row.optString("avatar_path",""));
                     user.setActive("active".equals(row.optString("status","")));loaded.add(user);
                 }
                 runOnUiThread(()->{studentList.clear();studentList.addAll(loaded);filteredList.clear();filteredList.addAll(loaded);adapter.notifyDataSetChanged();progressBar.setVisibility(View.GONE);});
