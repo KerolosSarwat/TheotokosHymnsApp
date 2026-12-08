@@ -132,7 +132,7 @@ public final class SupabaseAuthClient {
         }
 
         String endpoint = SUPABASE_URL
-                + "/rest/v1/students?select=id,student_code,full_name,phone,birthdate_raw,date_of_birth,address,church,gender,level,avatar_path"
+                + "/rest/v1/students?select=id,student_code,full_name,phone,date_of_birth,address,church_id,church:churches(name),gender,stage_id,stage:stages(name),avatar_path,status"
                 + "&profile_id=eq." + userId + "&limit=1";
         org.json.JSONArray rows = getArray(endpoint, accessToken);
         if (rows.length() == 0) {
@@ -144,15 +144,14 @@ public final class SupabaseAuthClient {
         user.setCode(row.optString("student_code", ""));
         user.setFullName(row.optString("full_name", ""));
         user.setPhoneNumber(row.optString("phone", ""));
-        String birthdate = row.optString("birthdate_raw", "");
-        if (birthdate.isEmpty() || "null".equals(birthdate)) {
-            birthdate = row.optString("date_of_birth", "");
-        }
+        String birthdate = row.optString("date_of_birth", "");
         user.setBirthdate("null".equals(birthdate) ? "" : birthdate);
         user.setAddress(row.optString("address", ""));
-        user.setChurch(row.optString("church", ""));
+        JSONObject church = row.optJSONObject("church");
+        JSONObject stage = row.optJSONObject("stage");
+        user.setChurch(church == null ? "" : church.optString("name", ""));
         user.setGender(row.optString("gender", ""));
-        user.setLevel(row.optString("level", ""));
+        user.setLevel(stage == null ? "" : stage.optString("name", ""));
         String avatarPath = row.optString("avatar_path", "");
         user.setAvatarPath("null".equals(avatarPath) ? "" : avatarPath);
         user.setActive(true);
@@ -272,25 +271,28 @@ public final class SupabaseAuthClient {
 
     public org.json.JSONArray loadStudentsForClass(String classId) throws Exception {
         return getArray(SUPABASE_URL
-                + "/rest/v1/enrollments?select=student:students(id,student_code,full_name,phone,birthdate_raw,date_of_birth,address,church,gender,level,avatar_path,status)"
+                + "/rest/v1/enrollments?select=student:students(id,student_code,full_name,phone,date_of_birth,address,church_id,church:churches(name),gender,stage_id,stage:stages(name),avatar_path,status)"
                 + "&class_id=eq."+classId+"&is_active=eq.true&withdrawn_at=is.null&limit=1000",
                 requireAccessToken());
     }
 
-    /** Loads students from Supabase; RLS limits servant results to assigned stages. */
-    public org.json.JSONArray loadStudentsForLevels(List<String> levels) throws Exception {
+    /** Loads active students by normalized stage reference; RLS remains authoritative. */
+    public org.json.JSONArray loadStudentsForStages(List<String> stageNames) throws Exception {
         org.json.JSONArray combined = new org.json.JSONArray();
         java.util.HashSet<String> seen = new java.util.HashSet<>();
         String token = requireAccessToken();
-        for (String level : levels) {
-            String filter = java.net.URLEncoder.encode(level, "UTF-8").replace("+", "%20");
-            String endpoint = SUPABASE_URL + "/rest/v1/students?select=id,student_code,full_name,phone,birthdate_raw,date_of_birth,address,church,gender,level,avatar_path,status"
-                    + "&level=eq." + filter + "&status=eq.active&or=(is_legacy_admin.is.null,is_legacy_admin.eq.false)&order=full_name.asc&limit=1000";
+        if (stageNames == null || stageNames.isEmpty()) return combined;
+        for (String stageName : stageNames) {
+            if (stageName == null || stageName.trim().isEmpty()) continue;
+            String filter = java.net.URLEncoder.encode(stageName.trim(), "UTF-8").replace("+", "%20");
+            String endpoint = SUPABASE_URL
+                    + "/rest/v1/students?select=id,student_code,full_name,phone,date_of_birth,address,church_id,church:churches(name),gender,stage_id,stage:stages!inner(name),avatar_path,status"
+                    + "&stage.name=eq." + filter + "&status=eq.active&order=full_name.asc&limit=1000";
             org.json.JSONArray rows = getArray(endpoint, token);
-            for (int i=0;i<rows.length();i++) {
-                JSONObject row=rows.getJSONObject(i);
-                String code=row.optString("student_code","");
-                if (!code.isEmpty() && seen.add(code)) combined.put(row);
+            for (int i = 0; i < rows.length(); i++) {
+                JSONObject row = rows.getJSONObject(i);
+                String studentId = row.optString("id", "");
+                if (!studentId.isEmpty() && seen.add(studentId)) combined.put(row);
             }
         }
         return combined;
@@ -300,7 +302,7 @@ public final class SupabaseAuthClient {
         String token=requireAccessToken();
         String code=java.net.URLEncoder.encode(studentCode,"UTF-8").replace("+","%20");
         org.json.JSONArray rows=getArray(SUPABASE_URL
-                + "/rest/v1/students?select=id,student_code,full_name,phone,birthdate_raw,date_of_birth,address,church,gender,level,avatar_path,status"
+                + "/rest/v1/students?select=id,student_code,full_name,phone,date_of_birth,address,church_id,church:churches(name),gender,stage_id,stage:stages(name),avatar_path,status"
                 + "&student_code=eq."+code+"&limit=1",token);
         if(rows.length()==0) throw new Exception("لم يتم العثور على الطالب أو لا تملك صلاحية عرضه.");
         return rows.getJSONObject(0);
@@ -361,8 +363,7 @@ public final class SupabaseAuthClient {
     public org.json.JSONArray loadAdminStages() throws Exception {
         String token = requireAccessToken();
         return getArray(SUPABASE_URL
-                + "/rest/v1/students?select=level&level=not.is.null"
-                + "&or=(is_legacy_admin.is.null,is_legacy_admin.eq.false)&level=neq.%D8%AE%D8%AF%D8%A7%D9%85&order=level.asc&limit=1000", token);
+                + "/rest/v1/stages?select=id,name,code,display_order&is_active=eq.true&order=display_order.asc,name.asc&limit=500", token);
     }
 
     public org.json.JSONArray loadAdminAssignments() throws Exception {
