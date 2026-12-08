@@ -22,6 +22,9 @@ import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.database.DatabaseReference;
 import com.google.firebase.database.FirebaseDatabase;
 
+import org.json.JSONArray;
+import org.json.JSONObject;
+
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.List;
@@ -36,13 +39,15 @@ public class SignupActivity extends AppCompatActivity {
     private TextView tvBack;
     private String genderValue = "";
     private FirebaseAuth fAuth;
-    private final String[] studentLevels = {"KG1", "KG2", "أولى ابتدائى", "ثانية ابتدائى", "ثالثة ابتدائى", "رابعة ابتدائى", "خامسة ابتدائى", "سادسة ابتدائى", "اعدادى", "ثانوى", "جامعيين و خريجين"};
-    private final String[] churchList = {"كنيسة العذراء مريم و الشهيد أبانوب النهيسى", "كنيسة العذراء مريم و الأنبا صموئيل المعترف", "كنيسة الأنبا كاراس السائح", "كنيسة الأنبا موسى الأسود", "كنيسة القديس سمعان الخراز","أخرى"};
+    private final List<JSONObject> referenceStages = new ArrayList<>();
+    private final List<JSONObject> referenceChurches = new ArrayList<>();
     private DataCache dataCache;
     private String userID;
     private DatePickerDialog.OnDateSetListener dateSetListener;
     private String selectedLevel = "";
     private String selectedChurch = "";
+    private String selectedStageId = "";
+    private String selectedChurchId = "";
     private static final String TAG = "SignupActivity";
 
     @Override
@@ -63,6 +68,7 @@ public class SignupActivity extends AppCompatActivity {
             initializeViews();
             setupLevelSpinner();
             setupChurchSpinner();
+            loadReferenceData();
             setupDatePicker();
             setupClickListeners();
 
@@ -86,19 +92,76 @@ public class SignupActivity extends AppCompatActivity {
     }
 
     private void setupLevelSpinner() {
-        ArrayAdapter<String> adapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_dropdown_item, studentLevels);
-        spStudentLevel.setAdapter(adapter);
+        spStudentLevel.setAdapter(new ArrayAdapter<>(this,
+                android.R.layout.simple_spinner_dropdown_item, new ArrayList<>()));
         spStudentLevel.setOnItemClickListener((parent, view, position, id) -> {
-            selectedLevel = parent.getItemAtPosition(position).toString();
+            if (position >= 0 && position < referenceStages.size()) {
+                JSONObject stage = referenceStages.get(position);
+                selectedLevel = stage.optString("name", "");
+                selectedStageId = stage.optString("id", "");
+            }
         });
     }
 
     private void setupChurchSpinner() {
-        ArrayAdapter<String> adapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_dropdown_item, churchList);
-        spChurch.setAdapter(adapter);
+        spChurch.setAdapter(new ArrayAdapter<>(this,
+                android.R.layout.simple_spinner_dropdown_item, new ArrayList<>()));
         spChurch.setOnItemClickListener((parent, view, position, id) -> {
-            selectedChurch = parent.getItemAtPosition(position).toString();
+            if (position >= 0 && position < referenceChurches.size()) {
+                JSONObject church = referenceChurches.get(position);
+                selectedChurch = church.optString("name", "");
+                selectedChurchId = church.optString("id", "");
+            }
         });
+    }
+
+    private void loadReferenceData() {
+        btnSignup.setEnabled(false);
+        new Thread(() -> {
+            try {
+                SupabaseAuthClient api = new SupabaseAuthClient(this);
+                JSONArray stageRows = api.loadReferenceStages();
+                JSONArray churchRows = api.loadReferenceChurches();
+                List<JSONObject> loadedStages = new ArrayList<>();
+                List<JSONObject> loadedChurches = new ArrayList<>();
+                List<String> stageNames = new ArrayList<>();
+                List<String> churchNames = new ArrayList<>();
+                for (int i = 0; i < stageRows.length(); i++) {
+                    JSONObject row = stageRows.optJSONObject(i);
+                    if (row != null && !row.optString("id", "").isEmpty()) {
+                        loadedStages.add(row);
+                        stageNames.add(row.optString("name", ""));
+                    }
+                }
+                for (int i = 0; i < churchRows.length(); i++) {
+                    JSONObject row = churchRows.optJSONObject(i);
+                    if (row != null && !row.optString("id", "").isEmpty()) {
+                        loadedChurches.add(row);
+                        churchNames.add(row.optString("name", ""));
+                    }
+                }
+                runOnUiThread(() -> {
+                    referenceStages.clear();
+                    referenceStages.addAll(loadedStages);
+                    referenceChurches.clear();
+                    referenceChurches.addAll(loadedChurches);
+                    spStudentLevel.setAdapter(new ArrayAdapter<>(this,
+                            android.R.layout.simple_dropdown_item_1line, stageNames));
+                    spChurch.setAdapter(new ArrayAdapter<>(this,
+                            android.R.layout.simple_dropdown_item_1line, churchNames));
+                    btnSignup.setEnabled(!stageNames.isEmpty() && !churchNames.isEmpty());
+                    if (stageNames.isEmpty() || churchNames.isEmpty()) {
+                        showToast("قوائم المراحل والكنائس غير متاحة حاليًا.");
+                    }
+                });
+            } catch (Exception error) {
+                Log.e(TAG, "Could not load reference lists", error);
+                runOnUiThread(() -> {
+                    btnSignup.setEnabled(false);
+                    showToast("تعذر تحميل المراحل والكنائس: " + error.getMessage());
+                });
+            }
+        }).start();
     }
 
     private void setupDatePicker() {
@@ -205,6 +268,8 @@ public class SignupActivity extends AppCompatActivity {
                     attendance
             );
 
+            user.setChurchId(selectedChurchId);
+            user.setStageId(selectedStageId);
             user.setCode(userID);
             String email = user.getCode() + "@theotokos.com";
             String password = user.getCode();

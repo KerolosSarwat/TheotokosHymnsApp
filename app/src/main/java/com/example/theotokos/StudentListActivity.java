@@ -110,17 +110,20 @@ public class StudentListActivity extends BaseActivity {
         if(classId==null||classId.trim().isEmpty()){progressBar.setVisibility(View.GONE);Toast.makeText(this,"معرّف الفصل غير متاح",Toast.LENGTH_LONG).show();return;}
         new Thread(() -> {
             try {
-                org.json.JSONArray rows=new SupabaseAuthClient(this).loadStudentsForLevels(classStages);
+                org.json.JSONArray rows=new SupabaseAuthClient(this).loadStudentsForStages(classStages);
                 List<User> loaded=new ArrayList<>();
                 for(int i=0;i<rows.length();i++){
                     org.json.JSONObject row=rows.getJSONObject(i);
                     User user=new User();
                     user.setCode(row.optString("student_code",""));user.setFullName(row.optString("full_name",""));
                     user.setPhoneNumber(row.optString("phone",""));
-                    String birth=row.optString("birthdate_raw","");if(birth.isEmpty()||"null".equals(birth))birth=row.optString("date_of_birth","");
+                    String birth=row.optString("date_of_birth","");
                     user.setBirthdate("null".equals(birth)?"":birth);user.setAddress(row.optString("address",""));
-                    user.setChurch(row.optString("church",""));user.setGender(row.optString("gender",""));
-                    user.setLevel(row.optString("level",""));user.setAvatarPath(row.optString("avatar_path",""));
+                    org.json.JSONObject church=row.optJSONObject("church");
+                    org.json.JSONObject stage=row.optJSONObject("stage");
+                    user.setChurch(church==null?"":church.optString("name",""));user.setChurchId(row.optString("church_id",""));
+                    user.setGender(row.optString("gender",""));
+                    user.setLevel(stage==null?"":stage.optString("name",""));user.setStageId(row.optString("stage_id",""));user.setAvatarPath(row.optString("avatar_path",""));
                     user.setActive("active".equals(row.optString("status","")));loaded.add(user);
                 }
                 runOnUiThread(()->{studentList.clear();studentList.addAll(loaded);filteredList.clear();filteredList.addAll(loaded);adapter.notifyDataSetChanged();progressBar.setVisibility(View.GONE);});

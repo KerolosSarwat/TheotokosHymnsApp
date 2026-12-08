@@ -35,7 +35,7 @@ public class ServantAssignmentsActivity extends AppCompatActivity {
     private ProgressBar progressBar;
     private TextView statusText;
     private final List<JSONObject> servants = new ArrayList<>();
-    private final List<String> stages = new ArrayList<>();
+    private final List<JSONObject> stages = new ArrayList<>();
     private final Map<String, Boolean> savedAssignments = new HashMap<>();
     private final List<CheckBox> stageChecks = new ArrayList<>();
     private boolean loading = false;
@@ -128,18 +128,16 @@ public class ServantAssignmentsActivity extends AppCompatActivity {
                     loadedServants.add(row);
                 }
 
-                Set<String> uniqueStages = new LinkedHashSet<>();
+                List<JSONObject> loadedStages = new ArrayList<>();
                 for (int i = 0; i < stageRows.length(); i++) {
-                    String stage = stageRows.getJSONObject(i).optString("level", "").trim();
-                    if (!stage.isEmpty() && !"null".equals(stage)) uniqueStages.add(stage);
+                    JSONObject stage = stageRows.optJSONObject(i);
+                    if (stage != null && !stage.optString("id", "").isEmpty()) loadedStages.add(stage);
                 }
-                List<String> loadedStages = new ArrayList<>(uniqueStages);
-                Collections.sort(loadedStages);
 
                 Map<String, Boolean> assignments = new HashMap<>();
                 for (int i = 0; i < assignmentRows.length(); i++) {
                     JSONObject row = assignmentRows.getJSONObject(i);
-                    String key = row.optString("servant_id") + "|" + row.optString("stage");
+                    String key = row.optString("servant_id") + "|" + row.optString("stage_id");
                     assignments.put(key, row.optBoolean("is_active", false));
                 }
 
@@ -196,12 +194,13 @@ public class ServantAssignmentsActivity extends AppCompatActivity {
         int selectedPosition = servantSpinner.getSelectedItemPosition();
         if (selectedPosition < 0 || selectedPosition >= servants.size()) return;
         String servantId = servants.get(selectedPosition).optString("id");
-        for (String stage : stages) {
+        for (JSONObject stage : stages) {
+            String stageId = stage.optString("id", "");
             CheckBox check = new CheckBox(this);
-            check.setText(stage);
+            check.setText(stage.optString("name", ""));
             check.setTextSize(16);
             check.setPadding(dp(4), dp(6), dp(4), dp(6));
-            check.setChecked(savedAssignments.getOrDefault(servantId + "|" + stage, false));
+            check.setChecked(savedAssignments.getOrDefault(servantId + "|" + stageId, false));
             stagesContainer.addView(check);
             stageChecks.add(check);
         }
@@ -218,24 +217,26 @@ public class ServantAssignmentsActivity extends AppCompatActivity {
         String servantId = servants.get(selectedPosition).optString("id");
         Map<String, Boolean> changes = new HashMap<>();
         for (int i = 0; i < stages.size(); i++) {
-            changes.put(stages.get(i), stageChecks.get(i).isChecked());
+            changes.put(stages.get(i).optString("id"), stageChecks.get(i).isChecked());
         }
 
         setBusy(true);
         new Thread(() -> {
             try {
                 JSONArray payload = new JSONArray();
-                for (String stage : stages) {
+                for (JSONObject stage : stages) {
+                    String stageId = stage.optString("id");
                     JSONObject assignment = new JSONObject();
                     assignment.put("servant_id", servantId);
-                    assignment.put("stage", stage);
-                    assignment.put("is_active", changes.get(stage));
+                    assignment.put("stage_id", stageId);
+                    assignment.put("is_active", changes.get(stageId));
                     payload.put(assignment);
                 }
                 api.saveAdminAssignments(payload);
                 runOnUiThread(() -> {
-                    for (String stage : stages) {
-                        savedAssignments.put(servantId + "|" + stage, changes.get(stage));
+                    for (JSONObject stage : stages) {
+                        String stageId = stage.optString("id");
+                        savedAssignments.put(servantId + "|" + stageId, changes.get(stageId));
                     }
                     setBusy(false);
                     statusText.setText("تم حفظ توزيع المراحل بنجاح.");

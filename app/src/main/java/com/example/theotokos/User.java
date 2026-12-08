@@ -13,7 +13,9 @@ public class User implements Serializable {
     private String gender;
     private String address;
     private String church;
+    private String churchId;
     private String level;
+    private String stageId;
     private String avatarPath;
     private Degree degree;
     public String code;
@@ -106,6 +108,10 @@ public class User implements Serializable {
         this.church = church;
     }
 
+    public String getChurchId() { return churchId; }
+
+    public void setChurchId(String churchId) { this.churchId = churchId; }
+
     public String getLevel() {
         return level;
     }
@@ -113,6 +119,10 @@ public class User implements Serializable {
     public void setLevel(String level) {
         this.level = level;
     }
+
+    public String getStageId() { return stageId; }
+
+    public void setStageId(String stageId) { this.stageId = stageId; }
 
     public String getAvatarPath() { return avatarPath; }
 
