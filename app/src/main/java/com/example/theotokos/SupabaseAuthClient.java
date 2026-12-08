@@ -366,6 +366,39 @@ public final class SupabaseAuthClient {
                 + "/rest/v1/stages?select=id,name,code,display_order&is_active=eq.true&order=display_order.asc,name.asc&limit=500", token);
     }
 
+    /** Public, read-only reference lists used before a Supabase login exists. */
+    public org.json.JSONArray loadReferenceStages() throws Exception {
+        return getPublicArray(SUPABASE_URL
+                + "/rest/v1/stages?select=id,name&is_active=eq.true&order=display_order.asc,name.asc&limit=500");
+    }
+
+    public org.json.JSONArray loadReferenceChurches() throws Exception {
+        return getPublicArray(SUPABASE_URL
+                + "/rest/v1/churches?select=id,name&is_active=eq.true&order=name.asc&limit=500");
+    }
+
+    private org.json.JSONArray getPublicArray(String endpoint) throws Exception {
+        HttpURLConnection connection = null;
+        try {
+            connection = (HttpURLConnection) new URL(endpoint).openConnection();
+            connection.setRequestMethod("GET");
+            connection.setConnectTimeout(15000);
+            connection.setReadTimeout(20000);
+            connection.setRequestProperty("apikey", SUPABASE_PUBLISHABLE_KEY);
+            connection.setRequestProperty("Accept", "application/json");
+            int status = connection.getResponseCode();
+            InputStream stream = status >= 200 && status < 300
+                    ? connection.getInputStream() : connection.getErrorStream();
+            String body = readFully(stream);
+            if (status < 200 || status >= 300) {
+                throw new Exception("تعذر تحميل القوائم المرجعية (HTTP " + status + "): " + body);
+            }
+            return new org.json.JSONArray(body);
+        } finally {
+            if (connection != null) connection.disconnect();
+        }
+    }
+
     public org.json.JSONArray loadAdminAssignments() throws Exception {
         String token = requireAccessToken();
         return getArray(SUPABASE_URL
