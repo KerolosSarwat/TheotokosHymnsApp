@@ -130,7 +130,7 @@ public class ServantAssignmentsActivity extends AppCompatActivity {
 
                 Set<String> uniqueStages = new LinkedHashSet<>();
                 for (int i = 0; i < stageRows.length(); i++) {
-                    String stage = stageRows.getJSONObject(i).optString("level", "").trim();
+                    String stage = stageRows.getJSONObject(i).optString("name", "").trim();
                     if (!stage.isEmpty() && !"null".equals(stage)) uniqueStages.add(stage);
                 }
                 List<String> loadedStages = new ArrayList<>(uniqueStages);
