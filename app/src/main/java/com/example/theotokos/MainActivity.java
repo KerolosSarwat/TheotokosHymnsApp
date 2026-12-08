@@ -292,7 +292,7 @@ public class MainActivity extends BaseActivity implements ViewPagerAdapter.OnAll
         
         if (attendanceCard != null) attendanceCard.setOnClickListener(v -> safeStartActivity(QrCodeScannerActivity.class));
         if (classesCard != null) classesCard.setOnClickListener(v -> safeStartActivity(ClassesActivity.class));
-        if (servantAssignmentsCard != null) servantAssignmentsCard.setOnClickListener(v -> safeStartActivity(ServantAssignmentsActivity.class));
+        if (servantAssignmentsCard != null) servantAssignmentsCard.setOnClickListener(v -> safeStartActivity(AdminManagementActivity.class));
         if (formCard != null) formCard.setOnClickListener(v -> safeStartActivity(SignupActivity.class));
         
         if (searchButton != null) searchButton.setOnClickListener(v -> handleSearchClick());
