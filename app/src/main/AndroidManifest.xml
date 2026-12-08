@@ -39,6 +39,9 @@
             android:name=".ClassManagementActivity"
             android:exported="false" />
         <activity
+            android:name=".AdminManagementActivity"
+            android:exported="false" />
+        <activity
             android:name=".ServantAssignmentsActivity"
             android:exported="false" />
         <activity
