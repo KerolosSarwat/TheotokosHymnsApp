@@ -229,8 +229,6 @@ public class ServantAssignmentsActivity extends AppCompatActivity {
                     JSONObject assignment = new JSONObject();
                     assignment.put("servant_id", servantId);
                     assignment.put("stage_id", stageId);
-                    // Keep the existing text value populated for compatibility; reads use stage_id only.
-                    assignment.put("stage", stage.optString("name"));
                     assignment.put("is_active", changes.get(stageId));
                     payload.put(assignment);
                 }
