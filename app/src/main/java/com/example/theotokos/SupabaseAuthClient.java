@@ -404,7 +404,7 @@ public final class SupabaseAuthClient {
     public org.json.JSONArray loadAdminAssignments() throws Exception {
         String token = requireAccessToken();
         return getArray(SUPABASE_URL
-                + "/rest/v1/servant_stage_assignments?select=id,servant_id,stage_id,stage_ref:stages(name),is_active&limit=2000", token);
+                + "/rest/v1/servant_stage_assignments?select=id,servant_id,stage_id,stage_ref:stages(name),is_active&stage_id=not.is.null&limit=2000", token);
     }
 
     /** Saves the full stage selection in one PostgREST upsert request. */
@@ -420,7 +420,7 @@ public final class SupabaseAuthClient {
         HttpURLConnection connection = null;
         try {
             connection = (HttpURLConnection) new URL(SUPABASE_URL
-                    + "/rest/v1/servant_stage_assignments?on_conflict=servant_id,stage").openConnection();
+                    + "/rest/v1/servant_stage_assignments?on_conflict=servant_id,stage_id").openConnection();
             connection.setRequestMethod("POST");
             connection.setConnectTimeout(15000);
             connection.setReadTimeout(20000);
@@ -443,7 +443,7 @@ public final class SupabaseAuthClient {
     }
 
     /** Upserts an active or inactive assignment; inactive rows are retained for auditability. */
-    public void saveAdminAssignment(String servantId, String stage, boolean active) throws Exception {
+    public void saveAdminAssignment(String servantId, String stageId, boolean active) throws Exception {
         String token = requireAccessToken();
         executeWithTokenRefresh(token, validToken -> {
             saveAdminAssignmentOnce(servantId, stage, active, validToken);
@@ -455,12 +455,12 @@ public final class SupabaseAuthClient {
                                          String token) throws Exception {
         JSONObject body = new JSONObject();
         body.put("servant_id", servantId);
-        body.put("stage", stage);
+        body.put("stage_id", stageId);
         body.put("is_active", active);
         HttpURLConnection connection = null;
         try {
             connection = (HttpURLConnection) new URL(SUPABASE_URL
-                    + "/rest/v1/servant_stage_assignments?on_conflict=servant_id,stage").openConnection();
+                    + "/rest/v1/servant_stage_assignments?on_conflict=servant_id,stage_id").openConnection();
             connection.setRequestMethod("POST");
             connection.setConnectTimeout(15000);
             connection.setReadTimeout(20000);
