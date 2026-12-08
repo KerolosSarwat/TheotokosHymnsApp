@@ -278,7 +278,7 @@ public final class SupabaseAuthClient {
                 requireAccessToken());
     }
 
-    /** Loads active students by normalized stage reference; RLS remains authoritative. */
+    /** Loads all students (active and inactive) by normalized stage reference; RLS remains authoritative. */
     public org.json.JSONArray loadStudentsForStages(List<String> stageNames) throws Exception {
         org.json.JSONArray combined = new org.json.JSONArray();
         java.util.HashSet<String> seen = new java.util.HashSet<>();
@@ -289,7 +289,7 @@ public final class SupabaseAuthClient {
             String filter = java.net.URLEncoder.encode(stageName.trim(), "UTF-8").replace("+", "%20");
             String endpoint = SUPABASE_URL
                     + "/rest/v1/students?select=id,student_code,full_name,phone,date_of_birth,address,church_id,church:churches(name),gender,stage_id,stage:stages!inner(name),avatar_path,status"
-                    + "&stage.name=eq." + filter + "&status=eq.active&order=full_name.asc&limit=1000";
+                    + "&stage.name=eq." + filter + "&order=full_name.asc&limit=1000";
             org.json.JSONArray rows = getArray(endpoint, token);
             for (int i = 0; i < rows.length(); i++) {
                 JSONObject row = rows.getJSONObject(i);
