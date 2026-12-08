@@ -446,12 +446,12 @@ public final class SupabaseAuthClient {
     public void saveAdminAssignment(String servantId, String stageId, boolean active) throws Exception {
         String token = requireAccessToken();
         executeWithTokenRefresh(token, validToken -> {
-            saveAdminAssignmentOnce(servantId, stage, active, validToken);
+            saveAdminAssignmentOnce(servantId, stageId, active, validToken);
             return null;
         });
     }
 
-    private void saveAdminAssignmentOnce(String servantId, String stage, boolean active,
+    private void saveAdminAssignmentOnce(String servantId, String stageId, boolean active,
                                          String token) throws Exception {
         JSONObject body = new JSONObject();
         body.put("servant_id", servantId);
