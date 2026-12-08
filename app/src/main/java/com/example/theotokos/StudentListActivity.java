@@ -12,7 +12,6 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -20,7 +19,6 @@ import com.google.android.material.textfield.TextInputEditText;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.stream.Collectors;
 
 public class StudentListActivity extends BaseActivity {
 
@@ -30,7 +28,6 @@ public class StudentListActivity extends BaseActivity {
     private List<User> filteredList = new ArrayList<>();
     private StudentAdapter adapter;
     private String className;
-    private String classId;
     private ArrayList<String> classStages;
     private TextInputEditText etSearch;
 
@@ -39,43 +36,32 @@ public class StudentListActivity extends BaseActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_student_list);
 
-        if (getSupportActionBar() != null) {
-            getSupportActionBar().hide();
-        }
+        if (getSupportActionBar() != null) getSupportActionBar().hide();
 
         className = getIntent().getStringExtra("class_name");
-        classId = getIntent().getStringExtra("class_id");
         classStages = getIntent().getStringArrayListExtra("class_stages");
         if (!canViewRequestedClass()) {
             Toast.makeText(this, "غير مصرح لك بعرض طلاب هذه المرحلة", Toast.LENGTH_LONG).show();
             finish();
             return;
         }
-        
+
         recyclerView = findViewById(R.id.studentRecyclerView);
         progressBar = findViewById(R.id.studentProgressBar);
         etSearch = findViewById(R.id.etSearch);
-        
+
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
         adapter = new StudentAdapter(filteredList);
         recyclerView.setAdapter(adapter);
 
         etSearch.addTextChangedListener(new TextWatcher() {
-            @Override
-            public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
-
-            @Override
-            public void onTextChanged(CharSequence s, int start, int before, int count) {
-                filter(s.toString());
-            }
-
-            @Override
-            public void afterTextChanged(Editable s) {}
+            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+            @Override public void onTextChanged(CharSequence s, int start, int before, int count) { filter(s.toString()); }
+            @Override public void afterTextChanged(Editable s) {}
         });
 
         fetchStudents();
     }
-
 
     private boolean canViewRequestedClass() {
         User currentUser=DataCache.getInstance(this).getUser();
@@ -86,20 +72,17 @@ public class StudentListActivity extends BaseActivity {
         if(assigned==null)return false;
         for(String stage:classStages)for(String allowed:assigned)
             if(stage!=null&&allowed!=null&&stage.equalsIgnoreCase(allowed))return true;
-        // Class-based assignments are also enforced by Supabase RLS.
+        // Keep existing class-level access behavior; Supabase RLS is the final authority.
         return true;
     }
 
     private void filter(String query) {
         filteredList.clear();
-        if (query.isEmpty()) {
-            filteredList.addAll(studentList);
-        } else {
+        if (query.isEmpty()) filteredList.addAll(studentList);
+        else {
             String lowercaseQuery = query.toLowerCase().trim();
             for (User user : studentList) {
-                if (user.getFullName() != null && user.getFullName().toLowerCase().contains(lowercaseQuery)) {
-                    filteredList.add(user);
-                }
+                if (user.getFullName() != null && user.getFullName().toLowerCase().contains(lowercaseQuery)) filteredList.add(user);
             }
         }
         adapter.notifyDataSetChanged();
@@ -107,9 +90,9 @@ public class StudentListActivity extends BaseActivity {
 
     private void fetchStudents() {
         progressBar.setVisibility(View.VISIBLE);
-        if(classId==null||classId.trim().isEmpty()){progressBar.setVisibility(View.GONE);Toast.makeText(this,"معرّف الفصل غير متاح",Toast.LENGTH_LONG).show();return;}
         new Thread(() -> {
             try {
+                // Includes every record status; active/inactive status is displayed in the list.
                 org.json.JSONArray rows=new SupabaseAuthClient(this).loadStudentsForStages(classStages);
                 List<User> loaded=new ArrayList<>();
                 for(int i=0;i<rows.length();i++){
@@ -124,7 +107,8 @@ public class StudentListActivity extends BaseActivity {
                     user.setChurch(church==null?"":church.optString("name",""));user.setChurchId(row.optString("church_id",""));
                     user.setGender(row.optString("gender",""));
                     user.setLevel(stage==null?"":stage.optString("name",""));user.setStageId(row.optString("stage_id",""));user.setAvatarPath(row.optString("avatar_path",""));
-                    user.setActive("active".equals(row.optString("status","")));loaded.add(user);
+                    user.setActive("active".equalsIgnoreCase(row.optString("status","")));
+                    loaded.add(user);
                 }
                 runOnUiThread(()->{studentList.clear();studentList.addAll(loaded);filteredList.clear();filteredList.addAll(loaded);adapter.notifyDataSetChanged();progressBar.setVisibility(View.GONE);});
             }catch(Exception error){runOnUiThread(()->{progressBar.setVisibility(View.GONE);Toast.makeText(this,"تعذر تحميل الطلاب: "+error.getMessage(),Toast.LENGTH_LONG).show();});}
@@ -133,10 +117,7 @@ public class StudentListActivity extends BaseActivity {
 
     private class StudentAdapter extends RecyclerView.Adapter<StudentAdapter.ViewHolder> {
         private List<User> users;
-
-        public StudentAdapter(List<User> users) {
-            this.users = users;
-        }
+        public StudentAdapter(List<User> users) { this.users = users; }
 
         @NonNull
         @Override
@@ -148,7 +129,7 @@ public class StudentListActivity extends BaseActivity {
         @Override
         public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
             User user = users.get(position);
-            holder.titleTextView.setText(user.getFullName());
+            holder.titleTextView.setText(user.getFullName() + (user.isActive() ? "" : " — غير نشط"));
             holder.itemView.setOnClickListener(v -> {
                 Intent intent = new Intent(StudentListActivity.this, ProfileActivity.class);
                 intent.putExtra("student_code", user.getCode());
@@ -156,22 +137,13 @@ public class StudentListActivity extends BaseActivity {
             });
         }
 
-        @Override
-        public int getItemCount() {
-            return users.size();
-        }
+        @Override public int getItemCount() { return users.size(); }
 
         class ViewHolder extends RecyclerView.ViewHolder {
             TextView titleTextView;
-
-            ViewHolder(View itemView) {
-                super(itemView);
-                titleTextView = itemView.findViewById(R.id.titleTextView);
-            }
+            ViewHolder(View itemView) { super(itemView); titleTextView = itemView.findViewById(R.id.titleTextView); }
         }
     }
-    @Override
-    protected int getNavigationMenuItemId() {
-        return R.id.nav_home;
-    }
+
+    @Override protected int getNavigationMenuItemId() { return R.id.nav_home; }
 }
