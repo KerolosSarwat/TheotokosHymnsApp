@@ -66,7 +66,7 @@ public class ProfileActivity extends BaseActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         avatarPicker = registerForActivityResult(new ActivityResultContracts.GetContent(), uri -> {
-            if (uri != null && studentCode == null) uploadProfilePicture(uri);
+            if (uri != null && studentCode == null && user != null && !user.isServant() && !user.isAdmin()) uploadProfilePicture(uri);
         });
         setContentView(R.layout.activity_profile);
 
@@ -100,9 +100,12 @@ public class ProfileActivity extends BaseActivity {
             fetchStudentData(studentCode);
         } else {
             user = dataCache.getUser();
-            if (user != null) updateUserUI(user);
-            fetchCurrentStudentProfileFromSupabase();
-            if (user != null) loadAttendanceHistory();
+            if (user != null) {
+                updateUserUI(user);
+                setStudentAcademicSectionsVisible(!user.isServant() && !user.isAdmin());
+            }
+            fetchCurrentAccountProfileFromSupabase();
+            if (user != null && !user.isServant() && !user.isAdmin()) loadAttendanceHistory();
         }
 
         phone.setOnClickListener(v -> {
@@ -131,28 +134,51 @@ public class ProfileActivity extends BaseActivity {
                 });
     }
 
-    private void fetchCurrentStudentProfileFromSupabase() {
+    private void fetchCurrentAccountProfileFromSupabase() {
+        final User cachedAccount = user;
+        if (cachedAccount == null) return;
         new Thread(() -> {
             try {
-                User profileFromSupabase = new SupabaseAuthClient(this).fetchCurrentStudentProfile();
+                SupabaseAuthClient client = new SupabaseAuthClient(this);
+                User profileFromSupabase = client.fetchCurrentAccountProfile(cachedAccount);
                 runOnUiThread(() -> {
                     if (isFinishing() || isDestroyed()) return;
                     user = profileFromSupabase;
-                    supabaseStudentId = ""; // current-profile fetch is keyed by auth; load by student code below
                     updateUserUI(user);
-                    loadOwnStudentIdAndAttendance();
+                    boolean studentAccount = !user.isServant() && !user.isAdmin();
+                    setStudentAcademicSectionsVisible(studentAccount);
+                    if (studentAccount) loadOwnStudentIdAndAttendance();
+                    else {
+                        supabaseStudentId = null;
+                        if (user.getAssignedStages() != null && !user.getAssignedStages().isEmpty()) {
+                            schoolLevel.setText(android.text.TextUtils.join("، ", user.getAssignedStages()));
+                        }
+                    }
+                    dataCache.saveUser(user);
                 });
             } catch (Exception error) {
-                Log.e("ProfileActivity", "Supabase profile fetch failed", error);
+                Log.e("ProfileActivity", "Supabase account profile fetch failed", error);
                 runOnUiThread(() -> {
                     if (!isFinishing() && !isDestroyed()) {
-                        Toast.makeText(this,
-                                "تعذر تحميل بيانات الملف الشخصي من Supabase: " + error.getMessage(),
-                                Toast.LENGTH_LONG).show();
+                        Toast.makeText(this, "تعذر تحميل بيانات الحساب من Supabase: " + error.getMessage(), Toast.LENGTH_LONG).show();
                     }
                 });
             }
         }).start();
+    }
+
+    private void setStudentAcademicSectionsVisible(boolean visible) {
+        int visibility = visible ? View.VISIBLE : View.GONE;
+        View grades = findViewById(R.id.studentGradesCard);
+        View attendance = findViewById(R.id.studentAttendanceCard);
+        View total = findViewById(R.id.studentTotalCard);
+        if (grades != null) grades.setVisibility(visibility);
+        if (attendance != null) attendance.setVisibility(visibility);
+        if (total != null) total.setVisibility(visibility);
+        View changePictureHint = findViewById(R.id.tvChangeProfilePicture);
+        if (changePictureHint != null) {
+            changePictureHint.setVisibility(studentCode == null && user != null && !user.isServant() && !user.isAdmin() ? View.VISIBLE : View.GONE);
+        }
     }
 
 
@@ -170,7 +196,7 @@ public class ProfileActivity extends BaseActivity {
 
     private void loadProfilePicture(User profile) {
         if (profilePicture == null) return;
-        String path = profile == null ? null : profile.getAvatarPath();
+        String path = profile == null || profile.isServant() || profile.isAdmin() ? null : profile.getAvatarPath();
         if (path == null || path.trim().isEmpty()) {
             displayedAvatarPath = null;
             profilePicture.setImageResource(R.drawable.baseline_person_24);

@@ -162,6 +162,66 @@ public final class SupabaseAuthClient {
 
 
     /**
+     * Loads the signed-in user's profile from the correct domain table.
+     * Staff accounts are resolved from servants first; student accounts use students.
+     * RLS remains authoritative for both lookups.
+     */
+    public User fetchCurrentAccountProfile(User cachedUser) throws Exception {
+        if (cachedUser == null) throw new Exception("بيانات المستخدم غير متاحة.");
+        String accessToken = requireAccessToken();
+        JSONObject authUser = getJson(SUPABASE_URL + "/auth/v1/user", accessToken);
+        accessToken = requireAccessToken();
+        String userId = authUser.optString("id", "");
+        if (userId.isEmpty()) throw new Exception("تعذر تحديد الحساب الحالي.");
+
+        if (cachedUser.isServant() || cachedUser.isAdmin()) {
+            String endpoint = SUPABASE_URL
+                    + "/rest/v1/servants?select=id,student_code,full_name,phone,date_of_birth,address,church_id,church:churches(name),gender,education_stage_id,education_stage:stages(name),avatar_path,is_active"
+                    + "&profile_id=eq." + userId + "&limit=1";
+            JSONArray rows = getArray(endpoint, accessToken);
+            if (rows.length() > 0) {
+                JSONObject row = rows.getJSONObject(0);
+                User staff = new User();
+                staff.setCode(row.optString("student_code", ""));
+                staff.setFullName(row.optString("full_name", cachedUser.getFullName()));
+                staff.setPhoneNumber(row.optString("phone", ""));
+                String birthdate = row.optString("date_of_birth", "");
+                staff.setBirthdate("null".equals(birthdate) ? "" : birthdate);
+                staff.setAddress(row.optString("address", ""));
+                JSONObject church = row.optJSONObject("church");
+                JSONObject stage = row.optJSONObject("education_stage");
+                staff.setChurch(church == null ? "" : church.optString("name", ""));
+                staff.setChurchId(row.optString("church_id", ""));
+                staff.setGender(row.optString("gender", ""));
+                staff.setLevel(stage == null ? "" : stage.optString("name", ""));
+                staff.setStageId(row.optString("education_stage_id", ""));
+                staff.setAvatarPath(row.optString("avatar_path", ""));
+                staff.setActive(row.optBoolean("is_active", false));
+                copyAccountAccess(cachedUser, staff);
+                return staff;
+            }
+            if (!cachedUser.isAdmin()) {
+                throw new Exception("حساب الخادم غير مرتبط بسجل خدام. يرجى مراجعة مسؤول النظام.");
+            }
+            User admin = new User();
+            admin.setFullName(cachedUser.getFullName());
+            admin.setActive(true);
+            copyAccountAccess(cachedUser, admin);
+            return admin;
+        }
+
+        User student = fetchCurrentStudentProfile();
+        copyAccountAccess(cachedUser, student);
+        return student;
+    }
+
+    private void copyAccountAccess(User source, User target) {
+        target.setAdmin(source.isAdmin());
+        target.setServant(source.isServant());
+        target.setCanManageAttendance(source.canManageAttendance());
+        target.setAssignedStages(source.getAssignedStages());
+    }
+    /**
      * Uploads the current student's private avatar and stores only its object path in students.
      * The bucket policies restrict the object path to the authenticated user's UUID folder.
      */
