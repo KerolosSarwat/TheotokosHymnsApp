@@ -92,7 +92,7 @@ public class ClassManagementActivity extends AppCompatActivity {
         root.addView(stagesCard,params(-1,-2,0,0,0,12));
 
         LinearLayout servantsCard=card(Color.WHITE,16);
-        section(servantsCard,"٤. الخدام المسؤولون","يمكن إسناد أكثر من خادم للفصل. الخدام غير المفعّلين يظهرون للتوضيح ولا يمكن اختيارهم.");
+        section(servantsCard,"٤. الخدام المسؤولون","يمكن إسناد أكثر من خادم للفصل. جميع حسابات الخدام متاحة للاختيار.");
         servantsBox=new LinearLayout(this); servantsBox.setOrientation(LinearLayout.VERTICAL);
         servantsCard.addView(servantsBox);
         root.addView(servantsCard,params(-1,-2,0,0,0,12));
@@ -226,10 +226,8 @@ public class ClassManagementActivity extends AppCompatActivity {
         }
         servantsBox.removeAllViews(); servantChecks.clear();
         for(JSONObject servant:servants) {
-            boolean active=servant.optBoolean("is_active",false);
             String name=servant.optString("full_name","خادم");
-            if(!active) name+=" • غير مفعّل";
-            CheckBox cb=choice(name,contains(assignedServants,servant.optString("id")),active);
+            CheckBox cb=choice(name,contains(assignedServants,servant.optString("id")),true);
             servantsBox.addView(cb,params(-1,-2,0,2,0,2)); servantChecks.add(cb);
         }
         updateCounts();
@@ -300,6 +298,6 @@ public class ClassManagementActivity extends AppCompatActivity {
         if(startTime!=null) startTime.setEnabled(!value);
         if(endTime!=null) endTime.setEnabled(!value);
         for(CheckBox cb:stageChecks) cb.setEnabled(!value);
-        for(int i=0;i<servantChecks.size();i++) servantChecks.get(i).setEnabled(!value && servants.get(i).optBoolean("is_active",false));
+        for(CheckBox cb:servantChecks) cb.setEnabled(!value);
     }
 }
