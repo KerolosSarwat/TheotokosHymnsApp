@@ -102,10 +102,10 @@ public class ProfileActivity extends BaseActivity {
             user = dataCache.getUser();
             if (user != null) {
                 updateUserUI(user);
-                setStudentAcademicSectionsVisible(!user.isServant());
+                setStudentAcademicSectionsVisible(!user.isServant() && !user.isAdmin());
             }
             fetchCurrentAccountProfileFromSupabase();
-            if (user != null && !user.isServant()) loadAttendanceHistory();
+            if (user != null && !user.isServant() && !user.isAdmin()) loadAttendanceHistory();
         }
 
         phone.setOnClickListener(v -> {
@@ -145,7 +145,7 @@ public class ProfileActivity extends BaseActivity {
                     if (isFinishing() || isDestroyed()) return;
                     user = profileFromSupabase;
                     updateUserUI(user);
-                    boolean studentAccount = !user.isServant();
+                    boolean studentAccount = !user.isServant() && !user.isAdmin();
                     setStudentAcademicSectionsVisible(studentAccount);
                     if (studentAccount) loadOwnStudentIdAndAttendance();
                     else {
