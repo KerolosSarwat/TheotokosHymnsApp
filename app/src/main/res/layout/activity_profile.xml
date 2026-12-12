@@ -64,7 +64,6 @@
                         app:cardCornerRadius="52dp"
                         app:cardElevation="0dp"
                         app:strokeColor="#E8D8C9"
-                        app:strokeWidth="3dp"
                         app:strokeWidth="3dp">
 
                         <ImageView
@@ -144,7 +143,6 @@
                 app:cardCornerRadius="18dp"
                 app:cardElevation="0dp"
                 app:strokeColor="#ECE6E1"
-                app:strokeWidth="1dp"
                 app:strokeWidth="1dp">
 
                 <LinearLayout
