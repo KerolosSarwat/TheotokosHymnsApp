@@ -564,7 +564,7 @@ public final class SupabaseAuthClient {
     }
 
     public JSONArray loadClassManagers() throws Exception {
-        return getArray(SUPABASE_URL + "/rest/v1/class_managers?select=id,class_id,servant_id", requireAccessToken());
+        return getArray(SUPABASE_URL + "/rest/v1/class_managers?select=id,class_id,servant_id&is_active=eq.true", requireAccessToken());
     }
 
     public void saveClassServantPermission(String classId, String servantId,
@@ -602,6 +602,7 @@ public final class SupabaseAuthClient {
         JSONObject row = new JSONObject();
         row.put("class_id", classId);
         row.put("servant_id", servantId);
+        row.put("is_active", true);
         JSONArray payload = new JSONArray();
         payload.put(row);
         postRestArray("/rest/v1/class_managers?on_conflict=class_id",
