@@ -419,7 +419,7 @@ public final class SupabaseAuthClient {
     /** Admin-only data used by the servant/stage assignment screen. RLS enforces admin access. */
     public org.json.JSONArray loadAdminServants() throws Exception {
         String token = requireAccessToken();
-        return getArray(SUPABASE_URL + "/rest/v1/servants?select=id,full_name,is_active&order=full_name.asc", token);
+        return getArray(SUPABASE_URL + "/rest/v1/servants?select=id,profile_id,full_name,phone&order=full_name.asc", token);
     }
 
     public org.json.JSONArray loadAdminStages() throws Exception {
@@ -548,11 +548,65 @@ public final class SupabaseAuthClient {
     }
 
     public JSONArray loadManagementServants() throws Exception {
-        return getArray(SUPABASE_URL + "/rest/v1/servants?select=id,profile_id,full_name,phone,is_active,education_stage_id&order=full_name.asc", requireAccessToken());
+        return getArray(SUPABASE_URL + "/rest/v1/servants?select=id,profile_id,full_name,phone,education_stage_id&order=full_name.asc", requireAccessToken());
     }
 
     public JSONArray loadManagementSubjects() throws Exception {
         return getArray(SUPABASE_URL + "/rest/v1/subjects?select=id,code,name,name_ar,is_active&order=display_order.asc", requireAccessToken());
+    }
+
+    public JSONArray loadClassServantPermissions() throws Exception {
+        return getArray(SUPABASE_URL + "/rest/v1/class_servant_permissions?select=id,class_id,servant_id,can_view_students,can_take_attendance", requireAccessToken());
+    }
+
+    public JSONArray loadClassSubjectPermissions() throws Exception {
+        return getArray(SUPABASE_URL + "/rest/v1/class_servant_subject_permissions?select=id,class_id,servant_id,subject_id,can_enter_grades", requireAccessToken());
+    }
+
+    public JSONArray loadClassManagers() throws Exception {
+        return getArray(SUPABASE_URL + "/rest/v1/class_managers?select=id,class_id,servant_id&is_active=eq.true", requireAccessToken());
+    }
+
+    public void saveClassServantPermission(String classId, String servantId,
+                                           boolean canView, boolean canAttend) throws Exception {
+        JSONObject row = new JSONObject();
+        row.put("class_id", classId);
+        row.put("servant_id", servantId);
+        row.put("can_view_students", canView);
+        row.put("can_take_attendance", canAttend);
+        JSONArray payload = new JSONArray();
+        payload.put(row);
+        postRestArray("/rest/v1/class_servant_permissions?on_conflict=class_id,servant_id",
+                payload, "resolution=merge-duplicates,return=minimal");
+    }
+
+    public void saveClassSubjectPermissions(String classId, String servantId,
+                                            JSONArray permissions) throws Exception {
+        JSONArray payload = new JSONArray();
+        for (int i = 0; i < permissions.length(); i++) {
+            JSONObject item = permissions.getJSONObject(i);
+            JSONObject row = new JSONObject();
+            row.put("class_id", classId);
+            row.put("servant_id", servantId);
+            row.put("subject_id", item.getString("subject_id"));
+            row.put("can_enter_grades", item.optBoolean("can_enter_grades", false));
+            payload.put(row);
+        }
+        if (payload.length() > 0) {
+            postRestArray("/rest/v1/class_servant_subject_permissions?on_conflict=class_id,servant_id,subject_id",
+                    payload, "resolution=merge-duplicates,return=minimal");
+        }
+    }
+
+    public void saveClassManager(String classId, String servantId) throws Exception {
+        JSONObject row = new JSONObject();
+        row.put("class_id", classId);
+        row.put("servant_id", servantId);
+        row.put("is_active", true);
+        JSONArray payload = new JSONArray();
+        payload.put(row);
+        postRestArray("/rest/v1/class_managers?on_conflict=class_id",
+                payload, "resolution=merge-duplicates,return=minimal");
     }
 
     public JSONArray loadManagementStageManagers() throws Exception {
