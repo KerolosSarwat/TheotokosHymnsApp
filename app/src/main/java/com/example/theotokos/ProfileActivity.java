@@ -66,7 +66,7 @@ public class ProfileActivity extends BaseActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         avatarPicker = registerForActivityResult(new ActivityResultContracts.GetContent(), uri -> {
-            if (uri != null && studentCode == null && user != null && !user.isServant()) uploadProfilePicture(uri);
+            if (uri != null && studentCode == null && user != null && !user.isServant() && !user.isAdmin()) uploadProfilePicture(uri);
         });
         setContentView(R.layout.activity_profile);
 
@@ -177,7 +177,7 @@ public class ProfileActivity extends BaseActivity {
         if (total != null) total.setVisibility(visibility);
         View changePictureHint = findViewById(R.id.tvChangeProfilePicture);
         if (changePictureHint != null) {
-            changePictureHint.setVisibility(studentCode == null && user != null && !user.isServant() ? View.VISIBLE : View.GONE);
+            changePictureHint.setVisibility(studentCode == null && user != null && !user.isServant() && !user.isAdmin() ? View.VISIBLE : View.GONE);
         }
     }
 
@@ -196,7 +196,7 @@ public class ProfileActivity extends BaseActivity {
 
     private void loadProfilePicture(User profile) {
         if (profilePicture == null) return;
-        String path = profile == null || profile.isServant() ? null : profile.getAvatarPath();
+        String path = profile == null || profile.isServant() || profile.isAdmin() ? null : profile.getAvatarPath();
         if (path == null || path.trim().isEmpty()) {
             displayedAvatarPath = null;
             profilePicture.setImageResource(R.drawable.baseline_person_24);
