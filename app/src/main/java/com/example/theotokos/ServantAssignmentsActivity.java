@@ -154,8 +154,7 @@ public class ServantAssignmentsActivity extends AppCompatActivity {
         t.setText(value);
         t.setTextSize(size);
         t.setTextColor(color);
-        t.setGravity(GravityCompat.END);
-        t.setFontFeatureSettings("kern");
+        t.setGravity(android.view.Gravity.RIGHT | android.view.Gravity.CENTER_VERTICAL);
         t.setTypeface(Typeface.create("sans-serif", bold ? Typeface.BOLD : Typeface.NORMAL));
         return t;
     }
@@ -313,9 +312,5 @@ public class ServantAssignmentsActivity extends AppCompatActivity {
         if (saveButton != null) saveButton.setEnabled(!busy);
         if (servantSpinner != null) servantSpinner.setEnabled(!busy);
         for (CheckBox check : stageChecks) check.setEnabled(!busy);
-    }
-
-    private static class GravityCompat {
-        static final int END = android.view.Gravity.RIGHT | android.view.Gravity.CENTER_VERTICAL;
     }
 }
