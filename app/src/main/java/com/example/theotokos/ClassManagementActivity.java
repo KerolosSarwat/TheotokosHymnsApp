@@ -299,7 +299,7 @@ public class ClassManagementActivity extends AppCompatActivity {
         if(daySpinner!=null) daySpinner.setEnabled(!value);
         if(startTime!=null) startTime.setEnabled(!value);
         if(endTime!=null) endTime.setEnabled(!value);
-        for(CheckBox cb:stageChecks) cb.setEnabled(!value && cb.isEnabled());
-        for(CheckBox cb:servantChecks) cb.setEnabled(!value && cb.isEnabled());
+        for(CheckBox cb:stageChecks) cb.setEnabled(!value);
+        for(int i=0;i<servantChecks.size();i++) servantChecks.get(i).setEnabled(!value && servants.get(i).optBoolean("is_active",false));
     }
 }
