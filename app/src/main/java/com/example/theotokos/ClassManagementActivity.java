@@ -166,9 +166,25 @@ public class ClassManagementActivity extends AppCompatActivity {
         p.setMargins(dp(l),dp(t),dp(r),dp(b)); return p;
     }
     private int dp(int v) {return (int)(v*getResources().getDisplayMetrics().density+0.5f);}
+    private String displayTime(String value) {
+        if (value == null) return "--:--";
+        String normalized = value.trim();
+        if (normalized.isEmpty()) return "--:--";
+        String[] parts = normalized.split(":");
+        if (parts.length < 2) return normalized;
+        try {
+            int hour = Integer.parseInt(parts[0]);
+            int minute = Integer.parseInt(parts[1]);
+            if (hour < 0 || hour > 23 || minute < 0 || minute > 59) return normalized;
+            return String.format(Locale.US, "%02d:%02d", hour, minute);
+        } catch (NumberFormatException e) {
+            return normalized;
+        }
+    }
+
     private void refreshTimes() {
-        startTime.setText("البداية: "+start.substring(0,5));
-        endTime.setText("النهاية: "+end.substring(0,5));
+        startTime.setText("البداية: " + displayTime(start));
+        endTime.setText("النهاية: " + displayTime(end));
     }
     private void pickTime(boolean isStart) {
         String current=isStart?start:end; String[] p=current.split(":");
