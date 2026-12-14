@@ -1,4 +1,5 @@
 package com.example.theotokos;
+
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
@@ -12,46 +13,415 @@ import org.json.JSONObject;
 import java.util.*;
 
 public class AdminManagementActivity extends AppCompatActivity {
- private static final int MAROON=Color.rgb(111,3,3),PAGE=Color.rgb(247,247,249),INK=Color.rgb(42,43,48),MUTED=Color.rgb(116,119,128);
- private SupabaseAuthClient api;
- private final List<JSONObject> classes=new ArrayList<>(),servants=new ArrayList<>(),subjects=new ArrayList<>(),permissions=new ArrayList<>(),subjectPermissions=new ArrayList<>(),managers=new ArrayList<>(),assignedServants=new ArrayList<>();
- private Spinner classSpinner,servantSpinner,managerSpinner;
- private CheckBox viewStudents,attendance;
- private LinearLayout subjectChecks;
- private final List<CheckBox> subjectBoxes=new ArrayList<>();
- private TextView status; private Button save; private ProgressBar progress; private boolean binding=false;
- @Override protected void onCreate(Bundle state){super.onCreate(state);User u=DataCache.getInstance(this).getUser();if(u==null||!u.isAdmin()){Toast.makeText(this,"هذه الصفحة للمسؤول العام فقط",Toast.LENGTH_LONG).show();finish();return;}api=new SupabaseAuthClient(this);setTitle("إسناد مهام الخدام");buildUi();load();}
- private void buildUi(){
-  ScrollView scroll=new ScrollView(this);scroll.setFillViewport(true);scroll.setBackgroundColor(PAGE);
-  LinearLayout root=new LinearLayout(this);root.setOrientation(LinearLayout.VERTICAL);root.setPadding(dp(16),dp(16),dp(16),dp(28));root.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
-  LinearLayout hero=card(MAROON,20);hero.addView(label("إدارة مسؤوليات الخدمة",12,Color.rgb(255,220,220),false));TextView title=label("إسناد مهام الخدام",23,Color.WHITE,true);title.setPadding(0,dp(5),0,dp(5));hero.addView(title);hero.addView(label("اختر الفصل أولًا؛ ستظهر لك حسابات الخدام المسندين لهذا الفصل فقط.",13,Color.rgb(255,235,235),false));root.addView(hero,params(-1,-2,0,0,0,14));
-  LinearLayout choose=card(Color.WHITE,16);section(choose,"١. اختيار الفصل والخادم","تُدار صلاحيات كل خادم بصورة مستقلة داخل كل فصل.");addLabel(choose,"الفصل");classSpinner=spinner(choose);addLabel(choose,"خدام الفصل");servantSpinner=spinner(choose);root.addView(choose,params(-1,-2,0,0,0,12));
-  LinearLayout perms=card(Color.WHITE,16);section(perms,"٢. صلاحيات الفصل","حدد صلاحيات الخادم في هذا الفصل فقط.");viewStudents=choice("يمكنه رؤية طلاب الفصل");attendance=choice("يمكنه تسجيل الحضور في الفصل");perms.addView(viewStudents);perms.addView(attendance);root.addView(perms,params(-1,-2,0,0,0,12));
-  LinearLayout subs=card(Color.WHITE,16);section(subs,"٣. المواد والدرجات","اختر المواد التي يسمح للخادم بإدخال درجاتها في هذا الفصل.");subjectChecks=new LinearLayout(this);subjectChecks.setOrientation(LinearLayout.VERTICAL);subs.addView(subjectChecks);root.addView(subs,params(-1,-2,0,0,0,12));
-  LinearLayout mgr=card(Color.WHITE,16);section(mgr,"٤. أمين الفصل","اختر أمينًا من خدام الفصل المحدد.");managerSpinner=spinner(mgr);root.addView(mgr,params(-1,-2,0,0,0,12));
-  LinearLayout foot=card(Color.WHITE,16);status=label("جاري تحميل البيانات...",13,MUTED,false);foot.addView(status);progress=new ProgressBar(this);progress.setVisibility(View.GONE);foot.addView(progress,params(-2,dp(4),0,10,0,0));save=new Button(this);save.setText("حفظ صلاحيات الفصل");save.setTextColor(Color.WHITE);save.setBackgroundTintList(android.content.res.ColorStateList.valueOf(MAROON));save.setTypeface(null,Typeface.BOLD);foot.addView(save,params(-1,dp(52),0,12,0,0));save.setOnClickListener(v->saveAll());root.addView(foot,params(-1,-2,0,0,0,0));scroll.addView(root);setContentView(scroll);
- }
- private LinearLayout card(int color,int radius){LinearLayout b=new LinearLayout(this);b.setOrientation(LinearLayout.VERTICAL);b.setPadding(dp(16),dp(15),dp(16),dp(15));b.setBackground(round(color,radius));b.setElevation(dp(2));return b;}
- private GradientDrawable round(int color,int radius){GradientDrawable d=new GradientDrawable();d.setColor(color);d.setCornerRadius(dp(radius));return d;}
- private TextView label(String s,int size,int color,boolean bold){TextView t=new TextView(this);t.setText(s);t.setTextSize(size);t.setTextColor(color);t.setGravity(Gravity.RIGHT|Gravity.CENTER_VERTICAL);t.setTypeface(Typeface.create("sans-serif",bold?Typeface.BOLD:Typeface.NORMAL));return t;}
- private void section(LinearLayout p,String h,String sub){p.addView(label(h,17,INK,true));TextView t=label(sub,12,MUTED,false);t.setPadding(0,dp(3),0,dp(12));p.addView(t);}
- private void addLabel(LinearLayout p,String s){TextView t=label(s,13,INK,true);t.setPadding(0,dp(7),0,dp(4));p.addView(t);}
- private Spinner spinner(LinearLayout p){Spinner s=new Spinner(this);p.addView(s,params(-1,dp(50),0,0,0,5));return s;}
- private CheckBox choice(String s){CheckBox c=new CheckBox(this);c.setText(s);c.setTextSize(14);c.setTextColor(INK);c.setPadding(dp(8),dp(8),dp(8),dp(8));c.setButtonTintList(android.content.res.ColorStateList.valueOf(MAROON));c.setBackground(round(Color.rgb(250,249,250),10));return c;}
- private LinearLayout.LayoutParams params(int w,int h,int l,int t,int r,int b){LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(w,h);p.setMargins(dp(l),dp(t),dp(r),dp(b));return p;}
- private int dp(int v){return(int)(v*getResources().getDisplayMetrics().density+0.5f);}
- private void load(){setBusy(true);new Thread(()->{try{JSONArray c=api.loadAdminClasses(),s=api.loadManagementServants(),sub=api.loadManagementSubjects(),p=api.loadClassServantPermissions(),sp=api.loadClassSubjectPermissions(),m=api.loadClassManagers();runOnUiThread(()->{copy(c,classes);copy(s,servants);copy(sub,subjects);copy(p,permissions);copy(sp,subjectPermissions);copy(m,managers);binding=true;List<String> names=new ArrayList<>();for(JSONObject x:classes)names.add(x.optString("name","فصل"));setAdapter(classSpinner,names,"لا توجد فصول");classSpinner.setOnItemSelectedListener(listener(this::renderClass));servantSpinner.setOnItemSelectedListener(listener(this::renderSelected));binding=false;renderClass();setBusy(false);status.setText("تم تحميل "+classes.size()+" فصل و"+servants.size()+" خادم.");});}catch(Exception e){runOnUiThread(()->{setBusy(false);status.setText("تعذر تحميل البيانات: "+e.getMessage());});}}).start();}
- private void copy(JSONArray a,List<JSONObject> out){out.clear();for(int i=0;i<a.length();i++)if(a.optJSONObject(i)!=null)out.add(a.optJSONObject(i));}
- private android.widget.AdapterView.OnItemSelectedListener listener(Runnable r){return new android.widget.AdapterView.OnItemSelectedListener(){public void onItemSelected(android.widget.AdapterView<?> p,View v,int pos,long id){if(!binding)r.run();}public void onNothingSelected(android.widget.AdapterView<?> p){}};}
- private void setAdapter(Spinner s,List<String> names,String empty){if(names.isEmpty())names.add(empty);ArrayAdapter<String>a=new ArrayAdapter<>(this,android.R.layout.simple_spinner_item,names);a.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);s.setAdapter(a);}
- private JSONObject selected(List<JSONObject> a,Spinner s){int i=s.getSelectedItemPosition();return i>=0&&i<a.size()?a.get(i):null;}
- private JSONObject selectedClass(){return selected(classes,classSpinner);}
- private void renderClass(){JSONObject c=selectedClass();assignedServants.clear();if(c!=null){JSONArray ids=c.optJSONArray("servant_ids");if(ids!=null)for(int i=0;i<ids.length();i++){String id=ids.optString(i);for(JSONObject s:servants)if(id.equals(s.optString("id")))assignedServants.add(s);}}
-  binding=true;List<String> names=new ArrayList<>();for(JSONObject s:assignedServants)names.add(s.optString("full_name","خادم"));setAdapter(servantSpinner,new ArrayList<>(names),"لا يوجد خدام مسندون لهذا الفصل");setAdapter(managerSpinner,new ArrayList<>(names),"لا يوجد خدام للفصل");binding=false;
-  if(c==null||assignedServants.isEmpty()){viewStudents.setChecked(false);attendance.setChecked(false);subjectChecks.removeAllViews();subjectBoxes.clear();status.setText("لا يوجد خدام مسندون إلى الفصل المختار. أضف الخدام أولًا من شاشة توزيع الخدام على الفصول.");return;}renderSelected();
- }
- private void renderSelected(){JSONObject c=selectedClass(),s=selected(assignedServants,servantSpinner);if(c==null||s==null)return;String cid=c.optString("id"),sid=s.optString("id");JSONObject p=find(permissions,"class_id",cid,"servant_id",sid);viewStudents.setChecked(p!=null&&p.optBoolean("can_view_students"));attendance.setChecked(p!=null&&p.optBoolean("can_take_attendance"));subjectChecks.removeAllViews();subjectBoxes.clear();for(JSONObject sub:subjects){CheckBox b=choice(sub.optString("name_ar",sub.optString("name")));JSONObject sp=find(subjectPermissions,"class_id",cid,"servant_id",sid,"subject_id",sub.optString("id"));b.setChecked(sp!=null&&sp.optBoolean("can_enter_grades"));subjectChecks.addView(b,params(-1,-2,0,2,0,2));subjectBoxes.add(b);}JSONObject m=find(managers,"class_id",cid);if(m!=null){for(int i=0;i<assignedServants.size();i++)if(assignedServants.get(i).optString("id").equals(m.optString("servant_id"))){managerSpinner.setSelection(i);break;}}else managerSpinner.setSelection(0);}
- private JSONObject find(List<JSONObject> rows,String... pairs){for(JSONObject row:rows){boolean ok=true;for(int i=0;i<pairs.length;i+=2)if(!pairs[i+1].equals(row.optString(pairs[i]))){ok=false;break;}if(ok)return row;}return null;}
- private void saveAll(){JSONObject c=selectedClass(),s=selected(assignedServants,servantSpinner),m=selected(assignedServants,managerSpinner);if(c==null||s==null||m==null){status.setText("اختر فصلًا وخادمًا مسندًا إليه وأمين الفصل.");return;}String cid=c.optString("id"),sid=s.optString("id");JSONArray rows=new JSONArray();for(int i=0;i<subjects.size();i++){JSONObject r=new JSONObject();try{r.put("subject_id",subjects.get(i).optString("id"));r.put("can_enter_grades",subjectBoxes.get(i).isChecked());}catch(Exception ignored){}rows.put(r);}boolean canView=viewStudents.isChecked(),canAttend=attendance.isChecked();String managerId=m.optString("id");setBusy(true);new Thread(()->{try{api.saveClassServantPermission(cid,sid,canView,canAttend);api.saveClassSubjectPermissions(cid,sid,rows);api.saveClassManager(cid,managerId);runOnUiThread(()->{setBusy(false);status.setText("تم حفظ صلاحيات الخادم وأمين الفصل.");load();});}catch(Exception e){runOnUiThread(()->{setBusy(false);status.setText("فشل الحفظ: "+e.getMessage());});}}).start();}
- private void setBusy(boolean b){if(save!=null)save.setEnabled(!b);if(classSpinner!=null)classSpinner.setEnabled(!b);if(servantSpinner!=null)servantSpinner.setEnabled(!b);if(managerSpinner!=null)managerSpinner.setEnabled(!b);if(viewStudents!=null)viewStudents.setEnabled(!b);if(attendance!=null)attendance.setEnabled(!b);for(CheckBox c:subjectBoxes)c.setEnabled(!b);if(progress!=null)progress.setVisibility(b?View.VISIBLE:View.GONE);}
+    private static final int MAROON = Color.rgb(111, 3, 3);
+    private static final int PAGE = Color.rgb(246, 246, 248);
+    private static final int INK = Color.rgb(39, 39, 43);
+    private static final int MUTED = Color.rgb(117, 119, 127);
+    private static final int SOFT = Color.rgb(250, 248, 248);
+
+    private SupabaseAuthClient api;
+    private final List<JSONObject> classes = new ArrayList<>(), servants = new ArrayList<>(),
+            subjects = new ArrayList<>(), permissions = new ArrayList<>(),
+            subjectPermissions = new ArrayList<>(), managers = new ArrayList<>(),
+            assignedServants = new ArrayList<>();
+    private Spinner classSpinner, servantSpinner, managerSpinner;
+    private CheckBox viewStudents, attendance;
+    private LinearLayout subjectChecks;
+    private final List<CheckBox> subjectBoxes = new ArrayList<>();
+    private TextView status, classCount, servantCount;
+    private Button save;
+    private ProgressBar progress;
+    private boolean binding;
+
+    @Override protected void onCreate(Bundle state) {
+        super.onCreate(state);
+        if (getSupportActionBar() != null) getSupportActionBar().hide();
+
+        User user = DataCache.getInstance(this).getUser();
+        if (user == null || !user.isAdmin()) {
+            Toast.makeText(this, "هذه الصفحة للمسؤول العام فقط", Toast.LENGTH_LONG).show();
+            finish();
+            return;
+        }
+        api = new SupabaseAuthClient(this);
+        buildUi();
+        load();
+    }
+
+    private void buildUi() {
+        ScrollView scroll = new ScrollView(this);
+        scroll.setFillViewport(true);
+        scroll.setBackgroundColor(PAGE);
+
+        LinearLayout root = new LinearLayout(this);
+        root.setOrientation(LinearLayout.VERTICAL);
+        root.setPadding(dp(16), dp(14), dp(16), dp(26));
+        root.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+
+        LinearLayout hero = card(MAROON, 20);
+        TextView eyebrow = text("إدارة الفصل وفريق الخدمة", 12, Color.rgb(255, 220, 220), false);
+        hero.addView(eyebrow);
+        TextView heading = text("مسؤوليات الخدام", 25, Color.WHITE, true);
+        heading.setPadding(0, dp(4), 0, dp(5));
+        hero.addView(heading);
+        hero.addView(text("خصص صلاحيات كل خادم داخل الفصل الذي تم إسناده إليه.", 13,
+                Color.rgb(255, 239, 239), false));
+        root.addView(hero, margins(-1, -2, 0, 0, 0, 12));
+
+        LinearLayout summary = new LinearLayout(this);
+        summary.setOrientation(LinearLayout.HORIZONTAL);
+        summary.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+        classCount = text("الفصول  —", 13, INK, true);
+        servantCount = text("الخدام  —", 13, INK, true);
+        summary.addView(summaryTile(classCount), new LinearLayout.LayoutParams(0, dp(48), 1));
+        summary.addView(summaryTile(servantCount), new LinearLayout.LayoutParams(0, dp(48), 1));
+        root.addView(summary, margins(-1, -2, 0, 0, 0, 12));
+
+        LinearLayout selection = card(Color.WHITE, 17);
+        section(selection, "١. اختر الفصل والخادم",
+                "ستظهر هنا حسابات الخدام المسندين إلى الفصل المختار فقط.");
+        fieldLabel(selection, "الفصل");
+        classSpinner = selector(selection);
+        fieldLabel(selection, "خادم الفصل");
+        servantSpinner = selector(selection);
+        root.addView(selection, margins(-1, -2, 0, 0, 0, 12));
+
+        LinearLayout access = card(Color.WHITE, 17);
+        section(access, "٢. صلاحيات الفصل", "فعّل الصلاحيات المطلوبة لهذا الخادم.");
+        viewStudents = permissionRow("رؤية طلاب الفصل", "عرض قائمة الطلاب وبياناتهم");
+        attendance = permissionRow("تسجيل الحضور", "تسجيل ومتابعة حضور طلاب الفصل");
+        access.addView(viewStudents, margins(-1, -2, 0, 3, 0, 3));
+        access.addView(attendance, margins(-1, -2, 0, 3, 0, 0));
+        root.addView(access, margins(-1, -2, 0, 0, 0, 12));
+
+        LinearLayout grades = card(Color.WHITE, 17);
+        section(grades, "٣. المواد والدرجات", "حدد المواد التي يُسمح للخادم بإدخال درجاتها.");
+        subjectChecks = new LinearLayout(this);
+        subjectChecks.setOrientation(LinearLayout.VERTICAL);
+        grades.addView(subjectChecks);
+        root.addView(grades, margins(-1, -2, 0, 0, 0, 12));
+
+        LinearLayout manager = card(Color.WHITE, 17);
+        section(manager, "٤. أمين الفصل", "اختر أمينًا من بين خدام الفصل المحدد.");
+        managerSpinner = selector(manager);
+        root.addView(manager, margins(-1, -2, 0, 0, 0, 12));
+
+        LinearLayout footer = card(Color.WHITE, 17);
+        status = text("جاري تحميل بيانات الفصول والخدام...", 12, MUTED, false);
+        footer.addView(status);
+        progress = new ProgressBar(this);
+        progress.setVisibility(View.GONE);
+        footer.addView(progress, margins(-2, dp(4), 0, 9, 0, 0));
+        save = new Button(this);
+        save.setText("حفظ الصلاحيات");
+        save.setTextColor(Color.WHITE);
+        save.setTypeface(Typeface.create("sans-serif", Typeface.BOLD));
+        save.setBackgroundTintList(android.content.res.ColorStateList.valueOf(MAROON));
+        footer.addView(save, margins(-1, dp(50), 0, 10, 0, 0));
+        save.setOnClickListener(v -> saveAll());
+        root.addView(footer);
+
+        scroll.addView(root);
+        setContentView(scroll);
+    }
+
+    private LinearLayout card(int color, int radius) {
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setPadding(dp(15), dp(14), dp(15), dp(14));
+        box.setBackground(shape(color, radius));
+        box.setElevation(dp(2));
+        return box;
+    }
+
+    private View summaryTile(TextView value) {
+        LinearLayout tile = new LinearLayout(this);
+        tile.setGravity(Gravity.CENTER_VERTICAL | Gravity.RIGHT);
+        tile.setPadding(dp(13), 0, dp(13), 0);
+        tile.setBackground(shape(Color.WHITE, 13));
+        tile.addView(value);
+        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(0, dp(48), 1);
+        p.setMargins(dp(3), 0, dp(3), 0);
+        tile.setLayoutParams(p);
+        return tile;
+    }
+
+    private GradientDrawable shape(int color, int radius) {
+        GradientDrawable d = new GradientDrawable();
+        d.setColor(color);
+        d.setCornerRadius(dp(radius));
+        return d;
+    }
+
+    private TextView text(String value, int size, int color, boolean bold) {
+        TextView t = new TextView(this);
+        t.setText(value);
+        t.setTextSize(size);
+        t.setTextColor(color);
+        t.setGravity(Gravity.RIGHT | Gravity.CENTER_VERTICAL);
+        t.setTypeface(Typeface.create("sans-serif", bold ? Typeface.BOLD : Typeface.NORMAL));
+        return t;
+    }
+
+    private void section(LinearLayout parent, String title, String subtitle) {
+        parent.addView(text(title, 17, INK, true));
+        TextView hint = text(subtitle, 12, MUTED, false);
+        hint.setPadding(0, dp(3), 0, dp(10));
+        parent.addView(hint);
+    }
+
+    private void fieldLabel(LinearLayout parent, String value) {
+        TextView label = text(value, 13, INK, true);
+        label.setPadding(0, dp(5), 0, dp(2));
+        parent.addView(label);
+    }
+
+    private Spinner selector(LinearLayout parent) {
+        Spinner spinner = new Spinner(this);
+        spinner.setPadding(dp(9), 0, dp(9), 0);
+        spinner.setBackground(shape(SOFT, 11));
+        parent.addView(spinner, margins(-1, dp(48), 0, 2, 0, 7));
+        return spinner;
+    }
+
+    private CheckBox permissionRow(String title, String subtitle) {
+        CheckBox box = new CheckBox(this);
+        box.setText(title + "\n" + subtitle);
+        box.setTextSize(14);
+        box.setTextColor(INK);
+        box.setLineSpacing(dp(2), 1f);
+        box.setPadding(dp(10), dp(8), dp(10), dp(8));
+        box.setButtonTintList(android.content.res.ColorStateList.valueOf(MAROON));
+        box.setBackground(shape(SOFT, 11));
+        return box;
+    }
+
+    private LinearLayout.LayoutParams margins(int w, int h, int l, int t, int r, int b) {
+        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(w, h);
+        p.setMargins(dp(l), dp(t), dp(r), dp(b));
+        return p;
+    }
+
+    private int dp(int value) {
+        return (int) (value * getResources().getDisplayMetrics().density + 0.5f);
+    }
+
+    private void load() {
+        setBusy(true);
+        new Thread(() -> {
+            try {
+                JSONArray c = api.loadAdminClasses();
+                JSONArray s = api.loadManagementServants();
+                JSONArray sub = api.loadManagementSubjects();
+                JSONArray p = api.loadClassServantPermissions();
+                JSONArray sp = api.loadClassSubjectPermissions();
+                JSONArray m = api.loadClassManagers();
+                runOnUiThread(() -> {
+                    copy(c, classes); copy(s, servants); copy(sub, subjects);
+                    copy(p, permissions); copy(sp, subjectPermissions); copy(m, managers);
+                    classCount.setText("الفصول  " + classes.size());
+                    servantCount.setText("الخدام  " + servants.size());
+                    binding = true;
+                    List<String> names = new ArrayList<>();
+                    for (JSONObject row : classes) names.add(row.optString("name", "فصل"));
+                    setAdapter(classSpinner, names, "لا توجد فصول");
+                    classSpinner.setOnItemSelectedListener(listener(this::renderClass));
+                    servantSpinner.setOnItemSelectedListener(listener(this::renderSelected));
+                    binding = false;
+                    renderClass();
+                    setBusy(false);
+                    status.setText("تم تحميل البيانات. اختر الفصل والخادم لتعديل الصلاحيات.");
+                });
+            } catch (Exception e) {
+                runOnUiThread(() -> {
+                    setBusy(false);
+                    status.setText("تعذر تحميل البيانات: " + e.getMessage());
+                });
+            }
+        }).start();
+    }
+
+    private void copy(JSONArray source, List<JSONObject> target) {
+        target.clear();
+        for (int i = 0; i < source.length(); i++) {
+            JSONObject row = source.optJSONObject(i);
+            if (row != null) target.add(row);
+        }
+    }
+
+    private android.widget.AdapterView.OnItemSelectedListener listener(Runnable action) {
+        return new android.widget.AdapterView.OnItemSelectedListener() {
+            public void onItemSelected(android.widget.AdapterView<?> parent, View view, int position, long id) {
+                if (!binding) action.run();
+            }
+            public void onNothingSelected(android.widget.AdapterView<?> parent) { }
+        };
+    }
+
+    private void setAdapter(Spinner spinner, List<String> values, String empty) {
+        List<String> items = new ArrayList<>(values);
+        if (items.isEmpty()) items.add(empty);
+        ArrayAdapter<String> adapter = new ArrayAdapter<>(this,
+                android.R.layout.simple_spinner_item, items);
+        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        spinner.setAdapter(adapter);
+    }
+
+    private JSONObject selected(List<JSONObject> rows, Spinner spinner) {
+        int index = spinner.getSelectedItemPosition();
+        return index >= 0 && index < rows.size() ? rows.get(index) : null;
+    }
+
+    private JSONObject selectedClass() {
+        return selected(classes, classSpinner);
+    }
+
+    private void renderClass() {
+        JSONObject currentClass = selectedClass();
+        assignedServants.clear();
+        if (currentClass != null) {
+            JSONArray ids = currentClass.optJSONArray("servant_ids");
+            if (ids != null) {
+                for (int i = 0; i < ids.length(); i++) {
+                    String id = ids.optString(i);
+                    for (JSONObject servant : servants) {
+                        if (id.equals(servant.optString("id"))) assignedServants.add(servant);
+                    }
+                }
+            }
+        }
+
+        binding = true;
+        List<String> names = new ArrayList<>();
+        for (JSONObject servant : assignedServants) names.add(servant.optString("full_name", "خادم"));
+        setAdapter(servantSpinner, names, "لا يوجد خدام مسندون لهذا الفصل");
+        setAdapter(managerSpinner, names, "لا يوجد خدام للفصل");
+        binding = false;
+
+        boolean hasServants = currentClass != null && !assignedServants.isEmpty();
+        servantSpinner.setEnabled(hasServants);
+        managerSpinner.setEnabled(hasServants);
+        viewStudents.setEnabled(hasServants);
+        attendance.setEnabled(hasServants);
+        save.setEnabled(hasServants);
+        if (!hasServants) {
+            viewStudents.setChecked(false);
+            attendance.setChecked(false);
+            subjectChecks.removeAllViews();
+            subjectBoxes.clear();
+            status.setText("لا يوجد خدام مسندون لهذا الفصل. أضف الخدام أولًا من شاشة توزيع الخدام على الفصول.");
+            return;
+        }
+        renderSelected();
+    }
+
+    private void renderSelected() {
+        JSONObject currentClass = selectedClass();
+        JSONObject servant = selected(assignedServants, servantSpinner);
+        if (currentClass == null || servant == null) return;
+
+        String classId = currentClass.optString("id");
+        String servantId = servant.optString("id");
+        JSONObject permission = find(permissions, "class_id", classId, "servant_id", servantId);
+        viewStudents.setChecked(permission != null && permission.optBoolean("can_view_students"));
+        attendance.setChecked(permission != null && permission.optBoolean("can_take_attendance"));
+
+        subjectChecks.removeAllViews();
+        subjectBoxes.clear();
+        for (JSONObject subject : subjects) {
+            CheckBox box = new CheckBox(this);
+            box.setText(subject.optString("name_ar", subject.optString("name")));
+            box.setTextSize(14);
+            box.setTextColor(INK);
+            box.setPadding(dp(10), dp(7), dp(10), dp(7));
+            box.setButtonTintList(android.content.res.ColorStateList.valueOf(MAROON));
+            box.setBackground(shape(SOFT, 10));
+            JSONObject saved = find(subjectPermissions, "class_id", classId,
+                    "servant_id", servantId, "subject_id", subject.optString("id"));
+            box.setChecked(saved != null && saved.optBoolean("can_enter_grades"));
+            subjectChecks.addView(box, margins(-1, -2, 0, 3, 0, 3));
+            subjectBoxes.add(box);
+        }
+
+        JSONObject manager = find(managers, "class_id", classId);
+        if (manager != null) {
+            for (int i = 0; i < assignedServants.size(); i++) {
+                if (assignedServants.get(i).optString("id").equals(manager.optString("servant_id"))) {
+                    managerSpinner.setSelection(i);
+                    break;
+                }
+            }
+        } else {
+            managerSpinner.setSelection(0);
+        }
+    }
+
+    private JSONObject find(List<JSONObject> rows, String... pairs) {
+        for (JSONObject row : rows) {
+            boolean match = true;
+            for (int i = 0; i < pairs.length; i += 2) {
+                if (!pairs[i + 1].equals(row.optString(pairs[i]))) {
+                    match = false;
+                    break;
+                }
+            }
+            if (match) return row;
+        }
+        return null;
+    }
+
+    private void saveAll() {
+        JSONObject currentClass = selectedClass();
+        JSONObject servant = selected(assignedServants, servantSpinner);
+        JSONObject manager = selected(assignedServants, managerSpinner);
+        if (currentClass == null || servant == null || manager == null) {
+            status.setText("اختر فصلًا وخادمًا مسندًا إليه وأمين الفصل.");
+            return;
+        }
+
+        String classId = currentClass.optString("id");
+        String servantId = servant.optString("id");
+        JSONArray rows = new JSONArray();
+        for (int i = 0; i < subjects.size(); i++) {
+            JSONObject row = new JSONObject();
+            try {
+                row.put("subject_id", subjects.get(i).optString("id"));
+                row.put("can_enter_grades", subjectBoxes.get(i).isChecked());
+            } catch (Exception ignored) { }
+            rows.put(row);
+        }
+
+        boolean canView = viewStudents.isChecked();
+        boolean canAttend = attendance.isChecked();
+        String managerId = manager.optString("id");
+        setBusy(true);
+        new Thread(() -> {
+            try {
+                api.saveClassServantPermission(classId, servantId, canView, canAttend);
+                api.saveClassSubjectPermissions(classId, servantId, rows);
+                api.saveClassManager(classId, managerId);
+                runOnUiThread(() -> {
+                    setBusy(false);
+                    status.setText("تم حفظ صلاحيات الخادم وأمين الفصل بنجاح.");
+                    load();
+                });
+            } catch (Exception e) {
+                runOnUiThread(() -> {
+                    setBusy(false);
+                    status.setText("فشل الحفظ: " + e.getMessage());
+                });
+            }
+        }).start();
+    }
+
+    private void setBusy(boolean busy) {
+        if (save != null) save.setEnabled(!busy && !assignedServants.isEmpty());
+        if (classSpinner != null) classSpinner.setEnabled(!busy);
+        if (servantSpinner != null) servantSpinner.setEnabled(!busy && !assignedServants.isEmpty());
+        if (managerSpinner != null) managerSpinner.setEnabled(!busy && !assignedServants.isEmpty());
+        if (viewStudents != null) viewStudents.setEnabled(!busy && !assignedServants.isEmpty());
+        if (attendance != null) attendance.setEnabled(!busy && !assignedServants.isEmpty());
+        for (CheckBox box : subjectBoxes) box.setEnabled(!busy);
+        if (progress != null) progress.setVisibility(busy ? View.VISIBLE : View.GONE);
+    }
 }
