@@ -182,16 +182,39 @@ public class ClassManagementActivity extends AppCompatActivity {
         }
     }
 
+    private String safeTime(String value, String fallback) {
+        if (value == null) return fallback;
+        String normalized = value.trim();
+        if (normalized.isEmpty() || "null".equalsIgnoreCase(normalized)) return fallback;
+        String[] parts = normalized.split(":");
+        if (parts.length < 2) return fallback;
+        try {
+            int hour = Integer.parseInt(parts[0]);
+            int minute = Integer.parseInt(parts[1]);
+            if (hour < 0 || hour > 23 || minute < 0 || minute > 59) return fallback;
+            return String.format(Locale.US, "%02d:%02d:00", hour, minute);
+        } catch (NumberFormatException e) {
+            return fallback;
+        }
+    }
+
     private void refreshTimes() {
+        start = safeTime(start, "18:30:00");
+        end = safeTime(end, "20:00:00");
         startTime.setText("البداية: " + displayTime(start));
         endTime.setText("النهاية: " + displayTime(end));
     }
+
     private void pickTime(boolean isStart) {
-        String current=isStart?start:end; String[] p=current.split(":");
-        new TimePickerDialog(this,(view,h,m)->{
-            String value=String.format(Locale.US,"%02d:%02d:00",h,m);
-            if(isStart) start=value; else end=value; refreshTimes();
-        },Integer.parseInt(p[0]),Integer.parseInt(p[1]),true).show();
+        String current = safeTime(isStart ? start : end, isStart ? "18:30:00" : "20:00:00");
+        String[] parts = current.split(":");
+        int hour = Integer.parseInt(parts[0]);
+        int minute = Integer.parseInt(parts[1]);
+        new TimePickerDialog(this, (view, h, m) -> {
+            String value = String.format(Locale.US, "%02d:%02d:00", h, m);
+            if (isStart) start = value; else end = value;
+            refreshTimes();
+        }, hour, minute, true).show();
     }
 
     private void load() {
@@ -229,8 +252,8 @@ public class ClassManagementActivity extends AppCompatActivity {
     private void bindSelected(int pos) {
         JSONObject row=(pos>0&&pos<=classes.size())?classes.get(pos-1):null;
         nameInput.setText(row==null?"":row.optString("name",""));
-        start=row==null?"18:30:00":row.optString("starts_at_local","18:30:00");
-        end=row==null?"20:00:00":row.optString("ends_at_local","20:00:00");
+        start=row==null?"18:30:00":safeTime(row.optString("starts_at_local", null),"18:30:00");
+        end=row==null?"20:00:00":safeTime(row.optString("ends_at_local", null),"20:00:00");
         refreshTimes();
         daySpinner.setSelection(row==null?6:Math.max(0,Math.min(6,row.optInt("weekday",6))));
         JSONArray assignedStages=row==null?new JSONArray():row.optJSONArray("stages");
