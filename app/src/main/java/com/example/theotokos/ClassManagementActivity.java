@@ -37,7 +37,7 @@ public class ClassManagementActivity extends AppCompatActivity {
             finish(); return;
         }
         api=new SupabaseAuthClient(this);
-        setTitle("توزيع الخدام على الفصول");
+        if (getSupportActionBar() != null) getSupportActionBar().hide();
         buildUi();
         load();
     }
@@ -51,12 +51,12 @@ public class ClassManagementActivity extends AppCompatActivity {
         root.setPadding(dp(16),dp(16),dp(16),dp(28));
         root.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
 
-        LinearLayout hero=card(MAROON,20);
+        LinearLayout hero=card(MAROON,24);
         hero.addView(label("إدارة الفصول الدراسية",12,Color.rgb(255,220,220),false));
-        TextView title=label("توزيع الخدام على الفصول",23,Color.WHITE,true);
+        TextView title=label("توزيع الخدام على الفصول",25,Color.WHITE,true);
         title.setPadding(0,dp(5),0,dp(5)); hero.addView(title);
         hero.addView(label("اختر الفصل، ثم حدّد المراحل والخدام المسؤولين عنه ومواعيد الاجتماع.",13,Color.rgb(255,235,235),false));
-        root.addView(hero,params(-1,-2,0,0,0,14));
+        root.addView(hero,params(-1,-2,0,0,0,18));
 
         LinearLayout summary=new LinearLayout(this);
         summary.setOrientation(LinearLayout.HORIZONTAL);
@@ -67,7 +67,7 @@ public class ClassManagementActivity extends AppCompatActivity {
         summary.addView(stat(servantsCount),new LinearLayout.LayoutParams(0,dp(76),1));
         root.addView(summary,params(-1,-2,0,0,0,12));
 
-        LinearLayout selectCard=card(Color.WHITE,16);
+        LinearLayout selectCard=card(Color.WHITE,20);
         section(selectCard,"١. اختيار الفصل","اختر فصلًا موجودًا لتعديل توزيعه، أو اختر إنشاء فصل جديد.");
         classSpinner=new Spinner(this);
         selectCard.addView(classSpinner,params(-1,dp(52),0,4,0,0));
@@ -132,8 +132,8 @@ public class ClassManagementActivity extends AppCompatActivity {
 
     private LinearLayout card(int color,int radius) {
         LinearLayout box=new LinearLayout(this); box.setOrientation(LinearLayout.VERTICAL);
-        box.setPadding(dp(16),dp(15),dp(16),dp(15));
-        box.setBackground(round(color,radius)); box.setElevation(dp(2)); return box;
+        box.setPadding(dp(18),dp(18),dp(18),dp(18));
+        box.setBackground(round(color,radius)); box.setElevation(dp(1)); return box;
     }
     private GradientDrawable round(int color,int radius) {
         GradientDrawable bg=new GradientDrawable(); bg.setColor(color); bg.setCornerRadius(dp(radius)); return bg;
@@ -158,7 +158,7 @@ public class ClassManagementActivity extends AppCompatActivity {
     }
     private TextView actionTime(String hint) {
         TextView t=label(hint,14,MAROON,true); t.setGravity(Gravity.CENTER);
-        t.setBackground(round(Color.rgb(250,245,246),10));
+        t.setBackground(round(Color.rgb(250,242,243),14)); t.setElevation(dp(1));
         t.setOnClickListener(v->pickTime(t==startTime)); return t;
     }
     private LinearLayout.LayoutParams params(int w,int h,int l,int t,int r,int b) {
@@ -274,10 +274,10 @@ public class ClassManagementActivity extends AppCompatActivity {
 
     private CheckBox choice(String title,boolean checked,boolean enabled) {
         CheckBox cb=new CheckBox(this); cb.setText(title); cb.setTextSize(14);
-        cb.setTextColor(enabled?INK:MUTED); cb.setPadding(dp(8),dp(8),dp(8),dp(8));
+        cb.setTextColor(enabled?INK:MUTED); cb.setMinHeight(dp(52)); cb.setPadding(dp(12),dp(8),dp(12),dp(8));
         cb.setButtonTintList(android.content.res.ColorStateList.valueOf(MAROON));
         cb.setChecked(checked); cb.setEnabled(enabled);
-        cb.setBackground(round(Color.rgb(250,249,250),10));
+        cb.setBackground(round(checked?Color.rgb(252,241,242):Color.rgb(248,248,249),13));
         cb.setOnCheckedChangeListener((button,isChecked)->updateCounts());
         return cb;
     }
