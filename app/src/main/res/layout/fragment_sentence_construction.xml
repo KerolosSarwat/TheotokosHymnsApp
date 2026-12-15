@@ -22,7 +22,7 @@
         android:layout_marginTop="8dp"
         android:text="The translation goes here"
         android:textSize="20sp"
-        android:textColor="#6F0303"
+        android:textColor="@color/coptic_navy"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/tvTranslationLabel" />
@@ -33,10 +33,10 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="24dp"
         android:minHeight="120dp"
-        app:cardBackgroundColor="#F5F5F5"
+        app:cardBackgroundColor="@color/coptic_ivory"
         app:cardCornerRadius="8dp"
         app:strokeWidth="1dp"
-        app:strokeColor="#DDDDDD"
+        app:strokeColor="#E7E0D3"
         app:layout_constraintTop_toBottomOf="@id/tvTargetTranslation">
 
         <androidx.recyclerview.widget.RecyclerView

@@ -8,9 +8,16 @@
     <color name="black_overlay">#66000000</color>
     <color name="primary">#18324D</color>
     <color name="text_secondary">#8E9199</color>
-    
+
     <!-- Bottom Navigation Colors -->
-    <color name="nav_item_active">#B89553</color> <!-- Coptic gold -->
-    <color name="nav_item_inactive">#7B8490</color> <!-- Slate -->
-    <color name="nav_indicator_color">#F3EAD8</color> <!-- Soft gold -->
-    <color name="coptic_navy">#18324D</color>\n    <color name="coptic_navy_deep">#10263B</color>\n    <color name="coptic_gold">#B89553</color>\n    <color name="coptic_ivory">#F7F4EC</color>\n    <color name="coptic_ink">#263442</color>\n</resources>
+    <color name="nav_item_active">#B89553</color>
+    <color name="nav_item_inactive">#7B8490</color>
+    <color name="nav_indicator_color">#F3EAD8</color>
+
+    <!-- Modern Coptic palette -->
+    <color name="coptic_navy">#18324D</color>
+    <color name="coptic_navy_deep">#10263B</color>
+    <color name="coptic_gold">#B89553</color>
+    <color name="coptic_ivory">#F7F4EC</color>
+    <color name="coptic_ink">#263442</color>
+</resources>
