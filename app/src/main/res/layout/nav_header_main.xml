@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent" android:layout_height="190dp"
-    android:background="#7E1735" android:gravity="bottom|start"
+    android:background="@color/coptic_navy" android:gravity="bottom|start"
     android:orientation="vertical" android:padding="20dp">
     <ImageView android:id="@+id/drawer_avatar" android:layout_width="64dp"
         android:layout_height="64dp" android:background="@drawable/icon_background"
@@ -13,5 +13,5 @@
         android:textStyle="bold" />
     <TextView android:id="@+id/drawer_user_subtitle" android:layout_width="match_parent"
         android:layout_height="wrap_content" android:layout_marginTop="3dp"
-        android:text="زائر" android:textColor="#F5DCE4" android:textSize="13sp" />
+        android:text="زائر" android:textColor="#E8D9B8" android:textSize="13sp" />
 </LinearLayout>
