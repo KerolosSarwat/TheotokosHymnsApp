@@ -124,7 +124,7 @@ public final class SupabaseAuthClient {
         }
 
         String endpoint = SUPABASE_URL
-                + "/rest/v1/students?select=student_code,full_name,phone,birthdate_raw,date_of_birth,address,church,gender,level,avatar_path"
+                + "/rest/v1/students?select=student_code,full_name,phone,birthdate_raw,date_of_birth,address,gender,level,avatar_path,churches(name)"
                 + "&profile_id=eq." + userId + "&limit=1";
         org.json.JSONArray rows = getArray(endpoint, accessToken);
         if (rows.length() == 0) {
@@ -142,7 +142,8 @@ public final class SupabaseAuthClient {
         }
         user.setBirthdate("null".equals(birthdate) ? "" : birthdate);
         user.setAddress(row.optString("address", ""));
-        user.setChurch(row.optString("church", ""));
+        JSONObject church = row.optJSONObject("churches");
+        user.setChurch(church == null ? "" : church.optString("name", ""));
         user.setGender(row.optString("gender", ""));
         user.setLevel(row.optString("level", ""));
         String avatarPath = row.optString("avatar_path", "");
