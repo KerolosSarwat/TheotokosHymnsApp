@@ -4,5 +4,5 @@
     <size
         android:width="8dp"
         android:height="8dp" />
-    <solid android:color="#BDBDBD" />
+    <solid android:color="#9AA5B1" />
 </shape>
