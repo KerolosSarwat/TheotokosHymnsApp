@@ -56,10 +56,10 @@
                         app:boxCornerRadiusBottomStart="12dp"
                         app:boxCornerRadiusTopEnd="12dp"
                         app:boxCornerRadiusTopStart="12dp"
-                        app:boxStrokeColor="#6F0303"
-                        app:hintTextColor="#6F0303"
+                        app:boxStrokeColor="@color/coptic_navy"
+                        app:hintTextColor="@color/coptic_navy"
                         app:startIconDrawable="@drawable/baseline_school_24"
-                        app:startIconTint="#6F0303">
+                        app:startIconTint="@color/coptic_navy">
 
                         <AutoCompleteTextView
                             android:id="@+id/spStudentLevel"
@@ -76,8 +76,8 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
-                    app:tabIndicatorColor="#6F0303"
-                    app:tabSelectedTextColor="#6F0303"
+                    app:tabIndicatorColor="@color/coptic_navy"
+                    app:tabSelectedTextColor="@color/coptic_navy"
                     app:tabTextAppearance="@style/TextAppearance.Material3.LabelLarge"
                     app:tabMode="fixed" />
             </LinearLayout>
@@ -118,7 +118,7 @@
                     android:layout_height="wrap_content"
                     android:fontFamily="@font/cairo"
                     android:textAlignment="center"
-                    android:textColor="#6F0303"
+                    android:textColor="@color/coptic_navy"
                     android:textSize="24sp"
                     android:textStyle="bold" />
 
@@ -142,7 +142,7 @@
                             android:layout_height="wrap_content"
                             android:fontFamily="@font/cairo"
                             android:text="الواجب:"
-                            android:textColor="#757575"
+                            android:textColor="#718096"
                             android:textSize="14sp"
                             android:textStyle="bold" />
 
@@ -152,7 +152,7 @@
                             android:layout_height="wrap_content"
                             android:layout_marginTop="4dp"
                             android:fontFamily="@font/cairo"
-                            android:textColor="#333333"
+                            android:textColor="@color/coptic_ink"
                             android:textSize="18sp" />
 
                         <com.google.android.material.divider.MaterialDivider
