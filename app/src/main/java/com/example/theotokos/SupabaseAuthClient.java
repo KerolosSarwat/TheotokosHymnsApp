@@ -455,6 +455,11 @@ public final class SupabaseAuthClient {
         sessionStore.save(accessToken, refreshToken);
     }
 
+    /** Sends a public student application to the server-side Supabase Edge Function. */
+    public void submitStudentApplication(JSONObject payload) throws Exception {
+        postJson(SUPABASE_URL + "/functions/v1/submit-student-application", payload);
+    }
+
     private JSONObject postJson(String endpoint, JSONObject body) throws Exception {
         HttpURLConnection connection = null;
         try {
