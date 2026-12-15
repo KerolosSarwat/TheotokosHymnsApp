@@ -5,7 +5,7 @@
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#F8F9FA"
+    android:background="@color/coptic_ivory"
     android:layoutDirection="rtl"
     tools:context=".TaksActivity">
 
@@ -102,7 +102,7 @@
             android:id="@+id/detailsView"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:background="#F8F9FA"
+            android:background="@color/coptic_ivory"
             android:visibility="gone"
             tools:visibility="visible">
 
@@ -142,7 +142,7 @@
                             android:layout_height="wrap_content"
                             android:fontFamily="@font/cairo"
                             android:text="الواجب:"
-                            android:textColor="#718096"
+                            android:textColor="@color/coptic_ink"
                             android:textSize="14sp"
                             android:textStyle="bold" />
 
@@ -166,7 +166,7 @@
                             android:layout_height="wrap_content"
                             android:fontFamily="@font/cairo"
                             android:lineSpacingExtra="8dp"
-                            android:textColor="#000000"
+                            android:textColor="@color/coptic_ink"
                             android:textSize="20sp" />
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>

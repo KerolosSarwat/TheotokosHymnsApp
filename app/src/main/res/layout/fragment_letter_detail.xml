@@ -10,7 +10,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:fontFamily="@font/cairo"
-        android:textColor="#6F0303"
+        android:textColor="@color/coptic_navy"
         android:textSize="80sp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
@@ -36,7 +36,7 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/tvDetailName"
-        app:tint="#6F0303" />
+        app:tint="@color/coptic_navy" />
 
     <com.google.android.material.card.MaterialCardView
         android:id="@+id/tracingCard"
@@ -52,7 +52,7 @@
             android:id="@+id/tracingView"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:background="#FDFDFD" />
+            android:background="@color/coptic_ivory" />
     </com.google.android.material.card.MaterialCardView>
 
     <Button

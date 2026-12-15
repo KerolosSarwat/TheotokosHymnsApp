@@ -5,7 +5,7 @@
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#F8F9FA"
+    android:background="@color/coptic_ivory"
     android:layoutDirection="rtl"
     tools:context=".AgbyaActivity">
 
@@ -86,7 +86,7 @@
             android:id="@+id/detailsView"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:background="#F8F9FA"
+            android:background="@color/coptic_ivory"
             android:visibility="gone"
             tools:visibility="visible">
 
@@ -145,7 +145,7 @@
                             android:layout_height="wrap_content"
                             style="@style/AppText.H3"
                             android:lineSpacingExtra="8dp"
-                            android:textColor="#000000" />
+                            android:textColor="@color/coptic_ink" />
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
             </LinearLayout>

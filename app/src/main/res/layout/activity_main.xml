@@ -71,7 +71,7 @@
                         android:background="?attr/selectableItemBackgroundBorderless"
                         android:contentDescription="Search"
                         android:layout_marginEnd="8dp"
-                        app:tint="#666666" />
+                        app:tint="#718096" />
 
                     <FrameLayout
                         android:layout_width="40dp"
@@ -84,7 +84,7 @@
                             android:src="@android:drawable/ic_popup_reminder"
                             android:background="?attr/selectableItemBackgroundBorderless"
                             android:contentDescription="Notifications"
-                            app:tint="#666666" />
+                            app:tint="#718096" />
 
                         <TextView
                             android:id="@+id/notificationBadge"
@@ -157,7 +157,7 @@
                             android:layout_height="wrap_content"
                             android:layout_marginTop="6dp"
                             android:text="كنيسة السيدة العذراء مريم و الشهيد ابانوب"
-                            android:textColor="#F5DCE4"
+                            android:textColor="@color/coptic_gold"
                             android:textSize="12sp" />
                     </LinearLayout>
                     <ImageView
@@ -168,7 +168,7 @@
                         android:background="@drawable/icon_background"
                         android:padding="12dp"
                         android:src="@drawable/baseline_person_24"
-                        app:tint="#7E1735"
+                        app:tint="@color/coptic_navy"
                         android:visibility="gone"
                         android:contentDescription="صورة الطالب" />
                 </LinearLayout>
@@ -243,7 +243,7 @@
                     android:text="المواد الدراسية"
                     android:textSize="18sp"
                     android:textStyle="bold"
-                    android:textColor="#1A1A1A" />
+                    android:textColor="@color/coptic_ink" />
 
                 <TextView
                     android:id="@+id/viewAllLink"
@@ -308,7 +308,7 @@
                             android:text="@string/hymns"
                             android:textSize="16sp"
                             android:textStyle="bold"
-                            android:textColor="#1A1A1A"
+                            android:textColor="@color/coptic_ink"
                             android:layout_marginTop="12dp" />
 
 <!--                        <TextView-->
@@ -316,7 +316,7 @@
 <!--                            android:layout_height="wrap_content"-->
 <!--                            android:text="Liturgical melodies\nand spiritual songs"-->
 <!--                            android:textSize="12sp"-->
-<!--                            android:textColor="#78818B"-->
+<!--                            android:textColor="#7B8490"-->
 <!--                            android:layout_marginTop="4dp"-->
 <!--                            android:lineSpacingExtra="2dp" />-->
                     </LinearLayout>
@@ -354,7 +354,7 @@
                                 android:layout_height="28dp"
                                 android:layout_gravity="center"
                                 android:src="@drawable/ic_taks"
-                                app:tint="#8B1538"
+                                app:tint="@color/coptic_navy"
                                 android:contentDescription="@string/taks" />
                         </FrameLayout>
 
@@ -364,7 +364,7 @@
                             android:text="@string/taks"
                             android:textSize="16sp"
                             android:textStyle="bold"
-                            android:textColor="#1A1A1A"
+                            android:textColor="@color/coptic_ink"
                             android:layout_marginTop="12dp" />
 
 <!--                        <TextView-->
@@ -372,7 +372,7 @@
 <!--                            android:layout_height="wrap_content"-->
 <!--                            android:text="Rites and traditions\nof the church"-->
 <!--                            android:textSize="12sp"-->
-<!--                            android:textColor="#888888"-->
+<!--                            android:textColor="#718096"-->
 <!--                            android:layout_marginTop="4dp"-->
 <!--                            android:lineSpacingExtra="2dp" />-->
                     </LinearLayout>
@@ -410,7 +410,7 @@
                                 android:layout_height="28dp"
                                 android:layout_gravity="center"
                                 android:src="@drawable/ic_agbya"
-                                app:tint="#8B1538"
+                                app:tint="@color/coptic_navy"
                                 android:contentDescription="@string/agbya" />
                         </FrameLayout>
 
@@ -420,7 +420,7 @@
                             android:text="@string/agbya"
                             android:textSize="16sp"
                             android:textStyle="bold"
-                            android:textColor="#1A1A1A"
+                            android:textColor="@color/coptic_ink"
                             android:layout_marginTop="12dp" />
 
 <!--                        <TextView-->
@@ -428,7 +428,7 @@
 <!--                            android:layout_height="wrap_content"-->
 <!--                            android:text="The book of hours\ncanonical prayers"-->
 <!--                            android:textSize="12sp"-->
-<!--                            android:textColor="#888888"-->
+<!--                            android:textColor="#718096"-->
 <!--                            android:layout_marginTop="4dp"-->
 <!--                            android:lineSpacingExtra="2dp" />-->
                     </LinearLayout>
@@ -466,7 +466,7 @@
                                 android:layout_height="28dp"
                                 android:layout_gravity="center"
                                 android:src="@drawable/ic_coptic"
-                                app:tint="#8B1538"
+                                app:tint="@color/coptic_navy"
                                 android:contentDescription="@string/coptic" />
                         </FrameLayout>
 
@@ -476,7 +476,7 @@
                             android:text="@string/coptic"
                             android:textSize="16sp"
                             android:textStyle="bold"
-                            android:textColor="#1A1A1A"
+                            android:textColor="@color/coptic_ink"
                             android:layout_marginTop="12dp" />
 
 <!--                        <TextView-->
@@ -484,7 +484,7 @@
 <!--                            android:layout_height="wrap_content"-->
 <!--                            android:text="Learn the Coptic\nlanguage &amp; letters"-->
 <!--                            android:textSize="12sp"-->
-<!--                            android:textColor="#888888"-->
+<!--                            android:textColor="#718096"-->
 <!--                            android:layout_marginTop="4dp"-->
 <!--                            android:lineSpacingExtra="2dp" />-->
                     </LinearLayout>
@@ -509,7 +509,7 @@
                     android:textSize="18sp"
                     android:layoutDirection="rtl"
                     android:textStyle="bold"
-                    android:textColor="#1A1A1A"
+                    android:textColor="@color/coptic_ink"
                     android:layout_marginBottom="12dp"
                     android:layout_gravity="end" />
 
@@ -537,7 +537,7 @@
                             android:layout_width="40dp"
                             android:layout_height="40dp"
                             android:src="@drawable/baseline_qr_code_scanner_24"
-                            app:tint="#8B1538"
+                            app:tint="@color/coptic_navy"
                             android:padding="8dp"
                             android:background="@drawable/icon_background"
                             android:contentDescription="Attendance" />
@@ -555,14 +555,14 @@
                                 android:text="تسجيل الحضور"
                                 android:textSize="16sp"
                                 android:textStyle="bold"
-                                android:textColor="#1A1A1A" />
+                                android:textColor="@color/coptic_ink" />
 
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="امسح كود QR لتسجيل حضورك"
                                 android:textSize="12sp"
-                                android:textColor="#888888" />
+                                android:textColor="#718096" />
                         </LinearLayout>
 
                         <ImageView
@@ -601,7 +601,7 @@
                             android:layout_width="40dp"
                             android:layout_height="40dp"
                             android:src="@drawable/baseline_school_24"
-                            app:tint="#8B1538"
+                            app:tint="@color/coptic_navy"
                             android:padding="8dp"
                             android:background="@drawable/icon_background"
                             android:contentDescription="Classes" />
@@ -619,14 +619,14 @@
                                 android:text="إدارة الفصول"
                                 android:textSize="16sp"
                                 android:textStyle="bold"
-                                android:textColor="#1A1A1A" />
+                                android:textColor="@color/coptic_ink" />
 
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="متابعة حضور الطلاب والفصول"
                                 android:textSize="12sp"
-                                android:textColor="#888888" />
+                                android:textColor="#718096" />
                         </LinearLayout>
 
                         <ImageView
@@ -634,7 +634,7 @@
                             android:layout_height="24dp"
                             android:layoutDirection="ltr"
                             android:src="@drawable/round_arrow_back_ios_new_24"
-                            app:tint="#CCCCCC"
+                            app:tint="#9AA5B1"
                             android:contentDescription="Go" />
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
@@ -663,13 +663,13 @@
                             android:text="توزيع المراحل على الخدام"
                             android:textSize="16sp"
                             android:textStyle="bold"
-                            android:textColor="#1A1A1A" />
+                            android:textColor="@color/coptic_ink" />
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="تحديد المراحل المسموح لكل خادم بمتابعتها"
                             android:textSize="12sp"
-                            android:textColor="#888888"
+                            android:textColor="#718096"
                             android:layout_marginTop="4dp" />
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
@@ -698,7 +698,7 @@
                             android:layout_width="40dp"
                             android:layout_height="40dp"
                             android:src="@drawable/baseline_perm_identity_24"
-                            app:tint="#8B1538"
+                            app:tint="@color/coptic_navy"
                             android:padding="8dp"
                             android:background="@drawable/icon_background"
                             android:contentDescription="Join Us" />
@@ -716,14 +716,14 @@
                                 android:text="انضم إلينا"
                                 android:textSize="16sp"
                                 android:textStyle="bold"
-                                android:textColor="#1A1A1A" />
+                                android:textColor="@color/coptic_ink" />
 
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="سجل بياناتك للإنضمام إلى مدرسة الشمامسة"
                                 android:textSize="12sp"
-                                android:textColor="#888888" />
+                                android:textColor="#718096" />
                         </LinearLayout>
 
                         <ImageView
@@ -731,7 +731,7 @@
                             android:layout_height="24dp"
                             android:layoutDirection="ltr"
                             android:src="@drawable/round_arrow_back_ios_new_24"
-                            app:tint="#CCCCCC"
+                            app:tint="#9AA5B1"
                             android:contentDescription="Go" />
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
