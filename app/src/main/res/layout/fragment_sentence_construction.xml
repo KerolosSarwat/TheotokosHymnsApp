@@ -3,15 +3,19 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="@color/coptic_ivory"
     android:padding="16dp">
 
     <TextView
         android:id="@+id/tvTranslationLabel"
-        android:layout_width="wrap_content"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:text="Translate this sentence:"
+        android:fontFamily="@font/cairo"
+        android:text="كوّن الجملة بالترتيب الصحيح"
+        android:textColor="@color/coptic_ink"
         android:textSize="18sp"
         android:textStyle="bold"
+        app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
@@ -20,83 +24,101 @@
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
-        android:text="The translation goes here"
-        android:textSize="20sp"
+        android:fontFamily="@font/cairo"
+        android:text="ستظهر الجملة المطلوب ترجمتها هنا"
         android:textColor="@color/coptic_navy"
+        android:textSize="18sp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/tvTranslationLabel" />
 
     <com.google.android.material.card.MaterialCardView
         android:id="@+id/cvTargetArea"
-        android:layout_width="match_parent"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginTop="24dp"
-        android:minHeight="120dp"
-        app:cardBackgroundColor="@color/coptic_ivory"
-        app:cardCornerRadius="8dp"
+        android:layout_marginTop="18dp"
+        android:minHeight="112dp"
+        app:cardBackgroundColor="@color/white"
+        app:cardCornerRadius="18dp"
+        app:cardElevation="0dp"
+        app:strokeColor="@color/coptic_gold"
         app:strokeWidth="1dp"
-        app:strokeColor="#E7E0D3"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/tvTargetTranslation">
 
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/rvTargetWords"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:minHeight="120dp"
-            android:padding="8dp" />
+            android:minHeight="112dp"
+            android:padding="10dp" />
     </com.google.android.material.card.MaterialCardView>
 
     <TextView
         android:id="@+id/tvWordBankLabel"
-        android:layout_width="wrap_content"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginTop="32dp"
-        android:text="Word Bank:"
-        android:textSize="16sp"
+        android:layout_marginTop="20dp"
+        android:fontFamily="@font/cairo"
+        android:text="اختار الكلمات من هنا"
+        android:textColor="@color/coptic_ink"
+        android:textSize="15sp"
+        android:textStyle="bold"
+        app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/cvTargetArea" />
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/rvSourceWords"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
         android:layout_marginTop="8dp"
-        android:padding="8dp"
+        android:layout_marginBottom="12dp"
+        android:clipToPadding="false"
+        android:padding="6dp"
+        app:layout_constraintBottom_toTopOf="@id/tvSentenceFeedback"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/tvWordBankLabel" />
 
     <TextView
         android:id="@+id/tvSentenceFeedback"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="24dp"
-        android:textSize="18sp"
+        android:layout_marginBottom="8dp"
+        android:fontFamily="@font/cairo"
+        android:textSize="15sp"
         android:textStyle="bold"
         android:visibility="invisible"
+        app:layout_constraintBottom_toTopOf="@id/btnCheckSentence"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/rvSourceWords" />
+        app:layout_constraintStart_toStartOf="parent" />
 
-    <Button
+    <com.google.android.material.button.MaterialButton
         android:id="@+id/btnCheckSentence"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="16dp"
-        android:text="Check"
+        android:layout_marginBottom="6dp"
+        android:fontFamily="@font/cairo"
+        android:text="تحقق من الإجابة"
+        android:textAllCaps="false"
+        app:backgroundTint="@color/coptic_navy"
+        app:cornerRadius="12dp"
         app:layout_constraintBottom_toTopOf="@id/btnNextSentence"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent" />
 
-    <Button
+    <com.google.android.material.button.MaterialButton
         android:id="@+id/btnNextSentence"
         style="@style/Widget.MaterialComponents.Button.TextButton"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="16dp"
-        android:text="Next"
+        android:fontFamily="@font/cairo"
+        android:text="الجملة التالية"
+        android:textAllCaps="false"
         android:visibility="gone"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent" />
-
 </androidx.constraintlayout.widget.ConstraintLayout>

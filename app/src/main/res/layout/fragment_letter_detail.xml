@@ -3,6 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="@color/coptic_ivory"
     android:padding="16dp">
 
     <TextView
@@ -11,7 +12,7 @@
         android:layout_height="wrap_content"
         android:fontFamily="@font/cairo"
         android:textColor="@color/coptic_navy"
-        android:textSize="80sp"
+        android:textSize="72sp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
@@ -20,7 +21,10 @@
         android:id="@+id/tvDetailName"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:textSize="24sp"
+        android:layout_marginTop="2dp"
+        android:fontFamily="@font/cairo"
+        android:textColor="@color/coptic_ink"
+        android:textSize="21sp"
         android:textStyle="bold"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
@@ -28,24 +32,31 @@
 
     <ImageButton
         android:id="@+id/btnPlayAudio"
-        android:layout_width="64dp"
-        android:layout_height="64dp"
-        android:layout_marginTop="16dp"
-        android:background="?attr/selectableItemBackgroundBorderless"
+        android:layout_width="56dp"
+        android:layout_height="56dp"
+        android:layout_marginTop="12dp"
+        android:background="@drawable/bg_circle_button"
+        android:contentDescription="تشغيل نطق الحرف"
         android:src="@android:drawable/ic_lock_silent_mode_off"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/tvDetailName"
-        app:tint="@color/coptic_navy" />
+        app:tint="@color/white" />
 
     <com.google.android.material.card.MaterialCardView
         android:id="@+id/tracingCard"
-        android:layout_width="match_parent"
+        android:layout_width="0dp"
         android:layout_height="0dp"
-        android:layout_marginVertical="24dp"
-        app:cardCornerRadius="16dp"
-        app:cardElevation="8dp"
-        app:layout_constraintBottom_toTopOf="@+id/btnAnimate"
+        android:layout_marginTop="16dp"
+        android:layout_marginBottom="12dp"
+        app:cardBackgroundColor="@color/white"
+        app:cardCornerRadius="20dp"
+        app:cardElevation="1dp"
+        app:strokeColor="#E7E0D3"
+        app:strokeWidth="1dp"
+        app:layout_constraintBottom_toTopOf="@id/btnAnimate"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/btnPlayAudio">
 
         <com.example.theotokos.ui.CopticTracingView
@@ -55,24 +66,30 @@
             android:background="@color/coptic_ivory" />
     </com.google.android.material.card.MaterialCardView>
 
-    <Button
+    <com.google.android.material.button.MaterialButton
         android:id="@+id/btnAnimate"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="8dp"
-        android:text="Show Stroke Order"
-        app:layout_constraintBottom_toTopOf="@+id/btnClearTrace"
+        android:layout_marginBottom="6dp"
+        android:fontFamily="@font/cairo"
+        android:text="عرض ترتيب كتابة الحرف"
+        android:textAllCaps="false"
+        app:backgroundTint="@color/coptic_navy"
+        app:cornerRadius="12dp"
+        app:layout_constraintBottom_toTopOf="@id/btnClearTrace"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent" />
 
-    <Button
+    <com.google.android.material.button.MaterialButton
         android:id="@+id/btnClearTrace"
         style="@style/Widget.MaterialComponents.Button.TextButton"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Clear"
+        android:fontFamily="@font/cairo"
+        android:text="مسح"
+        android:textAllCaps="false"
+        android:textColor="@color/coptic_navy"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent" />
-
 </androidx.constraintlayout.widget.ConstraintLayout>

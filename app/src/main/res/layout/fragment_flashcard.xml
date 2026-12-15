@@ -3,127 +3,156 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:padding="24dp">
+    android:background="@color/coptic_ivory"
+    android:padding="16dp">
 
-    <!-- Flashcard Container -->
+    <TextView
+        android:id="@+id/flashcardHint"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:fontFamily="@font/cairo"
+        android:text="راجع الكلمة، ثم اضغط على البطاقة لإظهار معناها"
+        android:textColor="#718096"
+        android:textSize="13sp"
+        app:layout_constraintTop_toTopOf="parent" />
+
     <FrameLayout
         android:id="@+id/cardContainer"
         android:layout_width="match_parent"
-        android:layout_height="400dp"
-        android:layout_marginTop="32dp"
-        app:layout_constraintTop_toTopOf="parent">
+        android:layout_height="340dp"
+        android:layout_marginTop="14dp"
+        app:layout_constraintTop_toBottomOf="@id/flashcardHint">
 
-        <!-- Front Side (Coptic) -->
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/cardFront"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
+            app:cardBackgroundColor="@color/white"
             app:cardCornerRadius="24dp"
-            app:cardElevation="8dp">
+            app:cardElevation="1dp"
+            app:strokeColor="#E7E0D3"
+            app:strokeWidth="1dp">
+
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:gravity="center"
-                android:orientation="vertical">
+                android:orientation="vertical"
+                android:padding="20dp">
+
                 <ImageView
                     android:id="@+id/ivWordImage"
-                    android:layout_width="200dp"
-                    android:layout_height="200dp"
+                    android:layout_width="180dp"
+                    android:layout_height="180dp"
                     android:scaleType="centerInside" />
+
                 <TextView
                     android:id="@+id/tvWordCoptic"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="24dp"
+                    android:layout_marginTop="18dp"
                     android:fontFamily="@font/cairo"
-                    android:textSize="42sp"
-                    android:textColor="@color/coptic_navy" />
+                    android:textColor="@color/coptic_navy"
+                    android:textSize="38sp" />
+
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Tap to reveal"
-                    android:alpha="0.5" />
+                    android:layout_marginTop="8dp"
+                    android:fontFamily="@font/cairo"
+                    android:text="اضغط لإظهار المعنى"
+                    android:textColor="#718096"
+                    android:textSize="13sp" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
-        <!-- Back Side (Arabic) -->
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/cardBack"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:visibility="gone"
+            app:cardBackgroundColor="@color/coptic_navy"
             app:cardCornerRadius="24dp"
-            app:cardElevation="8dp">
+            app:cardElevation="1dp">
+
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:gravity="center"
-                android:orientation="vertical">
+                android:orientation="vertical"
+                android:padding="20dp">
+
                 <TextView
                     android:id="@+id/tvWordArabic"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:textSize="42sp"
+                    android:fontFamily="@font/cairo"
+                    android:textColor="@color/white"
+                    android:textSize="34sp"
                     android:textStyle="bold" />
+
                 <ImageButton
                     android:id="@+id/btnWordAudio"
-                    android:layout_width="64dp"
-                    android:layout_height="64dp"
-                    android:layout_marginTop="16dp"
+                    android:layout_width="60dp"
+                    android:layout_height="60dp"
+                    android:layout_marginTop="18dp"
                     android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="تشغيل النطق"
                     android:src="@android:drawable/ic_lock_silent_mode_off"
-                    app:tint="@color/coptic_navy" />
+                    app:tint="@color/coptic_gold" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
     </FrameLayout>
 
-    <!-- Rating Buttons (Visible only after reveal) -->
     <LinearLayout
         android:id="@+id/llRatingButtons"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="24dp"
+        android:layout_marginTop="18dp"
         android:orientation="horizontal"
         android:visibility="gone"
         app:layout_constraintTop_toBottomOf="@id/cardContainer">
 
-        <Button
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/btnAgain"
             style="@style/Widget.MaterialComponents.Button.OutlinedButton"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:layout_margin="3dp"
             android:layout_weight="1"
-            android:layout_margin="4dp"
-            android:text="Again"
+            android:text="مرة أخرى"
+            android:textAllCaps="false"
             android:textColor="#F44336" />
 
-        <Button
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/btnHard"
             style="@style/Widget.MaterialComponents.Button.OutlinedButton"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:layout_margin="3dp"
             android:layout_weight="1"
-            android:layout_margin="4dp"
-            android:text="Hard" />
+            android:text="صعب"
+            android:textAllCaps="false" />
 
-        <Button
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/btnGood"
             style="@style/Widget.MaterialComponents.Button.OutlinedButton"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:layout_margin="3dp"
             android:layout_weight="1"
-            android:layout_margin="4dp"
-            android:text="Good" />
+            android:text="جيد"
+            android:textAllCaps="false" />
 
-        <Button
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/btnEasy"
             style="@style/Widget.MaterialComponents.Button.OutlinedButton"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:layout_margin="3dp"
             android:layout_weight="1"
-            android:layout_margin="4dp"
-            android:text="Easy"
+            android:text="سهل"
+            android:textAllCaps="false"
             android:textColor="#4CAF50" />
     </LinearLayout>
-
 </androidx.constraintlayout.widget.ConstraintLayout>
