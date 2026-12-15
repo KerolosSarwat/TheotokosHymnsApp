@@ -45,7 +45,7 @@
                         android:layout_margin="16dp"
                         android:hint="@string/studentLevel"
                         app:startIconDrawable="@drawable/baseline_school_24"
-                        app:startIconTint="#6F0303">
+                        app:startIconTint="@color/coptic_navy">
 
                         <AutoCompleteTextView
                             android:id="@+id/spStudentLevel"
@@ -61,8 +61,8 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
-                    app:tabIndicatorColor="#6F0303"
-                    app:tabSelectedTextColor="#6F0303"
+                    app:tabIndicatorColor="@color/coptic_navy"
+                    app:tabSelectedTextColor="@color/coptic_navy"
                     app:tabMode="fixed" />
             </LinearLayout>
 
@@ -102,7 +102,7 @@
                     android:layout_height="wrap_content"
                     style="@style/AppText.H1"
                     android:textAlignment="center"
-                    android:textColor="#6F0303" />
+                    android:textColor="@color/coptic_navy" />
 
                 <com.google.android.material.card.MaterialCardView
                     android:layout_width="match_parent"
@@ -132,7 +132,7 @@
                             android:layout_height="wrap_content"
                             android:layout_marginTop="4dp"
                             style="@style/AppText.H3"
-                            android:textColor="#333333" />
+                            android:textColor="@color/coptic_ink" />
 
                         <com.google.android.material.divider.MaterialDivider
                             android:layout_width="match_parent"
