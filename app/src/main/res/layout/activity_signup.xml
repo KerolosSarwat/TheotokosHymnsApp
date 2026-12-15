@@ -108,7 +108,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="16dp"
                         android:text="الاسم الكامل"
-                        android:textColor="#546E7A"
+                        android:textColor="@color/coptic_ink"
                         android:textSize="12sp"
                         android:textStyle="bold" />
 
@@ -139,7 +139,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="المستوى التعليمي"
-                                android:textColor="#546E7A"
+                                android:textColor="@color/coptic_ink"
                                 android:textSize="12sp"
                                 android:textStyle="bold" />
                             <com.google.android.material.textfield.TextInputLayout
@@ -172,7 +172,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="تاريخ الميلاد"
-                                android:textColor="#546E7A"
+                                android:textColor="@color/coptic_ink"
                                 android:textSize="12sp"
                                 android:textStyle="bold" />
 
@@ -181,7 +181,7 @@
                                 android:layout_width="match_parent"
                                 android:layout_height="52dp"
                                 android:layout_marginTop="8dp"
-                                android:backgroundTint="#F5F5F5"
+                                android:backgroundTint="@color/coptic_ivory"
                                 android:fontFamily="@font/cairo"
                                 android:insetTop="0dp"
                                 android:insetBottom="0dp"
@@ -232,7 +232,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="16dp"
                         android:text="رقم الهاتف"
-                        android:textColor="#546E7A"
+                        android:textColor="@color/coptic_ink"
                         android:textSize="12sp"
                         android:textStyle="bold" />
 
@@ -253,7 +253,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="16dp"
                         android:text="رقم هاتف الأب (اختياري)"
-                        android:textColor="#546E7A"
+                        android:textColor="@color/coptic_ink"
                         android:textSize="12sp"
                         android:textStyle="bold" />
                     <EditText
@@ -272,7 +272,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="16dp"
                         android:text="رقم هاتف الأم (اختياري)"
-                        android:textColor="#546E7A"
+                        android:textColor="@color/coptic_ink"
                         android:textSize="12sp"
                         android:textStyle="bold" />
                     <EditText
@@ -291,7 +291,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="16dp"
                         android:text="عنوان السكن"
-                        android:textColor="#546E7A"
+                        android:textColor="@color/coptic_ink"
                         android:textSize="12sp"
                         android:textStyle="bold" />
 
@@ -342,7 +342,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="16dp"
                         android:text="اختر الكنيسة"
-                        android:textColor="#546E7A"
+                        android:textColor="@color/coptic_ink"
                         android:textSize="12sp"
                         android:textStyle="bold" />
 
@@ -370,7 +370,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="16dp"
                         android:text="النوع"
-                        android:textColor="#546E7A"
+                        android:textColor="@color/coptic_ink"
                         android:textSize="12sp"
                         android:textStyle="bold" />
 
@@ -415,7 +415,7 @@
                         android:layout_marginTop="8dp"
                         android:fontFamily="@font/cairo"
                         android:text="الطالب شماس"
-                        android:textColor="#546E7A"
+                        android:textColor="@color/coptic_ink"
                         android:visibility="gone" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
@@ -427,7 +427,7 @@
                 android:fontFamily="@font/cairo"
                 android:gravity="center"
                 android:text="برجاء التوجه إلى خدام المدرسة لمعرفة التفاصيل بعد إرسال هذا التسجيل."
-                android:textColor="#90A4AE"
+                android:textColor="#718096"
                 android:textSize="11sp" />
 
         </LinearLayout>
