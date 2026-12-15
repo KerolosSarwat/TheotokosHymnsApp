@@ -42,7 +42,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     app:cardCornerRadius="20dp"
-                    app:cardElevation="2dp"
+                    app:cardElevation="1dp"
                     app:strokeWidth="0dp">
 
                     <com.google.android.material.textfield.TextInputLayout
@@ -126,8 +126,8 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="16dp"
-                    app:cardCornerRadius="24dp"
-                    app:cardElevation="2dp"
+                    app:cardCornerRadius="22dp"
+                    app:cardElevation="1dp"
                     app:strokeWidth="0dp">
 
                     <LinearLayout

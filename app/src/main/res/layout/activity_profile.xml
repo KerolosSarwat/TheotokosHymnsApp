@@ -5,6 +5,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/coptic_ivory"
+    android:layoutDirection="rtl"
     tools:context=".ProfileActivity">
 
     <com.google.android.material.appbar.AppBarLayout
@@ -62,7 +63,7 @@
                         android:layout_height="104dp"
                         app:cardBackgroundColor="#FFFFFF"
                         app:cardCornerRadius="52dp"
-                        app:cardElevation="0dp"
+                        app:cardElevation="1dp"
                         app:strokeColor="@color/coptic_gold"
                         app:strokeWidth="3dp">
 
@@ -140,8 +141,8 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 app:cardBackgroundColor="#FFFFFF"
-                app:cardCornerRadius="18dp"
-                app:cardElevation="0dp"
+                app:cardCornerRadius="20dp"
+                app:cardElevation="1dp"
                 app:strokeColor="#E7E0D3"
                 app:strokeWidth="1dp">
 
@@ -334,8 +335,8 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 app:cardBackgroundColor="#FFFFFF"
-                app:cardCornerRadius="18dp"
-                app:cardElevation="0dp"
+                app:cardCornerRadius="20dp"
+                app:cardElevation="1dp"
                 app:strokeColor="#E7E0D3"
                 app:strokeWidth="1dp"
         android:id="@+id/studentGradesCard">
@@ -568,8 +569,8 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 app:cardBackgroundColor="#FFFFFF"
-                app:cardCornerRadius="18dp"
-                app:cardElevation="0dp"
+                app:cardCornerRadius="20dp"
+                app:cardElevation="1dp"
                 app:strokeColor="#E7E0D3"
                 app:strokeWidth="1dp"
                 android:id="@+id/studentAttendanceCard">

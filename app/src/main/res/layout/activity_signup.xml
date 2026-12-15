@@ -81,8 +81,8 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 app:cardBackgroundColor="@color/white"
-                app:cardCornerRadius="16dp"
-                app:cardElevation="0dp"
+                app:cardCornerRadius="20dp"
+                app:cardElevation="1dp"
                 app:strokeWidth="0dp">
 
                 <LinearLayout
@@ -109,7 +109,7 @@
                         android:layout_marginTop="16dp"
                         android:text="الاسم الكامل"
                         android:textColor="@color/coptic_ink"
-                        android:textSize="12sp"
+                        android:textSize="13sp"
                         android:textStyle="bold" />
 
                     <EditText
@@ -140,7 +140,7 @@
                                 android:layout_height="wrap_content"
                                 android:text="المستوى التعليمي"
                                 android:textColor="@color/coptic_ink"
-                                android:textSize="12sp"
+                                android:textSize="13sp"
                                 android:textStyle="bold" />
                             <com.google.android.material.textfield.TextInputLayout
                                 style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
@@ -173,7 +173,7 @@
                                 android:layout_height="wrap_content"
                                 android:text="تاريخ الميلاد"
                                 android:textColor="@color/coptic_ink"
-                                android:textSize="12sp"
+                                android:textSize="13sp"
                                 android:textStyle="bold" />
 
                             <Button
@@ -206,8 +206,8 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="20dp"
                 app:cardBackgroundColor="@color/white"
-                app:cardCornerRadius="16dp"
-                app:cardElevation="0dp">
+                app:cardCornerRadius="20dp"
+                app:cardElevation="1dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -233,7 +233,7 @@
                         android:layout_marginTop="16dp"
                         android:text="رقم الهاتف"
                         android:textColor="@color/coptic_ink"
-                        android:textSize="12sp"
+                        android:textSize="13sp"
                         android:textStyle="bold" />
 
                     <EditText
@@ -254,7 +254,7 @@
                         android:layout_marginTop="16dp"
                         android:text="رقم هاتف الأب (اختياري)"
                         android:textColor="@color/coptic_ink"
-                        android:textSize="12sp"
+                        android:textSize="13sp"
                         android:textStyle="bold" />
                     <EditText
                         android:id="@+id/etFatherPhone"
@@ -273,7 +273,7 @@
                         android:layout_marginTop="16dp"
                         android:text="رقم هاتف الأم (اختياري)"
                         android:textColor="@color/coptic_ink"
-                        android:textSize="12sp"
+                        android:textSize="13sp"
                         android:textStyle="bold" />
                     <EditText
                         android:id="@+id/etMotherPhone"
@@ -292,7 +292,7 @@
                         android:layout_marginTop="16dp"
                         android:text="عنوان السكن"
                         android:textColor="@color/coptic_ink"
-                        android:textSize="12sp"
+                        android:textSize="13sp"
                         android:textStyle="bold" />
 
                     <EditText
@@ -316,8 +316,8 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="20dp"
                 app:cardBackgroundColor="@color/white"
-                app:cardCornerRadius="16dp"
-                app:cardElevation="0dp">
+                app:cardCornerRadius="20dp"
+                app:cardElevation="1dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -343,7 +343,7 @@
                         android:layout_marginTop="16dp"
                         android:text="اختر الكنيسة"
                         android:textColor="@color/coptic_ink"
-                        android:textSize="12sp"
+                        android:textSize="13sp"
                         android:textStyle="bold" />
 
 
@@ -371,7 +371,7 @@
                         android:layout_marginTop="16dp"
                         android:text="النوع"
                         android:textColor="@color/coptic_ink"
-                        android:textSize="12sp"
+                        android:textSize="13sp"
                         android:textStyle="bold" />
 
                     <RadioGroup
