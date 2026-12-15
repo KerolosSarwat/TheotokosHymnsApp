@@ -16,7 +16,8 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="center"
-        android:visibility="visible"/>
+        android:visibility="visible"
+        android:indeterminateTint="@color/coptic_gold" />
 
     <Button
         android:id="@+id/retryButton"
@@ -24,6 +25,9 @@
         android:layout_height="wrap_content"
         android:layout_gravity="center"
         android:text="@string/retry"
+        android:fontFamily="@font/cairo"
+        android:textAllCaps="false"
+        android:backgroundTint="@color/coptic_navy"
         android:visibility="gone"/>
 
 </FrameLayout>

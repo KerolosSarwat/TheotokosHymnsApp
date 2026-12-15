@@ -4,10 +4,11 @@
     android:layout_width="wrap_content"
     android:layout_height="wrap_content"
     android:layout_margin="4dp"
-    app:cardCornerRadius="16dp"
-    app:cardElevation="2dp"
+    app:cardBackgroundColor="@color/coptic_ivory"
+    app:cardCornerRadius="14dp"
+    app:cardElevation="1dp"
     app:strokeWidth="1dp"
-    app:strokeColor="@color/coptic_navy">
+    app:strokeColor="@color/coptic_gold">
 
     <TextView
         android:id="@+id/tvWordChip"
@@ -16,6 +17,6 @@
         android:paddingHorizontal="16dp"
         android:paddingVertical="8dp"
         android:fontFamily="@font/cairo"
-        android:textColor="#000000"
+        android:textColor="@color/coptic_ink"
         android:textSize="18sp" />
 </com.google.android.material.card.MaterialCardView>

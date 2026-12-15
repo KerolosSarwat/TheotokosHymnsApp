@@ -40,6 +40,8 @@ public class StudentListActivity extends BaseActivity {
 
         className = getIntent().getStringExtra("class_name");
         classStages = getIntent().getStringArrayListExtra("class_stages");
+        TextView screenTitle = findViewById(R.id.titleTextView);
+        if (screenTitle != null && className != null && !className.trim().isEmpty()) screenTitle.setText(className);
         if (!canViewRequestedClass()) {
             Toast.makeText(this, "غير مصرح لك بعرض طلاب هذه المرحلة", Toast.LENGTH_LONG).show();
             finish();
