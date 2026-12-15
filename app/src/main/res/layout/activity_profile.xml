@@ -4,13 +4,13 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#F5F3F0"
+    android:background="@color/coptic_ivory"
     tools:context=".ProfileActivity">
 
     <com.google.android.material.appbar.AppBarLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="#F5F3F0"
+        android:background="@color/coptic_ivory"
         app:elevation="0dp">
 
         <com.google.android.material.appbar.MaterialToolbar
@@ -19,8 +19,8 @@
             android:layout_height="?attr/actionBarSize"
             app:title="ملفي الشخصي"
             app:titleCentered="true"
-            app:titleTextColor="#352B28"
-            app:navigationIconTint="#6F0303" />
+            app:titleTextColor="@color/coptic_ink"
+            app:navigationIconTint="@color/coptic_navy" />
     </com.google.android.material.appbar.AppBarLayout>
 
     <androidx.core.widget.NestedScrollView
@@ -45,7 +45,7 @@
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                app:cardBackgroundColor="#6F0303"
+                app:cardBackgroundColor="@color/coptic_navy"
                 app:cardCornerRadius="24dp"
                 app:cardElevation="2dp"
                 app:strokeWidth="0dp">
@@ -63,7 +63,7 @@
                         app:cardBackgroundColor="#FFFFFF"
                         app:cardCornerRadius="52dp"
                         app:cardElevation="0dp"
-                        app:strokeColor="#E8D8C9"
+                        app:strokeColor="@color/coptic_gold"
                         app:strokeWidth="3dp">
 
                         <ImageView
@@ -81,7 +81,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="7dp"
                         android:text="اضغط لتغيير الصورة"
-                        android:textColor="#F0DCDC"
+                        android:textColor="#E8D9B8"
                         android:textSize="11sp"
                         android:fontFamily="@font/cairo" />
 
@@ -118,7 +118,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="10dp"
                         android:text="المرحلة الدراسية"
-                        android:textColor="#F4E8E3"
+                        android:textColor="#E8D9B8"
                         android:textSize="13sp"
                         android:fontFamily="@font/cairo" />
                 </LinearLayout>
@@ -132,7 +132,7 @@
                 android:layout_marginBottom="10dp"
                 android:fontFamily="@font/cairo"
                 android:text="بيانات الطالب"
-                android:textColor="#352B28"
+                android:textColor="@color/coptic_ink"
                 android:textSize="17sp"
                 android:textStyle="bold" />
 
@@ -142,7 +142,7 @@
                 app:cardBackgroundColor="#FFFFFF"
                 app:cardCornerRadius="18dp"
                 app:cardElevation="0dp"
-                app:strokeColor="#ECE6E1"
+                app:strokeColor="#E7E0D3"
                 app:strokeWidth="1dp">
 
                 <LinearLayout
@@ -159,10 +159,10 @@
                         <ImageView
                             android:layout_width="38dp"
                             android:layout_height="38dp"
-                            android:background="#F7EEEE"
+                            android:background="#F1EBDD"
                             android:padding="9dp"
                             android:src="@drawable/baseline_phone_24"
-                            app:tint="#6F0303" />
+                            app:tint="@color/coptic_navy" />
                         <LinearLayout
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
@@ -173,7 +173,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="رقم الهاتف"
-                                android:textColor="#8B817D"
+                                android:textColor="#718096"
                                 android:textSize="11sp" />
                             <TextView
                                 android:id="@+id/phoneTextView"
@@ -181,7 +181,7 @@
                                 android:layout_height="wrap_content"
                                 android:fontFamily="@font/cairo"
                                 android:text="—"
-                                android:textColor="#352B28"
+                                android:textColor="@color/coptic_ink"
                                 android:textSize="14sp"
                                 android:textStyle="bold" />
                         </LinearLayout>
@@ -192,7 +192,7 @@
                         android:layout_height="1dp"
                         android:layout_marginTop="13dp"
                         android:layout_marginBottom="13dp"
-                        android:background="#F0ECE8" />
+                        android:background="#E7E0D3" />
 
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -202,10 +202,10 @@
                         <ImageView
                             android:layout_width="38dp"
                             android:layout_height="38dp"
-                            android:background="#F7EEEE"
+                            android:background="#F1EBDD"
                             android:padding="9dp"
                             android:src="@drawable/baseline_date_range_24"
-                            app:tint="#6F0303" />
+                            app:tint="@color/coptic_navy" />
                         <LinearLayout
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
@@ -216,7 +216,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="تاريخ الميلاد"
-                                android:textColor="#8B817D"
+                                android:textColor="#718096"
                                 android:textSize="11sp" />
                             <TextView
                                 android:id="@+id/birthdateTextView"
@@ -224,7 +224,7 @@
                                 android:layout_height="wrap_content"
                                 android:fontFamily="@font/cairo"
                                 android:text="—"
-                                android:textColor="#352B28"
+                                android:textColor="@color/coptic_ink"
                                 android:textSize="14sp"
                                 android:textStyle="bold" />
                         </LinearLayout>
@@ -235,7 +235,7 @@
                         android:layout_height="1dp"
                         android:layout_marginTop="13dp"
                         android:layout_marginBottom="13dp"
-                        android:background="#F0ECE8" />
+                        android:background="#E7E0D3" />
 
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -245,10 +245,10 @@
                         <ImageView
                             android:layout_width="38dp"
                             android:layout_height="38dp"
-                            android:background="#F7EEEE"
+                            android:background="#F1EBDD"
                             android:padding="9dp"
                             android:src="@drawable/baseline_location_pin_24"
-                            app:tint="#6F0303" />
+                            app:tint="@color/coptic_navy" />
                         <LinearLayout
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
@@ -259,7 +259,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="العنوان"
-                                android:textColor="#8B817D"
+                                android:textColor="#718096"
                                 android:textSize="11sp" />
                             <TextView
                                 android:id="@+id/AddressTextView"
@@ -267,7 +267,7 @@
                                 android:layout_height="wrap_content"
                                 android:fontFamily="@font/cairo"
                                 android:text="—"
-                                android:textColor="#352B28"
+                                android:textColor="@color/coptic_ink"
                                 android:textSize="14sp"
                                 android:textStyle="bold" />
                         </LinearLayout>
@@ -278,7 +278,7 @@
                         android:layout_height="1dp"
                         android:layout_marginTop="13dp"
                         android:layout_marginBottom="13dp"
-                        android:background="#F0ECE8" />
+                        android:background="#E7E0D3" />
 
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -288,10 +288,10 @@
                         <ImageView
                             android:layout_width="38dp"
                             android:layout_height="38dp"
-                            android:background="#F7EEEE"
+                            android:background="#F1EBDD"
                             android:padding="9dp"
                             android:src="@drawable/baseline_school_24"
-                            app:tint="#6F0303" />
+                            app:tint="@color/coptic_navy" />
                         <LinearLayout
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
@@ -302,7 +302,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="الكنيسة"
-                                android:textColor="#8B817D"
+                                android:textColor="#718096"
                                 android:textSize="11sp" />
                             <TextView
                                 android:id="@+id/churchTextView"
@@ -310,7 +310,7 @@
                                 android:layout_height="wrap_content"
                                 android:fontFamily="@font/cairo"
                                 android:text="—"
-                                android:textColor="#352B28"
+                                android:textColor="@color/coptic_ink"
                                 android:textSize="14sp"
                                 android:textStyle="bold" />
                         </LinearLayout>
@@ -326,7 +326,7 @@
                 android:layout_marginBottom="10dp"
                 android:fontFamily="@font/cairo"
                 android:text="المستوى الدراسي"
-                android:textColor="#352B28"
+                android:textColor="@color/coptic_ink"
                 android:textSize="17sp"
                 android:textStyle="bold" />
 
@@ -336,7 +336,7 @@
                 app:cardBackgroundColor="#FFFFFF"
                 app:cardCornerRadius="18dp"
                 app:cardElevation="0dp"
-                app:strokeColor="#ECE6E1"
+                app:strokeColor="#E7E0D3"
                 app:strokeWidth="1dp"
         android:id="@+id/studentGradesCard">
 
@@ -362,7 +362,7 @@
                             android:background="@drawable/rounded_corner"
                             android:backgroundTint="#FFFFFF"
                             android:text="الترم الأول"
-                            android:textColor="#6F0303"
+                            android:textColor="@color/coptic_navy"
                             android:textStyle="bold"
                             android:textSize="12sp" />
                         <TextView
@@ -373,7 +373,7 @@
                             android:gravity="center"
                             android:padding="10dp"
                             android:text="الترم الثاني"
-                            android:textColor="#8B817D"
+                            android:textColor="#718096"
                             android:textSize="12sp" />
                         <TextView
                             android:id="@+id/tvTerm3"
@@ -383,7 +383,7 @@
                             android:gravity="center"
                             android:padding="10dp"
                             android:text="الترم الثالث"
-                            android:textColor="#8B817D"
+                            android:textColor="#718096"
                             android:textSize="12sp" />
                     </LinearLayout>
 
@@ -392,7 +392,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="20dp"
                         android:text="تقدم المواد"
-                        android:textColor="#352B28"
+                        android:textColor="@color/coptic_ink"
                         android:textSize="14sp"
                         android:textStyle="bold" />
 
@@ -405,7 +405,7 @@
                             android:layout_height="wrap_content"
                             android:layout_alignParentStart="true"
                             android:text="الألحان"
-                            android:textColor="#514641"
+                            android:textColor="@color/coptic_ink"
                             android:textSize="13sp" />
                         <TextView
                             android:id="@+id/tvHymnsPercent"
@@ -413,7 +413,7 @@
                             android:layout_height="wrap_content"
                             android:layout_alignParentEnd="true"
                             android:text="0%"
-                            android:textColor="#6F0303"
+                            android:textColor="@color/coptic_navy"
                             android:textStyle="bold"
                             android:textSize="13sp" />
                     </RelativeLayout>
@@ -426,8 +426,8 @@
                         android:layout_marginBottom="15dp"
                         android:max="100"
                         android:progress="0"
-                        android:progressTint="#8B2635"
-                        android:progressBackgroundTint="#F0E8E5" />
+                        android:progressTint="@color/coptic_gold"
+                        android:progressBackgroundTint="#E7E0D3" />
 
                     <RelativeLayout
                         android:layout_width="match_parent"
@@ -437,7 +437,7 @@
                             android:layout_height="wrap_content"
                             android:layout_alignParentStart="true"
                             android:text="الطقس"
-                            android:textColor="#514641"
+                            android:textColor="@color/coptic_ink"
                             android:textSize="13sp" />
                         <TextView
                             android:id="@+id/tvTaksPercent"
@@ -445,7 +445,7 @@
                             android:layout_height="wrap_content"
                             android:layout_alignParentEnd="true"
                             android:text="0%"
-                            android:textColor="#6F0303"
+                            android:textColor="@color/coptic_navy"
                             android:textStyle="bold"
                             android:textSize="13sp" />
                     </RelativeLayout>
@@ -458,8 +458,8 @@
                         android:layout_marginBottom="15dp"
                         android:max="100"
                         android:progress="0"
-                        android:progressTint="#8B2635"
-                        android:progressBackgroundTint="#F0E8E5" />
+                        android:progressTint="@color/coptic_gold"
+                        android:progressBackgroundTint="#E7E0D3" />
 
                     <RelativeLayout
                         android:layout_width="match_parent"
@@ -469,7 +469,7 @@
                             android:layout_height="wrap_content"
                             android:layout_alignParentStart="true"
                             android:text="اللغة القبطية"
-                            android:textColor="#514641"
+                            android:textColor="@color/coptic_ink"
                             android:textSize="13sp" />
                         <TextView
                             android:id="@+id/tvCopticPercent"
@@ -477,7 +477,7 @@
                             android:layout_height="wrap_content"
                             android:layout_alignParentEnd="true"
                             android:text="0%"
-                            android:textColor="#6F0303"
+                            android:textColor="@color/coptic_navy"
                             android:textStyle="bold"
                             android:textSize="13sp" />
                     </RelativeLayout>
@@ -490,8 +490,8 @@
                         android:layout_marginBottom="15dp"
                         android:max="100"
                         android:progress="0"
-                        android:progressTint="#8B2635"
-                        android:progressBackgroundTint="#F0E8E5" />
+                        android:progressTint="@color/coptic_gold"
+                        android:progressBackgroundTint="#E7E0D3" />
 
                     <RelativeLayout
                         android:layout_width="match_parent"
@@ -501,7 +501,7 @@
                             android:layout_height="wrap_content"
                             android:layout_alignParentStart="true"
                             android:text="الأجبية"
-                            android:textColor="#514641"
+                            android:textColor="@color/coptic_ink"
                             android:textSize="13sp" />
                         <TextView
                             android:id="@+id/tvAgbyaPercent"
@@ -509,7 +509,7 @@
                             android:layout_height="wrap_content"
                             android:layout_alignParentEnd="true"
                             android:text="0%"
-                            android:textColor="#6F0303"
+                            android:textColor="@color/coptic_navy"
                             android:textStyle="bold"
                             android:textSize="13sp" />
                     </RelativeLayout>
@@ -521,8 +521,8 @@
                         android:layout_marginTop="8dp"
                         android:max="100"
                         android:progress="0"
-                        android:progressTint="#8B2635"
-                        android:progressBackgroundTint="#F0E8E5" />
+                        android:progressTint="@color/coptic_gold"
+                        android:progressBackgroundTint="#E7E0D3" />
 
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -530,14 +530,14 @@
                         android:layout_marginTop="18dp"
                         android:gravity="center_vertical"
                         android:orientation="horizontal"
-                        android:background="#F8F1EF"
+                        android:background="#F1EBDD"
                         android:padding="14dp">
                         <TextView
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
                             android:text="درجة الحضور"
-                            android:textColor="#6F0303"
+                            android:textColor="@color/coptic_navy"
                             android:textSize="13sp"
                             android:textStyle="bold" />
                         <TextView
@@ -545,7 +545,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="0%"
-                            android:textColor="#6F0303"
+                            android:textColor="@color/coptic_navy"
                             android:textSize="17sp"
                             android:textStyle="bold" />
                     </LinearLayout>
@@ -560,7 +560,7 @@
                 android:layout_marginBottom="10dp"
                 android:fontFamily="@font/cairo"
                 android:text="الحضور والغياب"
-                android:textColor="#352B28"
+                android:textColor="@color/coptic_ink"
                 android:textSize="17sp"
                 android:textStyle="bold" />
 
@@ -570,7 +570,7 @@
                 app:cardBackgroundColor="#FFFFFF"
                 app:cardCornerRadius="18dp"
                 app:cardElevation="0dp"
-                app:strokeColor="#ECE6E1"
+                app:strokeColor="#E7E0D3"
                 app:strokeWidth="1dp"
                 android:id="@+id/studentAttendanceCard">
 
@@ -602,13 +602,13 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="حضور"
-                                android:textColor="#8B817D"
+                                android:textColor="#718096"
                                 android:textSize="12sp" />
                         </LinearLayout>
                         <View
                             android:layout_width="1dp"
                             android:layout_height="42dp"
-                            android:background="#EEE9E5" />
+                            android:background="#E7E0D3" />
                         <LinearLayout
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
@@ -627,13 +627,13 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="غياب مسجل"
-                                android:textColor="#8B817D"
+                                android:textColor="#718096"
                                 android:textSize="12sp" />
                         </LinearLayout>
                         <View
                             android:layout_width="1dp"
                             android:layout_height="42dp"
-                            android:background="#EEE9E5" />
+                            android:background="#E7E0D3" />
                         <LinearLayout
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
@@ -645,14 +645,14 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="0"
-                                android:textColor="#6F0303"
+                                android:textColor="@color/coptic_navy"
                                 android:textSize="25sp"
                                 android:textStyle="bold" />
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="إجمالي السجلات"
-                                android:textColor="#8B817D"
+                                android:textColor="#718096"
                                 android:textSize="12sp" />
                         </LinearLayout>
                     </LinearLayout>
@@ -662,13 +662,13 @@
                         android:layout_height="1dp"
                         android:layout_marginTop="18dp"
                         android:layout_marginBottom="12dp"
-                        android:background="#EEE9E5" />
+                        android:background="#E7E0D3" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="سجل اللقاءات"
-                        android:textColor="#352B28"
+                        android:textColor="@color/coptic_ink"
                         android:textSize="14sp"
                         android:textStyle="bold" />
 
@@ -683,7 +683,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
                         android:text="يظهر الغياب هنا إذا كان مسجلًا صراحةً في سجل اللقاءات."
-                        android:textColor="#9A918C"
+                        android:textColor="#718096"
                         android:textSize="11sp" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
@@ -693,7 +693,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="18dp"
-                app:cardBackgroundColor="#6F0303"
+                app:cardBackgroundColor="@color/coptic_navy"
                 app:cardCornerRadius="20dp"
                 app:cardElevation="1dp"
                 android:id="@+id/studentTotalCard">
@@ -712,14 +712,14 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="إجمالي نتيجة الترم"
-                            android:textColor="#F3DFDF"
+                            android:textColor="#E8D9B8"
                             android:textSize="13sp" />
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="3dp"
                             android:text="استمر في التعلم والنمو"
-                            android:textColor="#E8CACA"
+                            android:textColor="#D8C49A"
                             android:textSize="11sp" />
                     </LinearLayout>
                     <TextView
