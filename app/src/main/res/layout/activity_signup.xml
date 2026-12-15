@@ -4,7 +4,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#FDF8F8"
+    android:background="@color/coptic_ivory"
     android:layoutDirection="rtl"
     tools:context=".SignupActivity">
 
@@ -29,11 +29,11 @@
                 android:fontFamily="@font/cairo"
                 android:gravity="center"
                 android:text="رجوع"
-                android:textColor="#6F0303"
+                android:textColor="@color/coptic_navy"
                 android:textSize="16sp"
                 android:textStyle="bold"
                 app:drawableStartCompat="@drawable/outline_arrow_back_24"
-                app:drawableTint="#6F0303" />
+                app:drawableTint="@color/coptic_navy" />
 
             <TextView
                 android:layout_width="0dp"
@@ -42,7 +42,7 @@
                 android:fontFamily="@font/cairo"
                 android:gravity="center"
                 android:text="تسجيل عضو جديد"
-                android:textColor="#6F0303"
+                android:textColor="@color/coptic_navy"
                 android:textSize="18sp"
                 android:textStyle="bold" />
 
@@ -71,9 +71,9 @@
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="24dp"
                 android:orientation="horizontal">
-                <View android:layout_width="0dp" android:layout_height="6dp" android:layout_weight="1" android:background="#6F0303" android:layout_marginEnd="4dp" />
-                <View android:layout_width="0dp" android:layout_height="6dp" android:layout_weight="1" android:background="#E0E0E0" android:layout_marginEnd="4dp" />
-                <View android:layout_width="0dp" android:layout_height="6dp" android:layout_weight="1" android:background="#E0E0E0" />
+                <View android:layout_width="0dp" android:layout_height="6dp" android:layout_weight="1" android:background="@color/coptic_navy" android:layout_marginEnd="4dp" />
+                <View android:layout_width="0dp" android:layout_height="6dp" android:layout_weight="1" android:background="#E7E0D3" android:layout_marginEnd="4dp" />
+                <View android:layout_width="0dp" android:layout_height="6dp" android:layout_weight="1" android:background="#E7E0D3" />
             </LinearLayout>
 
             <!-- Section 1: Personal Information -->
@@ -97,11 +97,11 @@
                         android:drawablePadding="12dp"
                         android:fontFamily="@font/cairo"
                         android:text="المعلومات الشخصية"
-                        android:textColor="#6F0303"
+                        android:textColor="@color/coptic_navy"
                         android:textSize="14sp"
                         android:textStyle="bold"
                         app:drawableStartCompat="@drawable/baseline_person_24"
-                        app:drawableTint="#6F0303" />
+                        app:drawableTint="@color/coptic_navy" />
 
                     <TextView
                         android:layout_width="wrap_content"
@@ -186,14 +186,14 @@
                                 android:insetTop="0dp"
                                 android:insetBottom="0dp"
                                 android:text="يوم/شهر/سنة"
-                                android:textColor="#333333"
+                                android:textColor="@color/coptic_ink"
                                 android:textSize="14sp"
                                 app:cornerRadius="12dp"
                                 app:icon="@drawable/baseline_date_range_24"
                                 app:iconGravity="end"
                                 app:iconPadding="8dp"
-                                app:iconTint="#757575"
-                                app:strokeColor="#E0E0E0"
+                                app:iconTint="#718096"
+                                app:strokeColor="#E7E0D3"
                                 app:strokeWidth="1dp" />
                         </LinearLayout>
                     </LinearLayout>
@@ -221,11 +221,11 @@
                         android:drawablePadding="12dp"
                         android:fontFamily="@font/cairo"
                         android:text="تفاصيل الاتصال"
-                        android:textColor="#6F0303"
+                        android:textColor="@color/coptic_navy"
                         android:textSize="14sp"
                         android:textStyle="bold"
                         app:drawableStartCompat="@drawable/baseline_phone_24"
-                        app:drawableTint="#6F0303" />
+                        app:drawableTint="@color/coptic_navy" />
 
                     <TextView
                         android:layout_width="wrap_content"
@@ -331,11 +331,11 @@
                         android:drawablePadding="12dp"
                         android:fontFamily="@font/cairo"
                         android:text="تفاصيل الكنيسة"
-                        android:textColor="#6F0303"
+                        android:textColor="@color/coptic_navy"
                         android:textSize="14sp"
                         android:textStyle="bold"
                         app:drawableStartCompat="@drawable/baseline_church_24"
-                        app:drawableTint="#6F0303" />
+                        app:drawableTint="@color/coptic_navy" />
 
                     <TextView
                         android:layout_width="wrap_content"
@@ -439,7 +439,7 @@
         android:layout_height="64dp"
         android:layout_gravity="bottom"
         android:layout_margin="20dp"
-        android:backgroundTint="#6F0303"
+        android:backgroundTint="@color/coptic_navy"
         android:fontFamily="@font/cairo"
         android:text="إرسال التسجيل"
         android:textSize="16sp"
