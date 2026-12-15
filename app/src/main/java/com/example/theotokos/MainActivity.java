@@ -194,7 +194,7 @@ public class MainActivity extends BaseActivity implements ViewPagerAdapter.OnAll
                     TextView subtitle = header.findViewById(R.id.drawer_user_subtitle);
                     ImageView avatar = header.findViewById(R.id.drawer_avatar);
                     if (name != null) name.setText(isLoggedIn ? safeName(currentUser.getFullName()) : "مرحباً بك");
-                    if (subtitle != null) subtitle.setText(isLoggedIn ? (isServant ? "خادم" : "طالب") : "زائر");
+                    if (subtitle != null) subtitle.setText(!isLoggedIn ? "زائر" : (isAdmin ? "مدير النظام" : (isServant ? "خادم" : "طالب")));
                     if (avatar != null) avatar.setImageResource(R.drawable.baseline_person_24);
                 }
                 android.view.Menu drawerMenu = sideNavigationView.getMenu();
