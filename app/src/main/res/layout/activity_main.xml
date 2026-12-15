@@ -5,13 +5,13 @@
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#F9F9F9"
+    android:background="@color/coptic_ivory"
     tools:context=".MainActivity">
 
     <androidx.coordinatorlayout.widget.CoordinatorLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:background="#F7F3EF">
+        android:background="@color/coptic_ivory">
 
     <androidx.core.widget.NestedScrollView
         android:layout_width="match_parent"
@@ -30,7 +30,7 @@
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
                 android:padding="20dp"
-                android:background="#FFFFFF">
+                android:background="@color/white">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -49,7 +49,7 @@
                             android:layout_height="wrap_content"
                             android:text="كنيسة السيدة العذراء مريم و الشهيد ابانوب"
                             android:textSize="11sp"
-                            android:textColor="@color/dark_red"
+                            android:textColor="@color/coptic_gold"
                             android:letterSpacing="0.1"
                             tools:ignore="SmallSp" />
 
@@ -59,7 +59,7 @@
                             android:text="الصفحة الرئيسية"
                             android:textSize="22sp"
                             android:textStyle="bold"
-                            android:textColor="#1A1A1A"
+                            android:textColor="@color/coptic_ink"
                             android:layout_marginTop="4dp" />
                     </LinearLayout>
 
@@ -110,7 +110,7 @@
                         android:background="?attr/selectableItemBackgroundBorderless"
                         android:contentDescription="القائمة الجانبية"
                         android:layout_marginStart="4dp"
-                        app:tint="#7E1735" />
+                        app:tint="@color/coptic_gold" />
                 </LinearLayout>
             </LinearLayout>
 
@@ -121,7 +121,7 @@
                 android:layout_marginStart="16dp"
                 android:layout_marginEnd="16dp"
                 android:layout_marginTop="16dp"
-                app:cardBackgroundColor="#7E1735"
+                app:cardBackgroundColor="@color/coptic_navy"
                 app:cardCornerRadius="24dp"
                 app:cardElevation="3dp">
                 <LinearLayout
@@ -139,7 +139,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:text="مدرسة الشمامسة"
-                            android:textColor="#F5DCE4"
+                            android:textColor="#E8D9B8"
                             android:textSize="13sp" />
                         <TextView
                             android:id="@+id/welcome_title"
@@ -201,7 +201,7 @@
                     android:textSize="10sp"
                     android:textStyle="bold"
                     android:textColor="#FFFFFF"
-                    android:background="#8B1538"
+                    android:background="@color/coptic_gold"
                     android:paddingStart="12dp"
                     android:paddingEnd="12dp"
                     android:paddingTop="4dp"
@@ -250,7 +250,7 @@
                     android:layout_height="wrap_content"
                     android:text="عرض الكل"
                     android:textSize="14sp"
-                    android:textColor="#8B1538"
+                    android:textColor="@color/coptic_navy"
                     android:clickable="true"
                     android:focusable="true" />
             </LinearLayout>
@@ -297,7 +297,7 @@
                                 android:layout_height="28dp"
                                 android:layout_gravity="center"
                                 android:src="@drawable/ic_hymns"
-                                app:tint="#8B1538"
+                                app:tint="@color/coptic_navy"
                                 android:contentDescription="@string/hymns" />
                         </FrameLayout>
 
@@ -315,7 +315,7 @@
 <!--                            android:layout_height="wrap_content"-->
 <!--                            android:text="Liturgical melodies\nand spiritual songs"-->
 <!--                            android:textSize="12sp"-->
-<!--                            android:textColor="#888888"-->
+<!--                            android:textColor="#78818B"-->
 <!--                            android:layout_marginTop="4dp"-->
 <!--                            android:lineSpacingExtra="2dp" />-->
                     </LinearLayout>
@@ -569,7 +569,7 @@
                             android:layout_height="24dp"
                             android:layoutDirection="ltr"
                             android:src="@drawable/round_arrow_back_ios_new_24"
-                            app:tint="#CCCCCC"
+                            app:tint="@color/coptic_gold"
                             android:contentDescription="Go" />
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
