@@ -4,144 +4,180 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/white"
+    android:background="@color/coptic_ivory"
     tools:context=".LoginActivity">
 
     <androidx.core.widget.NestedScrollView
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:fillViewport="true">
+        android:fillViewport="true"
+        android:clipToPadding="false">
 
         <androidx.constraintlayout.widget.ConstraintLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:padding="24dp">
+            android:paddingStart="24dp"
+            android:paddingTop="28dp"
+            android:paddingEnd="24dp"
+            android:paddingBottom="24dp">
 
-            <!-- Top Graphics -->
             <ImageView
                 android:id="@+id/imageView2"
-                android:layout_width="120dp"
-                android:layout_height="120dp"
-                android:layout_marginTop="32dp"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:alpha="0.18"
+                android:src="@drawable/ic_coptic_cross"
+                app:tint="@color/coptic_gold"
                 app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toTopOf="parent"
-                app:srcCompat="@drawable/___" />
+                android:contentDescription="@null" />
 
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/logoCard"
-                android:layout_width="180dp"
-                android:layout_height="180dp"
-                android:layout_marginTop="16dp"
-                app:cardCornerRadius="90dp"
-                app:cardElevation="8dp"
-                app:strokeWidth="0dp"
+                android:layout_width="112dp"
+                android:layout_height="112dp"
+                android:layout_marginTop="20dp"
+                app:cardBackgroundColor="@color/white"
+                app:cardCornerRadius="32dp"
+                app:cardElevation="2dp"
+                app:strokeColor="#E7E0D3"
+                app:strokeWidth="1dp"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@+id/imageView2">
+                app:layout_constraintTop_toTopOf="parent">
 
                 <ImageView
                     android:id="@+id/imageView"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    android:padding="16dp"
+                    android:padding="17dp"
                     android:scaleType="centerInside"
-                    app:srcCompat="@drawable/oip" />
+                    android:src="@drawable/oip"
+                    android:contentDescription="شعار مدرسة ثيؤطوكوس" />
             </com.google.android.material.card.MaterialCardView>
 
             <TextView
                 android:id="@+id/textView"
-                android:layout_width="wrap_content"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="24dp"
                 android:fontFamily="@font/cairo"
+                android:gravity="center"
                 android:text="مدرسة ثيؤطوكوس للألحان"
                 android:textColor="@color/coptic_ink"
                 android:textSize="24sp"
                 android:textStyle="bold"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@+id/logoCard" />
+                app:layout_constraintTop_toBottomOf="@id/logoCard" />
 
             <TextView
                 android:id="@+id/welcomeSub"
-                android:layout_width="wrap_content"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
+                android:layout_marginTop="6dp"
                 android:fontFamily="@font/cairo"
-                android:text="سجل دخولك للمتابعة"
+                android:gravity="center"
+                android:text="أهلاً بك، سجّل دخولك لمتابعة دروسك وخدمتك"
                 android:textColor="#718096"
-                android:textSize="16sp"
+                android:textSize="14sp"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@+id/textView" />
+                app:layout_constraintTop_toBottomOf="@id/textView" />
 
-            <!-- Input Section -->
-            <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/usernameLayout"
-                style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
-                android:layout_width="match_parent"
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="40dp"
-                android:hint="كود المستخدم"
-                app:boxCornerRadiusBottomEnd="12dp"
-                app:boxCornerRadiusBottomStart="12dp"
-                app:boxCornerRadiusTopEnd="12dp"
-                app:boxCornerRadiusTopStart="12dp"
-                app:boxStrokeColor="@color/coptic_navy"
-                app:hintTextColor="@color/coptic_navy"
-                app:startIconDrawable="@drawable/baseline_person_24"
-                app:startIconTint="@color/coptic_navy"
-                app:endIconMode="custom"
-                app:endIconDrawable="@drawable/baseline_qr_code_scanner_24"
-                app:endIconTint="@color/coptic_navy"
+                android:layout_marginTop="32dp"
+                app:cardBackgroundColor="@color/white"
+                app:cardCornerRadius="24dp"
+                app:cardElevation="2dp"
+                app:strokeColor="#E7E0D3"
+                app:strokeWidth="1dp"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@+id/welcomeSub">
+                app:layout_constraintTop_toBottomOf="@id/welcomeSub">
 
-                <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/etUsername"
+                <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:fontFamily="@font/cairo"
-                    android:inputType="number"
-                    android:maxLines="1"
-                    android:textColor="@color/black" />
+                    android:orientation="vertical"
+                    android:padding="20dp">
 
-            </com.google.android.material.textfield.TextInputLayout>
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/cairo"
+                        android:text="تسجيل الدخول"
+                        android:textColor="@color/coptic_ink"
+                        android:textSize="18sp"
+                        android:textStyle="bold" />
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnLogin"
-                android:layout_width="match_parent"
-                android:layout_height="56dp"
-                android:layout_marginTop="24dp"
-                android:fontFamily="@font/cairo"
-                android:text="تسجيل دخول"
-                android:textSize="18sp"
-                android:textAllCaps="false"
-                app:backgroundTint="@color/coptic_navy"
-                app:cornerRadius="12dp"
-                app:elevation="4dp"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@+id/usernameLayout" />
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:fontFamily="@font/cairo"
+                        android:text="استخدم كود العضوية الخاص بك"
+                        android:textColor="#718096"
+                        android:textSize="13sp" />
 
-            <!-- Footer / Version -->
+                    <com.google.android.material.textfield.TextInputLayout
+                        android:id="@+id/usernameLayout"
+                        style="@style/Widget.Theotokos.TextInputLayout.OutlinedBox"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="20dp"
+                        android:hint="كود المستخدم"
+                        app:boxCornerRadiusBottomEnd="14dp"
+                        app:boxCornerRadiusBottomStart="14dp"
+                        app:boxCornerRadiusTopEnd="14dp"
+                        app:boxCornerRadiusTopStart="14dp"
+                        app:boxStrokeColor="@color/coptic_navy"
+                        app:hintTextColor="@color/coptic_navy"
+                        app:startIconDrawable="@drawable/baseline_person_24"
+                        app:startIconTint="@color/coptic_navy"
+                        app:endIconMode="custom"
+                        app:endIconDrawable="@drawable/baseline_qr_code_scanner_24"
+                        app:endIconTint="@color/coptic_navy">
+
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/etUsername"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="@font/cairo"
+                            android:inputType="number"
+                            android:maxLines="1"
+                            android:textColor="@color/coptic_ink" />
+                    </com.google.android.material.textfield.TextInputLayout>
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnLogin"
+                        android:layout_width="match_parent"
+                        android:layout_height="56dp"
+                        android:layout_marginTop="20dp"
+                        android:fontFamily="@font/cairo"
+                        android:text="تسجيل الدخول"
+                        android:textAllCaps="false"
+                        android:textSize="16sp"
+                        app:backgroundTint="@color/coptic_navy"
+                        app:cornerRadius="14dp"
+                        app:elevation="0dp" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="32dp"
-                android:layout_marginBottom="16dp"
+                android:layout_marginTop="24dp"
                 android:fontFamily="@font/cairo"
-                android:text="v2.0"
+                android:text="مدرسة ثيؤطوكوس للألحان"
                 android:textColor="#9AA5B1"
-                app:layout_constraintBottom_toBottomOf="parent"
+                android:textSize="12sp"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@+id/btnLogin"
-                app:layout_constraintVertical_bias="1.0" />
-
+                app:layout_constraintTop_toBottomOf="@id/usernameLayout"
+                tools:ignore="NotSibling" />
         </androidx.constraintlayout.widget.ConstraintLayout>
     </androidx.core.widget.NestedScrollView>
-
 </androidx.coordinatorlayout.widget.CoordinatorLayout>
