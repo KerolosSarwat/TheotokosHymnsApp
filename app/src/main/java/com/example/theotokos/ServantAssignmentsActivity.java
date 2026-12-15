@@ -26,10 +26,10 @@ import java.util.List;
 import java.util.Map;
 
 public class ServantAssignmentsActivity extends AppCompatActivity {
-    private static final int MAROON = Color.rgb(111, 3, 3);
-    private static final int PAGE = Color.rgb(247, 247, 249);
-    private static final int INK = Color.rgb(42, 43, 48);
-    private static final int MUTED = Color.rgb(116, 119, 128);
+    private static final int MAROON = Color.rgb(24, 50, 77);
+    private static final int PAGE = Color.rgb(247, 244, 236);
+    private static final int INK = Color.rgb(38, 52, 66);
+    private static final int MUTED = Color.rgb(113, 128, 150);
     private SupabaseAuthClient api;
     private Spinner servantSpinner;
     private LinearLayout stagesContainer;
@@ -66,12 +66,12 @@ public class ServantAssignmentsActivity extends AppCompatActivity {
         root.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
 
         LinearLayout hero = card(MAROON, 20);
-        TextView eyebrow = text("إدارة فريق الخدمة", 12, Color.rgb(255, 220, 220), false);
+        TextView eyebrow = text("إدارة فريق الخدمة", 12, Color.rgb(232, 217, 184), false);
         hero.addView(eyebrow);
         TextView title = text("إسناد المراحل للخدام", 23, Color.WHITE, true);
         title.setPadding(0, dp(5), 0, dp(5));
         hero.addView(title);
-        TextView description = text("حدد المراحل التي يتولى كل خادم خدمتها، وراجع التوزيع قبل الحفظ.", 13, Color.rgb(255, 235, 235), false);
+        TextView description = text("حدد المراحل التي يتولى كل خادم خدمتها، وراجع التوزيع قبل الحفظ.", 13, Color.rgb(232, 217, 184), false);
         hero.addView(description);
         root.addView(hero, params(-1, -2, 0, 0, 0, 14));
 

@@ -13,11 +13,11 @@ import org.json.JSONObject;
 import java.util.*;
 
 public class AdminManagementActivity extends AppCompatActivity {
-    private static final int MAROON = Color.rgb(111, 3, 3);
-    private static final int PAGE = Color.rgb(246, 246, 248);
-    private static final int INK = Color.rgb(39, 39, 43);
-    private static final int MUTED = Color.rgb(117, 119, 127);
-    private static final int SOFT = Color.rgb(250, 248, 248);
+    private static final int MAROON = Color.rgb(24, 50, 77);
+    private static final int PAGE = Color.rgb(247, 244, 236);
+    private static final int INK = Color.rgb(38, 52, 66);
+    private static final int MUTED = Color.rgb(113, 128, 150);
+    private static final int SOFT = Color.rgb(247, 244, 236);
 
     private SupabaseAuthClient api;
     private final List<JSONObject> classes = new ArrayList<>(), servants = new ArrayList<>(),
@@ -59,13 +59,13 @@ public class AdminManagementActivity extends AppCompatActivity {
         root.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
 
         LinearLayout hero = card(MAROON, 20);
-        TextView eyebrow = text("إدارة الفصل وفريق الخدمة", 12, Color.rgb(255, 220, 220), false);
+        TextView eyebrow = text("إدارة الفصل وفريق الخدمة", 12, Color.rgb(232, 217, 184), false);
         hero.addView(eyebrow);
         TextView heading = text("مسؤوليات الخدام", 25, Color.WHITE, true);
         heading.setPadding(0, dp(4), 0, dp(5));
         hero.addView(heading);
         hero.addView(text("خصص صلاحيات كل خادم داخل الفصل الذي تم إسناده إليه.", 13,
-                Color.rgb(255, 239, 239), false));
+                Color.rgb(232, 217, 184), false));
         root.addView(hero, margins(-1, -2, 0, 0, 0, 12));
 
         LinearLayout summary = new LinearLayout(this);

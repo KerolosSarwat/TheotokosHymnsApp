@@ -14,8 +14,8 @@ import org.json.JSONObject;
 import java.util.*;
 
 public class ClassManagementActivity extends AppCompatActivity {
-    private static final int MAROON=Color.rgb(111,3,3), PAGE=Color.rgb(247,247,249);
-    private static final int INK=Color.rgb(42,43,48), MUTED=Color.rgb(116,119,128);
+    private static final int MAROON=Color.rgb(24, 50, 77), PAGE=Color.rgb(247, 244, 236);
+    private static final int INK=Color.rgb(38, 52, 66), MUTED=Color.rgb(113, 128, 150);
     private SupabaseAuthClient api;
     private Spinner classSpinner, daySpinner;
     private EditText nameInput;
@@ -52,10 +52,10 @@ public class ClassManagementActivity extends AppCompatActivity {
         root.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
 
         LinearLayout hero=card(MAROON,24);
-        hero.addView(label("إدارة الفصول الدراسية",12,Color.rgb(255,220,220),false));
+        hero.addView(label("إدارة الفصول الدراسية",12,Color.rgb(232, 217, 184),false));
         TextView title=label("توزيع الخدام على الفصول",25,Color.WHITE,true);
         title.setPadding(0,dp(5),0,dp(5)); hero.addView(title);
-        hero.addView(label("اختر الفصل، ثم حدّد المراحل والخدام المسؤولين عنه ومواعيد الاجتماع.",13,Color.rgb(255,235,235),false));
+        hero.addView(label("اختر الفصل، ثم حدّد المراحل والخدام المسؤولين عنه ومواعيد الاجتماع.",13,Color.rgb(232, 217, 184),false));
         root.addView(hero,params(-1,-2,0,0,0,18));
 
         LinearLayout summary=new LinearLayout(this);
