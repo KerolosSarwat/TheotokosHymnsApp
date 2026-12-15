@@ -252,6 +252,48 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="16dp"
+                        android:text="رقم هاتف الأب (اختياري)"
+                        android:textColor="#546E7A"
+                        android:textSize="12sp"
+                        android:textStyle="bold" />
+
+                    <EditText
+                        android:id="@+id/etFatherPhone"
+                        android:layout_width="match_parent"
+                        android:layout_height="52dp"
+                        android:layout_marginTop="8dp"
+                        android:background="@drawable/edit_text_bg"
+                        android:hint="01xxxxxxxxx"
+                        android:inputType="phone"
+                        android:maxLength="11"
+                        android:paddingHorizontal="16dp"
+                        android:textSize="14sp" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="16dp"
+                        android:text="رقم هاتف الأم (اختياري)"
+                        android:textColor="#546E7A"
+                        android:textSize="12sp"
+                        android:textStyle="bold" />
+
+                    <EditText
+                        android:id="@+id/etMotherPhone"
+                        android:layout_width="match_parent"
+                        android:layout_height="52dp"
+                        android:layout_marginTop="8dp"
+                        android:background="@drawable/edit_text_bg"
+                        android:hint="01xxxxxxxxx"
+                        android:inputType="phone"
+                        android:maxLength="11"
+                        android:paddingHorizontal="16dp"
+                        android:textSize="14sp" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="16dp"
                         android:text="عنوان السكن"
                         android:textColor="#546E7A"
                         android:textSize="12sp"
@@ -370,6 +412,16 @@
                             android:text="أنثى"
                             android:textColor="@color/radio_text_color" />
                     </RadioGroup>
+
+                    <com.google.android.material.checkbox.MaterialCheckBox
+                        android:id="@+id/cbIsDeacon"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:fontFamily="@font/cairo"
+                        android:text="الطالب شماس"
+                        android:textColor="#546E7A"
+                        android:visibility="gone" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
