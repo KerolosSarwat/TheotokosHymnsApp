@@ -21,6 +21,7 @@ public class User implements Serializable {
     public String code;
     private boolean admin;
     private boolean servant;
+    private String accountRole;
     private boolean canManageAttendance;
     private List<String> assignedStages;
     private boolean active;
@@ -53,6 +54,9 @@ public class User implements Serializable {
 
     public boolean isServant() { return servant; }
     public void setServant(boolean servant) { this.servant = servant; }
+
+    public String getAccountRole() { return accountRole; }
+    public void setAccountRole(String accountRole) { this.accountRole = accountRole; }
 
     public boolean canManageAttendance() { return canManageAttendance; }
     public void setCanManageAttendance(boolean canManageAttendance) { this.canManageAttendance = canManageAttendance; }
