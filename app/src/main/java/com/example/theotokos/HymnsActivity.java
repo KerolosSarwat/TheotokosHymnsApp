@@ -49,6 +49,7 @@ import org.json.JSONObject;
 public class HymnsActivity extends BaseActivity implements AdapterView.OnItemClickListener {
 
     private static final String KEY_SELECTED_LEVEL = "selected_level";
+    private static final String KEY_SELECTED_YEAR_ID = "selected_year_id";
     private static final String KEY_SELECTED_TERM = "selected_term";
     private static final String KEY_PLAYBACK_POSITION = "playback_position";
     private static final String KEY_IS_PLAYING = "is_playing";
@@ -109,6 +110,7 @@ public class HymnsActivity extends BaseActivity implements AdapterView.OnItemCli
         
         if (savedInstanceState != null) {
             selectedLevel = savedInstanceState.getString(KEY_SELECTED_LEVEL, "");
+            selectedYearId = savedInstanceState.getString(KEY_SELECTED_YEAR_ID, "");
             selectedTerm = savedInstanceState.getInt(KEY_SELECTED_TERM, 1);
             playbackPosition = savedInstanceState.getLong(KEY_PLAYBACK_POSITION, 0);
             isPlaying = savedInstanceState.getBoolean(KEY_IS_PLAYING, false);
@@ -337,6 +339,7 @@ public class HymnsActivity extends BaseActivity implements AdapterView.OnItemCli
                     }
                 }
                 runOnUiThread(() -> {
+                    if (!yearId.equals(selectedYearId)) return;
                     curriculumClasses.clear();
                     curriculumClasses.addAll(loaded);
                     spStudentLevel.setAdapter(new ArrayAdapter<>(this, android.R.layout.simple_spinner_dropdown_item, names));
@@ -346,7 +349,13 @@ public class HymnsActivity extends BaseActivity implements AdapterView.OnItemCli
                         return;
                     }
                     int selected = 0;
-                    for (int i = 0; i < loaded.size(); i++) if (loaded.get(i).optString("class_id").equals(selectedClassId)) selected = i;
+                    for (int i = 0; i < loaded.size(); i++) {
+                        if (loaded.get(i).optString("class_id").equals(selectedClassId)
+                                || (!selectedLevel.isEmpty() && names.get(i).equals(selectedLevel))) {
+                            selected = i;
+                            break;
+                        }
+                    }
                     selectedClassId = loaded.get(selected).optString("class_id");
                     selectedLevel = names.get(selected);
                     spStudentLevel.setText(selectedLevel, false);
@@ -394,6 +403,9 @@ public class HymnsActivity extends BaseActivity implements AdapterView.OnItemCli
                     filterByTerm(term);
                     if (loaded.isEmpty()) {
                         showNoCurriculum("لا توجد ألحان منشورة لهذا الفصل والترم حتى الآن.");
+                    } else if (!restoredHymnTitle.isEmpty()) {
+                        restoreHymnSelection(restoredHymnTitle);
+                        restoredHymnTitle = "";
                     }
                     if (listener != null) listener.onDataFetched(fullHymnList);
                 });
@@ -524,6 +536,7 @@ public class HymnsActivity extends BaseActivity implements AdapterView.OnItemCli
     protected void onSaveInstanceState(@NonNull Bundle outState) {
         super.onSaveInstanceState(outState);
         outState.putString(KEY_SELECTED_LEVEL, selectedLevel);
+        outState.putString(KEY_SELECTED_YEAR_ID, selectedYearId);
         outState.putInt(KEY_SELECTED_TERM, termTabLayout.getSelectedTabPosition() + 1);
         if (exoPlayer != null) {
             outState.putLong(KEY_PLAYBACK_POSITION, exoPlayer.getCurrentPosition());
