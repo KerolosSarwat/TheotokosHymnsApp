@@ -96,8 +96,9 @@ public final class SupabaseLessonClient {
             connection.setRequestMethod("GET");
             connection.setConnectTimeout(15000);
             connection.setReadTimeout(25000);
+            // Publishable keys identify the app through apikey; they are not JWTs.
+            // Do not send the publishable key as a Bearer token.
             connection.setRequestProperty("apikey", KEY);
-            connection.setRequestProperty("Authorization", "Bearer " + KEY);
             connection.setRequestProperty("Accept", "application/json");
             int status = connection.getResponseCode();
             InputStream stream = status >= 200 && status < 300
