@@ -91,7 +91,7 @@ public class HymnsActivity extends BaseActivity implements AdapterView.OnItemCli
     // Prevent a slow response for an old class/term from replacing newer results.
     private int hymnLoadRequestId = 0;
     private int yearsLoadRequestId = 0;
-    private int classesLoadRequestId = 0;\n    private int yearsLoadRequestId = 0;\n    private int classesLoadRequestId = 0;
+    private int classesLoadRequestId = 0;
 
 
     @Override
