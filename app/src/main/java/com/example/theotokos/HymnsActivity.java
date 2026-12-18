@@ -423,7 +423,26 @@ public class HymnsActivity extends BaseActivity implements AdapterView.OnItemCli
         hymn.setAdapter(new ArrayAdapter<>(this, android.R.layout.simple_spinner_dropdown_item, new ArrayList<>()));
         contentContainer.removeAllViews();
         playerControlCard.setVisibility(View.GONE);
-        Toast.makeText(this, message, Toast.LENGTH_LONG).show();
+
+        MaterialCardView emptyCard = new MaterialCardView(this);
+        LinearLayout.LayoutParams cardParams = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        cardParams.setMargins(0, 24, 0, 16);
+        emptyCard.setLayoutParams(cardParams);
+        emptyCard.setRadius(24);
+        emptyCard.setCardElevation(1);
+        emptyCard.setCardBackgroundColor(androidx.core.content.ContextCompat.getColor(this, R.color.white));
+        emptyCard.setStrokeWidth(1);
+        emptyCard.setStrokeColor(androidx.core.content.ContextCompat.getColor(this, R.color.nav_indicator_color));
+
+        TextView emptyMessage = new TextView(this);
+        emptyMessage.setText(message);
+        emptyMessage.setTextColor(androidx.core.content.ContextCompat.getColor(this, R.color.coptic_ink));
+        emptyMessage.setTextSize(16);
+        emptyMessage.setGravity(android.view.Gravity.CENTER);
+        emptyMessage.setPadding(24, 28, 24, 28);
+        emptyCard.addView(emptyMessage);
+        contentContainer.addView(emptyCard);
     }
 
     private void showCurriculumError(Exception error) {
