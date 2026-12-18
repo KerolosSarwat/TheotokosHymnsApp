@@ -89,7 +89,9 @@ public class HymnsActivity extends BaseActivity implements AdapterView.OnItemCli
     private Handler handler = new Handler();
     private Hymn currentHymnObj;
     // Prevent a slow response for an old class/term from replacing newer results.
-    private int hymnLoadRequestId = 0;\n    private int yearsLoadRequestId = 0;\n    private int classesLoadRequestId = 0;
+    private int hymnLoadRequestId = 0;
+    private int yearsLoadRequestId = 0;
+    private int classesLoadRequestId = 0;\n    private int yearsLoadRequestId = 0;\n    private int classesLoadRequestId = 0;
 
 
     @Override
@@ -286,6 +288,7 @@ public class HymnsActivity extends BaseActivity implements AdapterView.OnItemCli
     }
 
     private void loadCurriculumYears() {
+        final int requestId = ++yearsLoadRequestId;
         hymnExecutor.execute(() -> {
             try {
                 JSONArray rows = supabaseHymnClient.loadYears();
@@ -297,6 +300,7 @@ public class HymnsActivity extends BaseActivity implements AdapterView.OnItemCli
                     names.add(row.optString("name", ""));
                 }
                 runOnUiThread(() -> {
+                    if (requestId != yearsLoadRequestId || isFinishing() || isDestroyed()) return;
                     curriculumYears.clear();
                     curriculumYears.addAll(loaded);
                     spCurriculumYear.setAdapter(new ArrayAdapter<>(this, android.R.layout.simple_spinner_dropdown_item, names));
@@ -315,13 +319,16 @@ public class HymnsActivity extends BaseActivity implements AdapterView.OnItemCli
                 });
             } catch (Exception error) {
                 Log.e("HymnsActivity", "Supabase years load failed", error);
-                runOnUiThread(() -> showCurriculumError(error));
+                runOnUiThread(() -> {
+                    if (requestId == yearsLoadRequestId && !isFinishing() && !isDestroyed()) showCurriculumError(error);
+                });
             }
         });
     }
 
     private void loadCurriculumClasses() {
         final String yearId = selectedYearId;
+        final int requestId = ++classesLoadRequestId;
         hymnExecutor.execute(() -> {
             try {
                 JSONArray rows = supabaseHymnClient.loadClasses(yearId);
@@ -368,7 +375,9 @@ public class HymnsActivity extends BaseActivity implements AdapterView.OnItemCli
                 });
             } catch (Exception error) {
                 Log.e("HymnsActivity", "Supabase classes load failed", error);
-                runOnUiThread(() -> showCurriculumError(error));
+                runOnUiThread(() -> {
+                    if (requestId == classesLoadRequestId && yearId.equals(selectedYearId) && !isFinishing() && !isDestroyed()) showCurriculumError(error);
+                });
             }
         });
     }
@@ -411,7 +420,12 @@ public class HymnsActivity extends BaseActivity implements AdapterView.OnItemCli
                 });
             } catch (Exception error) {
                 Log.e("HymnsActivity", "Supabase hymns load failed", error);
-                runOnUiThread(() -> showCurriculumError(error));
+                runOnUiThread(() -> {
+                    if (requestId == hymnLoadRequestId && classId.equals(selectedClassId)
+                            && yearId.equals(selectedYearId)
+                            && term == termTabLayout.getSelectedTabPosition() + 1
+                            && !isFinishing() && !isDestroyed()) showCurriculumError(error);
+                });
             }
         });
     }
@@ -459,6 +473,8 @@ public class HymnsActivity extends BaseActivity implements AdapterView.OnItemCli
             if (!currentHymnUrl.isEmpty()) {
                 playerControlCard.setVisibility(View.VISIBLE);
                 playAudio(currentHymnUrl);
+            } else {
+                playerControlCard.setVisibility(View.GONE);
             }
         }
     }
@@ -500,8 +516,14 @@ public class HymnsActivity extends BaseActivity implements AdapterView.OnItemCli
                 playbackPosition = 0;
 
                 if (currentHymnUrl.isEmpty()) {
-                    if (exoPlayer != null) exoPlayer.stop();
+                    if (exoPlayer != null) {
+                        exoPlayer.stop();
+                        exoPlayer.clearMediaItems();
+                    }
                     isPlaying = false;
+                    tvCurrentTime.setText("00:00");
+                    tvTotalTime.setText("00:00");
+                    audioSeekBar.setProgress(0);
                     fab.setImageResource(R.drawable.baseline_play_arrow_24);
                     playerControlCard.setVisibility(View.GONE);
                 } else {
