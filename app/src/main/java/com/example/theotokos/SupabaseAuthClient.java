@@ -87,11 +87,15 @@ public final class SupabaseAuthClient {
             }
         }
 
+        String accountRole = profile.optString("role", "student").trim();
+        boolean isServantAccount = "teacher".equalsIgnoreCase(accountRole)
+                || staffAccess.optBoolean("is_servant", false);
+
         return new LoginProfile(
                 profile.optString("full_name", ""),
-                profile.optString("role", "student"),
+                accountRole,
                 staffAccess.optBoolean("is_general_admin", false),
-                staffAccess.optBoolean("is_servant", false),
+                isServantAccount,
                 staffAccess.optBoolean("can_manage_attendance", false),
                 assignedStages
         );
@@ -114,7 +118,10 @@ public final class SupabaseAuthClient {
             }
         }
         user.setAdmin(access.optBoolean("is_general_admin", false));
-        user.setServant(access.optBoolean("is_servant", false));
+        // The login profile role is persisted locally so restored teacher sessions keep
+        // the correct UI identity even if the staff-access RPC temporarily returns false.
+        boolean isTeacherAccount = "teacher".equalsIgnoreCase(user.getAccountRole());
+        user.setServant(access.optBoolean("is_servant", false) || isTeacherAccount);
         user.setCanManageAttendance(access.optBoolean("can_manage_attendance", false));
         user.setAssignedStages(stages);
     }
