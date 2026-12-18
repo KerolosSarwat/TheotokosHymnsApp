@@ -36,12 +36,15 @@ import com.google.android.exoplayer2.upstream.cache.SimpleCache;
 import com.google.android.material.card.MaterialCardView;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.google.android.material.tabs.TabLayout;
-import com.google.firebase.firestore.QueryDocumentSnapshot;
 
 import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import org.json.JSONArray;
+import org.json.JSONObject;
 
 public class HymnsActivity extends BaseActivity implements AdapterView.OnItemClickListener {
 
@@ -66,7 +69,13 @@ public class HymnsActivity extends BaseActivity implements AdapterView.OnItemCli
     private ExoPlayer exoPlayer;
     private TabLayout termTabLayout;
     private String[] studentLevels = {"حضانة", "أولى و تانية ابتدائى", "ثالثة و رابعة ابتدائى", "خامسة و سادسة ابتدائى", "اعدادى فما فوق"};
-    private AutoCompleteTextView spStudentLevel, hymn;
+    private AutoCompleteTextView spStudentLevel, spCurriculumYear, hymn;
+    private final SupabaseHymnClient supabaseHymnClient = new SupabaseHymnClient();
+    private final ExecutorService hymnExecutor = Executors.newSingleThreadExecutor();
+    private final List<JSONObject> curriculumYears = new ArrayList<>();
+    private final List<JSONObject> curriculumClasses = new ArrayList<>();
+    private String selectedYearId = "";
+    private String selectedClassId = "";
     String selectedLevel = "";
     private int selectedTerm = 1;
     private Cache cache;
@@ -93,8 +102,8 @@ public class HymnsActivity extends BaseActivity implements AdapterView.OnItemCli
         dataCache = DataCache.getInstance(this);
         user = dataCache.getUser();
 
-        ArrayAdapter<String> adapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_dropdown_item, studentLevels);
-        spStudentLevel.setAdapter(adapter);
+        spStudentLevel.setAdapter(new ArrayAdapter<>(this, android.R.layout.simple_spinner_dropdown_item, new ArrayList<>()));
+        spCurriculumYear.setAdapter(new ArrayAdapter<>(this, android.R.layout.simple_spinner_dropdown_item, new ArrayList<>()));
         
         if (savedInstanceState != null) {
             selectedLevel = savedInstanceState.getString(KEY_SELECTED_LEVEL, "");
@@ -127,6 +136,7 @@ public class HymnsActivity extends BaseActivity implements AdapterView.OnItemCli
         playerControlCard = findViewById(R.id.playerControlCard);
         contentContainer = findViewById(R.id.content_container);
         spStudentLevel = findViewById(R.id.spStudentLevel);
+        spCurriculumYear = findViewById(R.id.spCurriculumYear);
         termTabLayout = findViewById(R.id.termTabLayout);
 
         setupTabs();
@@ -206,7 +216,7 @@ public class HymnsActivity extends BaseActivity implements AdapterView.OnItemCli
         termTabLayout.addOnTabSelectedListener(new TabLayout.OnTabSelectedListener() {
             @Override
             public void onTabSelected(TabLayout.Tab tab) {
-                filterByTerm(tab.getPosition() + 1);
+                if (!selectedClassId.isEmpty()) loadHymnsFromSupabase();
             }
             @Override public void onTabUnselected(TabLayout.Tab tab) {}
             @Override public void onTabReselected(TabLayout.Tab tab) {}
@@ -266,46 +276,136 @@ public class HymnsActivity extends BaseActivity implements AdapterView.OnItemCli
     @Override
     protected void onResume() {
         super.onResume();
-        if (selectedLevel.isEmpty()) {
-            fetchHymnData(0);
-        } else {
-            switch (selectedLevel) {
-                case "حضانة": fetchHymnData(0); break;
-                case "أولى و تانية ابتدائى": fetchHymnData(1); break;
-                case "ثالثة و رابعة ابتدائى": fetchHymnData(3); break;
-                case "خامسة و سادسة ابتدائى": fetchHymnData(5); break;
-                case "اعدادى فما فوق": fetchHymnData(7); break;
-                default: fetchHymnData(0); break;
-            }
-        }
+        loadCurriculumYears();
+        hymn.setOnItemClickListener(this);
+        fab.setOnClickListener(v -> togglePlayPause());
+    }
 
-        spStudentLevel.setOnItemClickListener((adapterView, view1, i, l) -> {
-            selectedLevel = adapterView.getItemAtPosition(i).toString();
-            switch (selectedLevel) {
-                case "حضانة": fetchHymnData(0); break;
-                case "أولى و تانية ابتدائى": fetchHymnData(1); break;
-                case "ثالثة و رابعة ابتدائى": fetchHymnData(3); break;
-                case "خامسة و سادسة ابتدائى": fetchHymnData(5); break;
-                case "اعدادى فما فوق": fetchHymnData(7); break;
+    private void loadCurriculumYears() {
+        hymnExecutor.execute(() -> {
+            try {
+                JSONArray rows = supabaseHymnClient.loadYears();
+                List<JSONObject> loaded = new ArrayList<>();
+                List<String> names = new ArrayList<>();
+                for (int i = 0; i < rows.length(); i++) {
+                    JSONObject row = rows.getJSONObject(i);
+                    loaded.add(row);
+                    names.add(row.optString("name", ""));
+                }
+                runOnUiThread(() -> {
+                    curriculumYears.clear();
+                    curriculumYears.addAll(loaded);
+                    spCurriculumYear.setAdapter(new ArrayAdapter<>(this, android.R.layout.simple_spinner_dropdown_item, names));
+                    if (loaded.isEmpty()) { showNoCurriculum("لا توجد سنوات منهج ألحان متاحة حالياً."); return; }
+                    int selected = 0;
+                    for (int i = 0; i < loaded.size(); i++) if (loaded.get(i).optString("id").equals(selectedYearId)) selected = i;
+                    selectedYearId = loaded.get(selected).optString("id");
+                    spCurriculumYear.setText(names.get(selected), false);
+                    spCurriculumYear.setOnItemClickListener((parent, view, position, id) -> {
+                        selectedYearId = curriculumYears.get(position).optString("id");
+                        selectedClassId = "";
+                        selectedLevel = "";
+                        loadCurriculumClasses();
+                    });
+                    loadCurriculumClasses();
+                });
+            } catch (Exception error) {
+                Log.e("HymnsActivity", "Supabase years load failed", error);
+                runOnUiThread(() -> showCurriculumError(error));
             }
         });
+    }
 
-        listener = new OnDataFetchedListener() {
-            @Override
-            public void onDataFetched(List<Hymn> hymns) {
-                if (!restoredHymnTitle.isEmpty()) {
-                    restoreHymnSelection(restoredHymnTitle);
-                    restoredHymnTitle = "";
+    private void loadCurriculumClasses() {
+        final String yearId = selectedYearId;
+        hymnExecutor.execute(() -> {
+            try {
+                JSONArray rows = supabaseHymnClient.loadClasses(yearId);
+                List<JSONObject> loaded = new ArrayList<>();
+                List<String> names = new ArrayList<>();
+                for (int i = 0; i < rows.length(); i++) {
+                    JSONObject row = rows.getJSONObject(i);
+                    String classId = row.optString("class_id", "");
+                    String className = row.optString("class_name", "");
+                    boolean exists = false;
+                    for (JSONObject item : loaded) if (classId.equals(item.optString("class_id"))) exists = true;
+                    if (!classId.isEmpty() && !className.isEmpty() && !exists) {
+                        loaded.add(row);
+                        names.add(className);
+                    }
                 }
+                runOnUiThread(() -> {
+                    curriculumClasses.clear();
+                    curriculumClasses.addAll(loaded);
+                    spStudentLevel.setAdapter(new ArrayAdapter<>(this, android.R.layout.simple_spinner_dropdown_item, names));
+                    if (loaded.isEmpty()) {
+                        selectedClassId = "";
+                        showNoCurriculum("لا يوجد منهج منشور لهذا العام حتى الآن.");
+                        return;
+                    }
+                    int selected = 0;
+                    for (int i = 0; i < loaded.size(); i++) if (loaded.get(i).optString("class_id").equals(selectedClassId)) selected = i;
+                    selectedClassId = loaded.get(selected).optString("class_id");
+                    selectedLevel = names.get(selected);
+                    spStudentLevel.setText(selectedLevel, false);
+                    spStudentLevel.setOnItemClickListener((parent, view, position, id) -> {
+                        selectedClassId = curriculumClasses.get(position).optString("class_id");
+                        selectedLevel = curriculumClasses.get(position).optString("class_name");
+                        loadHymnsFromSupabase();
+                    });
+                    loadHymnsFromSupabase();
+                });
+            } catch (Exception error) {
+                Log.e("HymnsActivity", "Supabase classes load failed", error);
+                runOnUiThread(() -> showCurriculumError(error));
             }
-            @Override public void onDataFetchFailed(Exception e) {}
-        };
-        try {
-            hymn.setOnItemClickListener(this);
-            fab.setOnClickListener(v -> togglePlayPause());
-        } catch (Exception e) {
-            Log.e("onResume: ", e.getMessage());
-        }
+        });
+    }
+
+    private void loadHymnsFromSupabase() {
+        final String classId = selectedClassId;
+        final String yearId = selectedYearId;
+        final int term = termTabLayout.getSelectedTabPosition() + 1;
+        final String termCode = term == 1 ? "first" : term == 2 ? "second" : "third";
+        if (classId.isEmpty() || yearId.isEmpty()) return;
+        hymnExecutor.execute(() -> {
+            try {
+                JSONArray rows = supabaseHymnClient.loadLessons(classId, yearId, termCode);
+                List<Hymn> loaded = new ArrayList<>();
+                for (int i = 0; i < rows.length(); i++) {
+                    JSONObject row = rows.getJSONObject(i);
+                    loaded.add(new Hymn(row.optString("arabized_coptic_text", ""),
+                            row.optString("arabic_text", ""), row.optString("coptic_text", ""),
+                            row.optString("title", ""), new ArrayList<>(),
+                            row.optString("audio_url", ""), term));
+                }
+                runOnUiThread(() -> {
+                    fullHymnList.clear();
+                    fullHymnList.addAll(loaded);
+                    filterByTerm(term);
+                    if (loaded.isEmpty()) showNoCurriculum("لا توجد ألحان منشورة لهذا الفصل والترم حتى الآن.");
+                    if (listener != null) listener.onDataFetched(fullHymnList);
+                });
+            } catch (Exception error) {
+                Log.e("HymnsActivity", "Supabase hymns load failed", error);
+                runOnUiThread(() -> showCurriculumError(error));
+            }
+        });
+    }
+
+    private void showNoCurriculum(String message) {
+        hymnList.clear();
+        fullHymnList.clear();
+        hymn.setText("", false);
+        hymn.setAdapter(new ArrayAdapter<>(this, android.R.layout.simple_spinner_dropdown_item, new ArrayList<>()));
+        contentContainer.removeAllViews();
+        playerControlCard.setVisibility(View.GONE);
+        Toast.makeText(this, message, Toast.LENGTH_LONG).show();
+    }
+
+    private void showCurriculumError(Exception error) {
+        Toast.makeText(this, "تعذر تحميل الألحان من Supabase: "
+                + (error.getMessage() == null ? "خطأ غير معروف" : error.getMessage()), Toast.LENGTH_LONG).show();
     }
 
     private void restoreHymnSelection(String title) {
@@ -408,6 +508,7 @@ public class HymnsActivity extends BaseActivity implements AdapterView.OnItemCli
     protected void onDestroy() {
         super.onDestroy();
         handler.removeCallbacksAndMessages(null);
+        hymnExecutor.shutdownNow();
         if (exoPlayer != null) exoPlayer.release();
         if (cache != null) cache.release();
     }
@@ -417,24 +518,7 @@ public class HymnsActivity extends BaseActivity implements AdapterView.OnItemCli
         void onDataFetchFailed(Exception e);
     }
 
-    private void fetchHymnData(int level) {
-        FirebaseHelper.getHymnsDatabase().whereArrayContains("ageLevel", level).whereEqualTo("yearNumber", 1)
-                .get()
-                .addOnSuccessListener(queryDocumentSnapshots -> {
-                    fullHymnList.clear();
-                    for (QueryDocumentSnapshot document : queryDocumentSnapshots) {
-                        Hymn hymn = document.toObject(Hymn.class);
-                        if (hymn.getAgeLevel() != null) {
-                            fullHymnList.add(hymn);
-                        }
-                    }
-                    filterByTerm(termTabLayout.getSelectedTabPosition() + 1);
-                    if (listener != null) {
-                        listener.onDataFetched(fullHymnList);
-                    }
-                })
-                .addOnFailureListener(e -> Toast.makeText(this, "خطأ برجاء المحاولة وقت لاحق", Toast.LENGTH_SHORT).show());
-    }
+    private void fetchHymnData(int level) { loadHymnsFromSupabase(); }
     @Override
     protected int getNavigationMenuItemId() {
         return R.id.nav_home;
