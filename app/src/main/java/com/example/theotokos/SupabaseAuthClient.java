@@ -336,11 +336,31 @@ public final class SupabaseAuthClient {
                 requireAccessToken());
     }
 
+    /** Loads the roster from the stages mapped to a class; individual enrollments are not used. */
     public org.json.JSONArray loadStudentsForClass(String classId) throws Exception {
+        if (classId == null || classId.trim().isEmpty()) {
+            throw new Exception("معرّف الفصل غير صالح.");
+        }
+        String token = requireAccessToken();
+        org.json.JSONArray mappings = getArray(SUPABASE_URL
+                + "/rest/v1/class_stages?select=stage_id&class_id=eq." + classId
+                + "&is_active=eq.true&stage_id=not.is.null&limit=500", token);
+        java.util.LinkedHashSet<String> stageIds = new java.util.LinkedHashSet<>();
+        for (int i = 0; i < mappings.length(); i++) {
+            String stageId = mappings.getJSONObject(i).optString("stage_id", "");
+            if (!stageId.isEmpty() && !"null".equals(stageId)) stageIds.add(stageId);
+        }
+        org.json.JSONArray students = new org.json.JSONArray();
+        if (stageIds.isEmpty()) return students;
+        StringBuilder inFilter = new StringBuilder("in.(");
+        for (String stageId : stageIds) {
+            if (inFilter.length() > 4) inFilter.append(",");
+            inFilter.append(stageId);
+        }
+        inFilter.append(")");
         return getArray(SUPABASE_URL
-                + "/rest/v1/enrollments?select=student:students(id,student_code,full_name,phone,date_of_birth,address,church_id,church:churches(name),gender,stage_id,stage:stages(name),avatar_path,status)"
-                + "&class_id=eq."+classId+"&is_active=eq.true&withdrawn_at=is.null&limit=1000",
-                requireAccessToken());
+                + "/rest/v1/students?select=id,student_code,full_name,phone,date_of_birth,address,church_id,church:churches(name),gender,stage_id,stage:stages(name),avatar_path,status"
+                + "&stage_id=" + inFilter + "&order=full_name.asc&limit=1000", token);
     }
 
     /** Loads all students (active and inactive) by normalized stage reference; RLS remains authoritative. */
