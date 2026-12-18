@@ -89,7 +89,7 @@ public class HymnsActivity extends BaseActivity implements AdapterView.OnItemCli
     private Handler handler = new Handler();
     private Hymn currentHymnObj;
     // Prevent a slow response for an old class/term from replacing newer results.
-    private int hymnLoadRequestId = 0;
+    private int hymnLoadRequestId = 0;\n    private int yearsLoadRequestId = 0;\n    private int classesLoadRequestId = 0;
 
 
     @Override
@@ -339,7 +339,7 @@ public class HymnsActivity extends BaseActivity implements AdapterView.OnItemCli
                     }
                 }
                 runOnUiThread(() -> {
-                    if (!yearId.equals(selectedYearId)) return;
+                    if (requestId != classesLoadRequestId || !yearId.equals(selectedYearId) || isFinishing() || isDestroyed()) return;
                     curriculumClasses.clear();
                     curriculumClasses.addAll(loaded);
                     spStudentLevel.setAdapter(new ArrayAdapter<>(this, android.R.layout.simple_spinner_dropdown_item, names));
