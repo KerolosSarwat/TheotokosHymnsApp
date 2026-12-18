@@ -61,21 +61,28 @@ public final class SupabaseLessonClient {
                 item.put("display_order", link.optInt("display_order", lesson.optInt("lesson_order", 0)));
                 if ("TAKS".equals(subjectCode)) {
                     JSONObject body = firstObject(lesson.optJSONArray("ritual_lesson_content"));
-                    item.put("content", body == null ? "" : body.optString("content", ""));
+                    String ritualText = body == null ? "" : body.optString("content", "");
+                    String ritualExplanation = body == null ? "" : body.optString("explanation", "");
+                    item.put("content", appendSection(ritualText, ritualExplanation));
                     item.put("homework", body == null ? "" : body.optString("topic", ""));
-                    item.put("explanation", body == null ? "" : body.optString("explanation", ""));
                 } else {
                     JSONObject body = firstObject(lesson.optJSONArray("agpeya_lesson_content"));
-                    item.put("content", body == null ? "" : body.optString("passage_text", ""));
-                    String reference = body == null ? "" : body.optString("passage_reference", "");
+                    String passage = body == null ? "" : body.optString("passage_text", "");
                     String explanation = body == null ? "" : body.optString("explanation", "");
+                    String reference = body == null ? "" : body.optString("passage_reference", "");
+                    item.put("content", appendSection(passage, explanation));
                     item.put("description", reference);
-                    item.put("explanation", explanation);
                 }
                 result.put(item);
             }
         }
         return result;
+    }
+
+    private String appendSection(String text, String extra) {
+        if (text == null || text.trim().isEmpty()) return extra == null ? "" : extra;
+        if (extra == null || extra.trim().isEmpty()) return text;
+        return text + "\\n\\n" + extra;
     }
 
     private JSONObject firstObject(JSONArray array) {
