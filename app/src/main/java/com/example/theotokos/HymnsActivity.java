@@ -445,14 +445,26 @@ public class HymnsActivity extends BaseActivity implements AdapterView.OnItemCli
             if (hymnObj != null) {
                 currentHymnObj = hymnObj;
                 displayHymnContent(hymnObj);
-                playerControlCard.setVisibility(View.VISIBLE);
-                currentHymnUrl = hymnObj.getAudio();
+
+                // Audio is optional for a hymn. Stop any previous track when
+                // the newly selected hymn does not have an uploaded recording.
+                currentHymnUrl = hymnObj.getAudio() == null ? "" : hymnObj.getAudio().trim();
                 playbackPosition = 0;
-                isPlaying = true;
-                playAudio(currentHymnUrl);
+
+                if (currentHymnUrl.isEmpty()) {
+                    if (exoPlayer != null) exoPlayer.stop();
+                    isPlaying = false;
+                    fab.setImageResource(R.drawable.baseline_play_arrow_24);
+                    playerControlCard.setVisibility(View.GONE);
+                } else {
+                    playerControlCard.setVisibility(View.VISIBLE);
+                    isPlaying = true;
+                    playAudio(currentHymnUrl);
+                }
             }
         } catch (Exception ex) {
-            Log.e("onItemClick: ", ex.getMessage());
+            Log.e("HymnsActivity", "Failed to select hymn", ex);
+            Toast.makeText(this, "تعذر فتح اللحن المحدد.", Toast.LENGTH_SHORT).show();
         }
     }
 
