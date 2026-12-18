@@ -36,7 +36,7 @@ public final class SupabaseHymnClient {
                 + "&class_id=eq." + enc(classId)
                 + "&curriculum_year_id=eq." + enc(yearId)
                 + "&term_code=eq." + enc(termCode)
-                + "&is_published=eq.true&hymn_curriculum_lessons.order=display_order.asc&limit=1";
+                + "&is_published=eq.true&lesson.is_published=eq.true"\n                + "&hymn_curriculum_lessons.order=display_order.asc"\n                + "&hymn_audio_files.order=display_order.asc&limit=1";
         JSONArray curricula = get(path);
         JSONArray result = new JSONArray();
         if (curricula.length() == 0) return result;
