@@ -45,11 +45,30 @@
                         android:layout_margin="16dp">
 
                         <com.google.android.material.textfield.TextInputLayout
+                            android:id="@+id/textInputCurriculumYear"
+                            style="@style/Widget.Theotokos.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:hint="سنة منهج الألحان"
+                            app:startIconDrawable="@drawable/baseline_school_24"
+                            app:startIconTint="@color/coptic_navy">
+
+                            <AutoCompleteTextView
+                                android:id="@+id/spCurriculumYear"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:contentDescription="سنة منهج الألحان"
+                                android:focusable="false"
+                                android:inputType="none"
+                                android:paddingVertical="12dp" />
+                        </com.google.android.material.textfield.TextInputLayout>
+
+                        <com.google.android.material.textfield.TextInputLayout
                             android:id="@+id/textInputLayout5"
                             style="@style/Widget.Theotokos.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:hint="@string/studentLevel"
+                            android:hint="الفصل"
                             app:startIconDrawable="@drawable/baseline_school_24"
                             app:startIconTint="@color/coptic_navy">
 
@@ -57,7 +76,7 @@
                                 android:id="@+id/spStudentLevel"
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:contentDescription="@string/studentLevel"
+                                android:contentDescription="الفصل"
                                 android:focusable="false"
                                 android:inputType="none"
                                 android:paddingVertical="12dp"
