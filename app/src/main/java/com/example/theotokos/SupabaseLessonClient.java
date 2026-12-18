@@ -41,8 +41,8 @@ public final class SupabaseLessonClient {
                 + "&class_id=eq." + enc(classId)
                 + "&curriculum_year_id=eq." + enc(yearId)
                 + "&term_code=eq." + enc(termCode)
-                + "&is_published=eq.true&lesson.is_published=eq.true"
-                + "&lesson.subject_id=eq." + enc(subjectId)
+                + "&is_published=eq.true&lesson_curriculum_lessons.lesson.is_published=eq.true"
+                + "&lesson_curriculum_lessons.lesson.subject_id=eq." + enc(subjectId)
                 + "&order=display_order.asc&lesson_curriculum_lessons.order=display_order.asc";
         JSONArray curricula = get(path);
         JSONArray result = new JSONArray();
