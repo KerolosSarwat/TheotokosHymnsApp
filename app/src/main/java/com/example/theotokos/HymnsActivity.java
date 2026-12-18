@@ -87,6 +87,8 @@ public class HymnsActivity extends BaseActivity implements AdapterView.OnItemCli
     private LinearLayout contentContainer;
     private Handler handler = new Handler();
     private Hymn currentHymnObj;
+    // Prevent a slow response for an old class/term from replacing newer results.
+    private int hymnLoadRequestId = 0;
 
 
     @Override
@@ -368,6 +370,7 @@ public class HymnsActivity extends BaseActivity implements AdapterView.OnItemCli
         final int term = termTabLayout.getSelectedTabPosition() + 1;
         final String termCode = term == 1 ? "first" : term == 2 ? "second" : "third";
         if (classId.isEmpty() || yearId.isEmpty()) return;
+        final int requestId = ++hymnLoadRequestId;
         hymnExecutor.execute(() -> {
             try {
                 JSONArray rows = supabaseHymnClient.loadLessons(classId, yearId, termCode);
@@ -380,10 +383,18 @@ public class HymnsActivity extends BaseActivity implements AdapterView.OnItemCli
                             row.optString("audio_url", ""), term));
                 }
                 runOnUiThread(() -> {
+                    if (requestId != hymnLoadRequestId
+                            || !classId.equals(selectedClassId)
+                            || !yearId.equals(selectedYearId)
+                            || term != termTabLayout.getSelectedTabPosition() + 1) {
+                        return;
+                    }
                     fullHymnList.clear();
                     fullHymnList.addAll(loaded);
                     filterByTerm(term);
-                    if (loaded.isEmpty()) showNoCurriculum("لا توجد ألحان منشورة لهذا الفصل والترم حتى الآن.");
+                    if (loaded.isEmpty()) {
+                        showNoCurriculum("لا توجد ألحان منشورة لهذا الفصل والترم حتى الآن.");
+                    }
                     if (listener != null) listener.onDataFetched(fullHymnList);
                 });
             } catch (Exception error) {
@@ -422,9 +433,11 @@ public class HymnsActivity extends BaseActivity implements AdapterView.OnItemCli
     }
 
     private void displayHymnContent(Hymn hymnObj) {
-        String[] arabicArr = hymnObj.getArabicContent().split("continue");
-        String[] copticArr = hymnObj.getCopticContent().split("continue");
-        String[] copticArabicArr = hymnObj.getCopticArabicContent().split("continue");
+        // Some imported hymns may have one or more language columns empty.
+        // Keep the available columns visible instead of crashing the screen.
+        String[] arabicArr = splitHymnText(hymnObj.getArabicContent());
+        String[] copticArr = splitHymnText(hymnObj.getCopticContent());
+        String[] copticArabicArr = splitHymnText(hymnObj.getCopticArabicContent());
 
         SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(this);
         boolean showArabic = prefs.getBoolean(PREF_SHOW_ARABIC, true);
@@ -434,6 +447,10 @@ public class HymnsActivity extends BaseActivity implements AdapterView.OnItemCli
         TableLayout tableLayout = TableLayoutHelper.createTableLayout(this, arabicArr, copticArr, copticArabicArr, showArabic, showCoptic, showCopticArabic);
         contentContainer.removeAllViews();
         contentContainer.addView(tableLayout);
+    }
+
+    private String[] splitHymnText(String value) {
+        return (value == null ? "" : value).split("continue", -1);
     }
 
     @Override
