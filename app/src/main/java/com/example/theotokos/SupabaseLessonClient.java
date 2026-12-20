@@ -61,10 +61,18 @@ public final class SupabaseLessonClient {
                 item.put("display_order", link.optInt("display_order", lesson.optInt("lesson_order", 0)));
                 if ("TAKS".equals(subjectCode)) {
                     JSONObject body = firstObject(lesson.optJSONArray("ritual_lesson_content"));
+                    JSONObject sourceData = lesson.optJSONObject("source_data");
+                    JSONObject sourceLesson = sourceData == null ? null : sourceData.optJSONObject("data");
                     String ritualText = body == null ? "" : body.optString("content", "");
                     String ritualExplanation = body == null ? "" : body.optString("explanation", "");
+                    String topic = body == null ? "" : body.optString("topic", "");
+                    if (sourceLesson != null) {
+                        if (ritualText.trim().isEmpty()) ritualText = sourceLesson.optString("content", "");
+                        if (ritualExplanation.trim().isEmpty()) ritualExplanation = sourceLesson.optString("description", "");
+                        if (topic.trim().isEmpty()) topic = sourceLesson.optString("topic", "");
+                    }
                     item.put("content", appendSection(ritualText, ritualExplanation));
-                    item.put("homework", body == null ? "" : body.optString("topic", ""));
+                    item.put("homework", topic);
                 } else {
                     JSONObject body = firstObject(lesson.optJSONArray("agpeya_lesson_content"));
                     JSONObject sourceData = lesson.optJSONObject("source_data");
