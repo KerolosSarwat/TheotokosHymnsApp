@@ -17,60 +17,72 @@ public final class SupabaseHymnClient {
     private static final String KEY = "sb_publishable_z1rZdBzwOjQ_v3wpskXscw_V2cXstCH";
 
     public JSONArray loadYears() throws Exception {
-        return get("/rest/v1/hymn_curriculum_years?select=id,code,name,display_order"
+        return get("/rest/v1/lesson_curriculum_years?select=id,code,name,display_order"
                 + "&is_active=eq.true&order=display_order.asc");
     }
 
-    /** Published classes are discovered from published curricula; no private classes table access is needed. */
+    /** Use the same active class reference table as Agpeya and Taks. */
     public JSONArray loadClasses(String yearId) throws Exception {
-        return get("/rest/v1/hymn_curricula?select=class_id,class_name"
-                + "&is_published=eq.true&curriculum_year_id=eq." + enc(yearId)
-                + "&order=class_name.asc");
+        return get("/rest/v1/classes?select=id,name,class_code"
+                + "&is_active=eq.true&order=name.asc");
     }
 
     public JSONArray loadLessons(String classId, String yearId, String termCode) throws Exception {
-        String path = "/rest/v1/hymn_curricula?select=id"
-                + ",hymn_curriculum_lessons(display_order,lesson:lessons!inner(id,title,lesson_order,"
+        String path = "/rest/v1/lesson_curricula?select=id,display_order"
+                + ",lesson_curriculum_lessons(display_order,lesson:lessons!inner(id,title,lesson_order,source_data,"
                 + "hymn_lesson_content(coptic_text,arabic_text,arabized_coptic_text),"
                 + "hymn_audio_files(title,storage_path,display_order,is_active)))"
+                + "&subject_id=eq.e8aba3d9-630d-4974-90a8-679cfcfa8237"
                 + "&class_id=eq." + enc(classId)
                 + "&curriculum_year_id=eq." + enc(yearId)
                 + "&term_code=eq." + enc(termCode)
-                + "&is_published=eq.true&lesson.is_published=eq.true"
-                + "&hymn_curriculum_lessons.order=display_order.asc"
-                + "&hymn_audio_files.order=display_order.asc&limit=1";
+                + "&is_published=eq.true&lesson_curriculum_lessons.lesson.is_published=eq.true"
+                + "&lesson_curriculum_lessons.lesson.subject_id=eq.e8aba3d9-630d-4974-90a8-679cfcfa8237"
+                + "&order=display_order.asc&lesson_curriculum_lessons.order=display_order.asc"
+                + "&lesson_curriculum_lessons.lesson.hymn_audio_files.order=display_order.asc";
         JSONArray curricula = get(path);
         JSONArray result = new JSONArray();
-        if (curricula.length() == 0) return result;
-
-        JSONArray links = curricula.getJSONObject(0).optJSONArray("hymn_curriculum_lessons");
-        if (links == null) return result;
-        for (int i = 0; i < links.length(); i++) {
-            JSONObject link = links.optJSONObject(i);
-            JSONObject lesson = link == null ? null : link.optJSONObject("lesson");
-            if (lesson == null) continue;
-            JSONObject item = new JSONObject();
-            item.put("id", lesson.optString("id", ""));
-            item.put("title", lesson.optString("title", ""));
-            item.put("display_order", link.optInt("display_order", lesson.optInt("lesson_order", 0)));
-            JSONArray contents = lesson.optJSONArray("hymn_lesson_content");
-            JSONObject body = contents != null && contents.length() > 0 ? contents.optJSONObject(0) : null;
-            item.put("coptic_text", body == null ? "" : body.optString("coptic_text", ""));
-            item.put("arabic_text", body == null ? "" : body.optString("arabic_text", ""));
-            item.put("arabized_coptic_text", body == null ? "" : body.optString("arabized_coptic_text", ""));
-            JSONArray audios = lesson.optJSONArray("hymn_audio_files");
-            String audioPath = "";
-            if (audios != null) {
-                for (int j = 0; j < audios.length(); j++) {
-                    JSONObject audio = audios.optJSONObject(j);
-                    if (audio != null && audio.optBoolean("is_active", true)) {
-                        audioPath = audio.optString("storage_path", "");
-                        if (!audioPath.isEmpty()) break;
+        for (int c = 0; c < curricula.length(); c++) {
+            JSONObject curriculum = curricula.optJSONObject(c);
+            JSONArray links = curriculum == null ? null : curriculum.optJSONArray("lesson_curriculum_lessons");
+            if (links == null) continue;
+            for (int i = 0; i < links.length(); i++) {
+                JSONObject link = links.optJSONObject(i);
+                JSONObject lesson = link == null ? null : link.optJSONObject("lesson");
+                if (lesson == null) continue;
+                JSONObject item = new JSONObject();
+                item.put("id", lesson.optString("id", ""));
+                item.put("title", lesson.optString("title", ""));
+                item.put("display_order", link.optInt("display_order", lesson.optInt("lesson_order", 0)));
+                JSONArray contents = lesson.optJSONArray("hymn_lesson_content");
+                JSONObject body = contents != null && contents.length() > 0 ? contents.optJSONObject(0) : null;
+                JSONObject sourceData = lesson.optJSONObject("source_data");
+                JSONObject sourceLesson = sourceData == null ? null : sourceData.optJSONObject("data");
+                String coptic = body == null ? "" : body.optString("coptic_text", "");
+                String arabic = body == null ? "" : body.optString("arabic_text", "");
+                String arabized = body == null ? "" : body.optString("arabized_coptic_text", "");
+                if (sourceLesson != null) {
+                    if (coptic.trim().isEmpty()) coptic = sourceLesson.optString("copticContent", "");
+                    if (arabic.trim().isEmpty()) arabic = sourceLesson.optString("arabicContent", "");
+                    if (arabized.trim().isEmpty()) arabized = sourceLesson.optString("copticArabicContent", "");
+                }
+                item.put("coptic_text", coptic);
+                item.put("arabic_text", arabic);
+                item.put("arabized_coptic_text", arabized);
+                JSONArray audios = lesson.optJSONArray("hymn_audio_files");
+                String audioPath = "";
+                if (audios != null) {
+                    for (int j = 0; j < audios.length(); j++) {
+                        JSONObject audio = audios.optJSONObject(j);
+                        if (audio != null && audio.optBoolean("is_active", true)) {
+                            audioPath = audio.optString("storage_path", "");
+                            if (!audioPath.isEmpty()) break;
+                        }
                     }
                 }
+                item.put("audio_url", publicAudioUrl(audioPath));
+                result.put(item);
             }
-            item.put("audio_url", publicAudioUrl(audioPath));
-            result.put(item);
         }
         return result;
     }
