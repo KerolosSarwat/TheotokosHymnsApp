@@ -1,5 +1,6 @@
 package com.example.theotokos.ui;
 
+import android.animation.ValueAnimator;
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Color;
@@ -20,10 +21,13 @@ public class CopticTracingView extends View {
     private final Paint templatePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint tracePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint guidePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint animationPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Path templatePath = new Path();
     private final Path userPath = new Path();
     private String currentLetter = "";
     private boolean hasDrawing = false;
+    private float animationProgress = 0f;
+    private ValueAnimator traceAnimator;
 
     public CopticTracingView(Context context, @Nullable AttributeSet attrs) {
         super(context, attrs);
@@ -43,12 +47,20 @@ public class CopticTracingView extends View {
         guidePaint.setStyle(Paint.Style.STROKE);
         guidePaint.setStrokeWidth(2f);
         guidePaint.setPathEffect(new android.graphics.DashPathEffect(new float[]{10f, 10f}, 0));
+
+        animationPaint.setColor(Color.parseColor("#193650"));
+        animationPaint.setStyle(Paint.Style.STROKE);
+        animationPaint.setStrokeWidth(9f);
+        animationPaint.setStrokeCap(Paint.Cap.ROUND);
+        animationPaint.setStrokeJoin(Paint.Join.ROUND);
     }
 
     public void setLetter(String letter) {
         currentLetter = letter == null ? "" : letter.trim();
         userPath.reset();
         hasDrawing = false;
+        animationProgress = 0f;
+        if (traceAnimator != null) traceAnimator.cancel();
         buildTemplate();
         invalidate();
     }
@@ -63,7 +75,6 @@ public class CopticTracingView extends View {
         templatePath.reset();
         if (currentLetter.isEmpty() || getWidth() <= 0 || getHeight() <= 0) return;
 
-        // Build the real glyph outline instead of drawing a hard-coded Latin A.
         Paint glyphPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
         glyphPaint.setTypeface(android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.NORMAL));
         float maxTextSize = Math.min(getWidth(), getHeight()) * 0.76f;
@@ -81,12 +92,36 @@ public class CopticTracingView extends View {
         glyphPaint.getTextPath(currentLetter, 0, currentLetter.length(), x, y, templatePath);
     }
 
+    // Animates a guide stroke over the currently selected letter.
+    public void startAnimation() {
+        if (templatePath.isEmpty()) {
+            buildTemplate();
+        }
+        if (templatePath.isEmpty()) return;
+        if (traceAnimator != null) traceAnimator.cancel();
+        animationProgress = 0f;
+        traceAnimator = ValueAnimator.ofFloat(0f, 1f);
+        traceAnimator.setDuration(1800L);
+        traceAnimator.addUpdateListener(animator -> {
+            animationProgress = (float) animator.getAnimatedValue();
+            invalidate();
+        });
+        traceAnimator.start();
+    }
+
     @Override
     protected void onDraw(Canvas canvas) {
         super.onDraw(canvas);
         if (!templatePath.isEmpty()) {
             canvas.drawPath(templatePath, guidePaint);
             canvas.drawPath(templatePath, templatePaint);
+            if (animationProgress > 0f) {
+                PathMeasure measure = new PathMeasure(templatePath, false);
+                Path animatedPath = new Path();
+                float length = measure.getLength();
+                measure.getSegment(0f, length * animationProgress, animatedPath, true);
+                canvas.drawPath(animatedPath, animationPaint);
+            }
         }
         canvas.drawPath(userPath, tracePaint);
     }
@@ -125,7 +160,6 @@ public class CopticTracingView extends View {
         return hasDrawing;
     }
 
-    // Compare sampled points from the student's strokes with the displayed glyph outline.
     public boolean isDrawingCloseToTemplate() {
         if (!hasDrawing || templatePath.isEmpty()) return false;
         List<float[]> target = sample(templatePath, 180);
@@ -149,7 +183,7 @@ public class CopticTracingView extends View {
             float length = measure.getLength();
             if (length <= 0) continue;
             float[] pos = new float[2];
-            int steps = Math.max(2, (int) (count * length / Math.max(1f, measure.getLength())));
+            int steps = Math.max(2, count);
             for (int i = 0; i <= steps; i++) {
                 if (measure.getPosTan(length * i / steps, pos, null)) {
                     points.add(new float[]{pos[0], pos[1]});
@@ -172,6 +206,14 @@ public class CopticTracingView extends View {
     public void clear() {
         userPath.reset();
         hasDrawing = false;
+        animationProgress = 0f;
+        if (traceAnimator != null) traceAnimator.cancel();
         invalidate();
+    }
+
+    @Override
+    protected void onDetachedFromWindow() {
+        if (traceAnimator != null) traceAnimator.cancel();
+        super.onDetachedFromWindow();
     }
 }
