@@ -234,7 +234,7 @@ public class MainActivity extends BaseActivity implements ViewPagerAdapter.OnAll
             else if (id == R.id.drawer_hymns) safeStartActivity(HymnsActivity.class);
             else if (id == R.id.drawer_taks) safeStartActivity(TaksActivity.class);
             else if (id == R.id.drawer_agbya) safeStartActivity(AgbyaActivity.class);
-            else if (id == R.id.drawer_coptic) Toast.makeText(this, "قريباً", Toast.LENGTH_SHORT).show();
+            else if (id == R.id.drawer_coptic) safeStartActivity(CopticActivity.class);
             else if (id == R.id.drawer_settings) safeStartActivity(SettingActivity.class);
             else if (id == R.id.drawer_attendance) safeStartActivity(QrCodeScannerActivity.class);
             else if (id == R.id.drawer_students) safeStartActivity(ClassesActivity.class);
@@ -288,7 +288,7 @@ public class MainActivity extends BaseActivity implements ViewPagerAdapter.OnAll
         if (hymnsCard != null) hymnsCard.setOnClickListener(v -> safeStartActivity(HymnsActivity.class));
         if (agbyaCard != null) agbyaCard.setOnClickListener(v -> safeStartActivity(AgbyaActivity.class));
         if (taksCard != null) taksCard.setOnClickListener(v -> safeStartActivity(TaksActivity.class));
-        if (copticCard != null) copticCard.setOnClickListener(v -> Toast.makeText(v.getContext(),"قريباً", Toast.LENGTH_SHORT).show());
+        if (copticCard != null) copticCard.setOnClickListener(v -> safeStartActivity(CopticActivity.class));
         
         if (attendanceCard != null) attendanceCard.setOnClickListener(v -> safeStartActivity(QrCodeScannerActivity.class));
         if (classesCard != null) classesCard.setOnClickListener(v -> safeStartActivity(ClassesActivity.class));
