@@ -423,18 +423,32 @@ public class HymnsActivity extends BaseActivity implements AdapterView.OnItemCli
                 .get()
                 .addOnSuccessListener(queryDocumentSnapshots -> {
                     fullHymnList.clear();
+                    OfflineLessonCache localCache = OfflineLessonCache.getInstance(this);
                     for (QueryDocumentSnapshot document : queryDocumentSnapshots) {
-                        Hymn hymn = document.toObject(Hymn.class);
-                        if (hymn.getAgeLevel() != null) {
-                            fullHymnList.add(hymn);
+                        try {
+                            localCache.saveDocument("hymns", document.getId(), document.getData());
+                            Hymn hymn = document.toObject(Hymn.class);
+                            if (hymn.getAgeLevel() != null) fullHymnList.add(hymn);
+                        } catch (Exception e) {
+                            Log.e("HymnsActivity", "Error parsing/caching hymn: " + e.getMessage());
                         }
                     }
                     filterByTerm(termTabLayout.getSelectedTabPosition() + 1);
-                    if (listener != null) {
-                        listener.onDataFetched(fullHymnList);
-                    }
+                    if (listener != null) listener.onDataFetched(fullHymnList);
                 })
-                .addOnFailureListener(e -> Toast.makeText(this, "خطأ برجاء المحاولة وقت لاحق", Toast.LENGTH_SHORT).show());
+                .addOnFailureListener(e -> {
+                    Log.w("HymnsActivity", "Network fetch failed; loading locally cached hymns", e);
+                    fullHymnList.clear();
+                    fullHymnList.addAll(OfflineLessonCache.getInstance(this)
+                            .getLessons("hymns", level, 1, Hymn.class));
+                    filterByTerm(termTabLayout.getSelectedTabPosition() + 1);
+                    if (listener != null) listener.onDataFetched(fullHymnList);
+                    if (fullHymnList.isEmpty()) {
+                        Toast.makeText(this, "لا توجد دروس محفوظة لهذا المستوى. اتصل بالإنترنت لتحميلها أولاً.", Toast.LENGTH_LONG).show();
+                    } else {
+                        Toast.makeText(this, "يتم عرض الدروس المحفوظة بدون إنترنت", Toast.LENGTH_SHORT).show();
+                    }
+                });
     }
     @Override
     protected int getNavigationMenuItemId() {
