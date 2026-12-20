@@ -212,12 +212,14 @@ public class TaksActivity extends BaseActivity {
                 .get()
                 .addOnSuccessListener(queryDocumentSnapshots -> {
                     fullTaksList.clear();
+                    OfflineLessonCache localCache = OfflineLessonCache.getInstance(this);
                     for (QueryDocumentSnapshot document : queryDocumentSnapshots) {
                         try {
+                            localCache.saveDocument("taks", document.getId(), document.getData());
                             Taks taks = document.toObject(Taks.class);
                             if (taks != null) fullTaksList.add(taks);
                         } catch (Exception e) {
-                            Log.e("TaksActivity", "Error parsing Taks: " + e.getMessage());
+                            Log.e("TaksActivity", "Error parsing/caching Taks: " + e.getMessage());
                         }
                     }
                     Collections.sort(fullTaksList, (s1, s2) -> {
@@ -227,16 +229,28 @@ public class TaksActivity extends BaseActivity {
                             return Integer.compare(num1, num2);
                         } catch (Exception e) { return 0; }
                     });
-                    
                     filterByTerm(termTabLayout.getSelectedTabPosition() + 1);
                     progressBar.setVisibility(View.GONE);
                 })
                 .addOnFailureListener(e -> {
-                    Log.e("Firestore", "Error getting documents." + e.getMessage());
+                    Log.w("TaksActivity", "Network fetch failed; loading locally cached Taks", e);
+                    fullTaksList.clear();
+                    fullTaksList.addAll(OfflineLessonCache.getInstance(this)
+                            .getLessons("taks", level, 2, Taks.class));
+                    Collections.sort(fullTaksList, (s1, s2) -> {
+                        try {
+                            int num1 = Integer.parseInt(s1.getTitle().split("-")[0].trim());
+                            int num2 = Integer.parseInt(s2.getTitle().split("-")[0].trim());
+                            return Integer.compare(num1, num2);
+                        } catch (Exception ex) { return 0; }
+                    });
+                    filterByTerm(termTabLayout.getSelectedTabPosition() + 1);
                     progressBar.setVisibility(View.GONE);
+                    Toast.makeText(this, fullTaksList.isEmpty()
+                            ? "لا توجد دروس محفوظة لهذا المستوى. اتصل بالإنترنت لتحميلها أولاً."
+                            : "يتم عرض الدروس المحفوظة بدون إنترنت", Toast.LENGTH_LONG).show();
                 });
     }
-
     @Override
     protected void onSaveInstanceState(@NonNull Bundle outState) {
         super.onSaveInstanceState(outState);
