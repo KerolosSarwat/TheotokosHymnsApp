@@ -10,12 +10,12 @@ import android.widget.TableLayout;
 import android.widget.TextView;
 
 import androidx.core.content.ContextCompat;
+import androidx.core.content.res.ResourcesCompat;
 import androidx.preference.PreferenceManager;
 
 import com.google.android.material.card.MaterialCardView;
 
 public class TableLayoutHelper {
-
     public static TableLayout createTableLayout(Context context, String[] arabic, String[] coptic, String[] copticArabic) {
         return createTableLayout(context, arabic, coptic, copticArabic, true, true, true);
     }
@@ -77,7 +77,11 @@ public class TableLayoutHelper {
         body.setTextSize(TypedValue.COMPLEX_UNIT_SP, fontSize);
         body.setLineSpacing(dp(context, 5), 1.0f);
         body.setGravity(rtl ? Gravity.END : Gravity.CENTER);
-        body.setTextDirection(rtl ? TextView.TEXT_DIRECTION_RTL : TextView.TEXT_DIRECTION_FIRST_STRONG);
+        body.setTextDirection(rtl ? TextView.TEXT_DIRECTION_RTL : TextView.TEXT_DIRECTION_LTR);
+        if (!rtl) {
+            Typeface copticTypeface = ResourcesCompat.getFont(context, R.font.cairo);
+            if (copticTypeface != null) body.setTypeface(copticTypeface);
+        }
         content.addView(body);
 
         card.addView(content);
