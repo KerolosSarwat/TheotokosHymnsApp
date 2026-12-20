@@ -77,7 +77,7 @@ public class CopticTracingView extends View {
         if (currentLetter.isEmpty() || getWidth() <= 0 || getHeight() <= 0) return;
 
         Paint glyphPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-        android.graphics.Typeface copticTypeface = ResourcesCompat.getFont(getContext(), R.font.cairo);
+        android.graphics.Typeface copticTypeface = ResourcesCompat.getFont(getContext(), R.font.avva_shenouda);
         if (copticTypeface != null) glyphPaint.setTypeface(copticTypeface);
         float maxTextSize = Math.min(getWidth(), getHeight()) * 0.76f;
         glyphPaint.setTextSize(maxTextSize);
