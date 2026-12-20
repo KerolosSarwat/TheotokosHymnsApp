@@ -360,8 +360,8 @@ public class HymnsActivity extends BaseActivity implements AdapterView.OnItemCli
         try {
             for (int i = 0; i < rows.length(); i++) {
                 JSONObject row = rows.getJSONObject(i);
-                String classId = row.optString("class_id", "");
-                String className = row.optString("class_name", "");
+                String classId = row.optString("id", row.optString("class_id", ""));
+                String className = row.optString("name", row.optString("class_name", ""));
                 boolean exists = false;
                 for (JSONObject item : loaded) if (classId.equals(item.optString("class_id"))) exists = true;
                 if (!classId.isEmpty() && !className.isEmpty() && !exists) {
@@ -382,17 +382,17 @@ public class HymnsActivity extends BaseActivity implements AdapterView.OnItemCli
             }
             int selected = 0;
             for (int i = 0; i < loaded.size(); i++) {
-                if (loaded.get(i).optString("class_id").equals(selectedClassId)
+                if (loaded.get(i).optString("id", loaded.get(i).optString("class_id")).equals(selectedClassId)
                         || (!selectedLevel.isEmpty() && names.get(i).equals(selectedLevel))) {
                     selected = i;
                     break;
                 }
             }
-            selectedClassId = loaded.get(selected).optString("class_id");
+            selectedClassId = loaded.get(selected).optString("id", loaded.get(selected).optString("class_id"));
             selectedLevel = names.get(selected);
             spStudentLevel.setText(selectedLevel, false);
             spStudentLevel.setOnItemClickListener((parent, view, position, id) -> {
-                selectedClassId = curriculumClasses.get(position).optString("class_id");
+                selectedClassId = curriculumClasses.get(position).optString("id", curriculumClasses.get(position).optString("class_id"));
                 selectedLevel = curriculumClasses.get(position).optString("class_name");
                 loadHymnsFromSupabase();
             });
