@@ -11,6 +11,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.core.content.ContextCompat;
+import androidx.core.content.res.ResourcesCompat;
 
 import com.bumptech.glide.Glide;
 import com.google.android.material.card.MaterialCardView;
@@ -76,6 +77,7 @@ public class CopticLessonActivity extends BaseActivity {
         String arabic = safe(item.getArabicText());
         if (!coptic.isEmpty()) {
             TextView copticView = makeText(coptic, 30, true);
+            copticView.setTypeface(ResourcesCompat.getFont(this, R.font.cairo));
             copticView.setTextDirection(View.TEXT_DIRECTION_LTR);
             copticView.setGravity(Gravity.CENTER);
             body.addView(copticView);
