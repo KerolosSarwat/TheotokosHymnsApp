@@ -106,7 +106,7 @@ public final class SupabaseHymnClient {
             connection.setConnectTimeout(15000);
             connection.setReadTimeout(25000);
             connection.setRequestProperty("apikey", KEY);
-            connection.setRequestProperty("Authorization", "Bearer " + KEY);
+            // Publishable keys are sent in apikey only; they are not JWT bearer tokens.
             connection.setRequestProperty("Accept", "application/json");
             int status = connection.getResponseCode();
             InputStream stream = status >= 200 && status < 300
