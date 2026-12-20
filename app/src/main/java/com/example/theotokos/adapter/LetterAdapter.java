@@ -8,6 +8,7 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
+import androidx.core.content.res.ResourcesCompat;
 
 import com.example.theotokos.R;
 import com.example.theotokos.model.Letter;
@@ -63,6 +64,7 @@ public class LetterAdapter extends RecyclerView.Adapter<LetterAdapter.LetterView
         }
 
         public void bind(Letter letter, OnLetterClickListener listener) {
+            tvCopticLetter.setTypeface(ResourcesCompat.getFont(itemView.getContext(), R.font.cairo));
             tvCopticLetter.setText(letter.getCopticChar());
             tvLetterName.setText(letter.getName());
             pbLetterProgress.setProgress(letter.getProgress());
