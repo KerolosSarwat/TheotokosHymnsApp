@@ -55,7 +55,7 @@ public class LetterDetailFragment extends Fragment {
         Button btnClear = view.findViewById(R.id.btnClearTrace);
 
         if (letter != null) {
-            tvCoptic.setTypeface(ResourcesCompat.getFont(requireContext(), R.font.cairo));
+            tvCoptic.setTypeface(ResourcesCompat.getFont(requireContext(), R.font.avva_shenouda));
             tvCoptic.setText(letter.getCopticChar());
             tvName.setText(letter.getName() + " (" + letter.getPhonetic() + ")");
             tracingView.setLetter(letter.getCopticChar());
