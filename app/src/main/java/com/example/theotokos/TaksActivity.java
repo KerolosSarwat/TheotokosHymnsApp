@@ -209,7 +209,7 @@ public class TaksActivity extends BaseActivity {
 
     private void fetchTaksData(int level) {
         progressBar.setVisibility(View.VISIBLE);
-        FirebaseHelper.getTaksDatabase().whereArrayContains("ageLevel", level).whereEqualTo("yearNumber", 2)
+        FirebaseHelper.getTaksDatabase().whereEqualTo("yearNumber", 2)
                 .get()
                 .addOnSuccessListener(queryDocumentSnapshots -> {
                     fullTaksList.clear();
@@ -218,7 +218,7 @@ public class TaksActivity extends BaseActivity {
                         try {
                             localCache.saveDocument("taks", document.getId(), document.getData());
                             Taks taks = document.toObject(Taks.class);
-                            if (taks != null) fullTaksList.add(taks);
+                            if (taks != null && taks.getAgeLevel() != null && taks.getAgeLevel().contains(level)) fullTaksList.add(taks);
                         } catch (Exception e) {
                             Log.e("TaksActivity", "Error parsing/caching Taks: " + e.getMessage());
                         }
