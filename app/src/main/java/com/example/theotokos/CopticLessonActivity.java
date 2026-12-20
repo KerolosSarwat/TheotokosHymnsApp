@@ -77,7 +77,7 @@ public class CopticLessonActivity extends BaseActivity {
         String arabic = safe(item.getArabicText());
         if (!coptic.isEmpty()) {
             TextView copticView = makeText(coptic, 30, true);
-            copticView.setTypeface(ResourcesCompat.getFont(this, R.font.cairo));
+            copticView.setTypeface(ResourcesCompat.getFont(this, R.font.avva_shenouda));
             copticView.setTextDirection(View.TEXT_DIRECTION_LTR);
             copticView.setGravity(Gravity.CENTER);
             body.addView(copticView);
