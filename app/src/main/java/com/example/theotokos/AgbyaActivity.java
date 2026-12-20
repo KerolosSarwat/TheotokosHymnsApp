@@ -113,22 +113,41 @@ public class AgbyaActivity extends BaseActivity {
     private void loadLessons() {
         if(yearId.isEmpty()||classId.isEmpty()) return;
         final int id=++requestId;
+        final String cacheKey="lessons|AGBYA|"+classId+"|"+yearId+"|"+termCode(selectedTerm);
+        final int term=selectedTerm;
         progress.setVisibility(View.VISIBLE);
         executor.execute(() -> {
+            boolean fromCache=false;
+            JSONArray rows;
             try {
-                JSONArray rows=client.loadLessons("AGBYA",classId,yearId,termCode(selectedTerm));
-                List<Agbya> loaded=new ArrayList<>();
+                rows=client.loadLessons("AGBYA",classId,yearId,termCode(term));
+                OfflineLessonCache.getInstance(this).save(cacheKey,rows);
+            } catch(Exception networkError) {
+                rows=OfflineLessonCache.getInstance(this).get(cacheKey);
+                fromCache=true;
+                if(rows==null) {
+                    if(id==requestId) showError(networkError);
+                    return;
+                }
+            }
+            List<Agbya> loaded=new ArrayList<>();
+            try {
                 for(int i=0;i<rows.length();i++){
                     JSONObject row=rows.getJSONObject(i);Agbya item=new Agbya();
                     item.setTitle(row.optString("title",""));item.setContent(row.optString("content",""));
-                    item.setDescription(row.optString("description",""));item.setTerm(selectedTerm);loaded.add(item);
+                    item.setDescription(row.optString("description",""));item.setTerm(term);loaded.add(item);
                 }
-                runOnUiThread(() -> {
-                    if(id!=requestId||isFinishing()||isDestroyed())return;
-                    visibleLessons.clear();visibleLessons.addAll(loaded);adapter.notifyDataSetChanged();progress.setVisibility(View.GONE);
-                    if(loaded.isEmpty())Toast.makeText(this,"لا توجد صلوات منشورة لهذا الاختيار حالياً.",Toast.LENGTH_SHORT).show();
-                });
-            }catch(Exception e){if(id==requestId)showError(e);}
+            } catch(Exception parseError) {
+                if(id==requestId) showError(parseError);
+                return;
+            }
+            final boolean cached=fromCache;
+            runOnUiThread(() -> {
+                if(id!=requestId||isFinishing()||isDestroyed())return;
+                visibleLessons.clear();visibleLessons.addAll(loaded);adapter.notifyDataSetChanged();progress.setVisibility(View.GONE);
+                if(cached) Toast.makeText(this,"يتم عرض الصلوات المحفوظة بدون إنترنت",Toast.LENGTH_LONG).show();
+                else if(loaded.isEmpty())Toast.makeText(this,"لا توجد صلوات منشورة لهذا الاختيار حالياً.",Toast.LENGTH_SHORT).show();
+            });
         });
     }
 
