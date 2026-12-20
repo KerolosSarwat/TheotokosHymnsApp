@@ -419,7 +419,7 @@ public class HymnsActivity extends BaseActivity implements AdapterView.OnItemCli
     }
 
     private void fetchHymnData(int level) {
-        FirebaseHelper.getHymnsDatabase().whereArrayContains("ageLevel", level).whereEqualTo("yearNumber", 1)
+        FirebaseHelper.getHymnsDatabase().whereEqualTo("yearNumber", 1)
                 .get()
                 .addOnSuccessListener(queryDocumentSnapshots -> {
                     fullHymnList.clear();
@@ -428,7 +428,7 @@ public class HymnsActivity extends BaseActivity implements AdapterView.OnItemCli
                         try {
                             localCache.saveDocument("hymns", document.getId(), document.getData());
                             Hymn hymn = document.toObject(Hymn.class);
-                            if (hymn.getAgeLevel() != null) fullHymnList.add(hymn);
+                            if (hymn.getAgeLevel() != null && hymn.getAgeLevel().contains(level)) fullHymnList.add(hymn);
                         } catch (Exception e) {
                             Log.e("HymnsActivity", "Error parsing/caching hymn: " + e.getMessage());
                         }
