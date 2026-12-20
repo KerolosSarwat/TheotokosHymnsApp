@@ -133,29 +133,48 @@ public class TaksActivity extends BaseActivity {
     private void loadLessons() {
         if (yearId.isEmpty() || classId.isEmpty()) return;
         final int id = ++requestId;
+        final int term = selectedTerm;
+        final String cacheKey = "lessons|TAKS|" + classId + "|" + yearId + "|" + termCode(term);
         progress.setVisibility(View.VISIBLE);
         executor.execute(() -> {
+            boolean fromCache = false;
+            JSONArray rows;
             try {
-                JSONArray rows = client.loadLessons("TAKS", classId, yearId, termCode(selectedTerm));
-                List<Taks> loaded = new ArrayList<>();
+                rows = client.loadLessons("TAKS", classId, yearId, termCode(term));
+                OfflineLessonCache.getInstance(this).save(cacheKey, rows);
+            } catch (Exception networkError) {
+                rows = OfflineLessonCache.getInstance(this).get(cacheKey);
+                fromCache = true;
+                if (rows == null) {
+                    if (id == requestId) showError(networkError);
+                    return;
+                }
+            }
+            List<Taks> loaded = new ArrayList<>();
+            try {
                 for (int i=0;i<rows.length();i++) {
                     JSONObject row=rows.getJSONObject(i);
                     Taks item=new Taks();
                     item.setTitle(row.optString("title",""));
                     item.setContent(row.optString("content",""));
                     item.setHomework(row.optString("homework",""));
-                    item.setTerm(selectedTerm);
+                    item.setTerm(term);
                     loaded.add(item);
                 }
-                runOnUiThread(() -> {
-                    if (id != requestId || isFinishing() || isDestroyed()) return;
-                    allLessons.clear(); allLessons.addAll(loaded);
-                    visibleLessons.clear(); visibleLessons.addAll(loaded);
-                    adapter.notifyDataSetChanged();
-                    progress.setVisibility(View.GONE);
-                    if (loaded.isEmpty()) Toast.makeText(this, "لا توجد دروس منشورة لهذا الاختيار حالياً.", Toast.LENGTH_SHORT).show();
-                });
-            } catch (Exception e) { if (id == requestId) showError(e); }
+            } catch (Exception parseError) {
+                if (id == requestId) showError(parseError);
+                return;
+            }
+            final boolean cached = fromCache;
+            runOnUiThread(() -> {
+                if (id != requestId || isFinishing() || isDestroyed()) return;
+                allLessons.clear(); allLessons.addAll(loaded);
+                visibleLessons.clear(); visibleLessons.addAll(loaded);
+                adapter.notifyDataSetChanged();
+                progress.setVisibility(View.GONE);
+                if (cached) Toast.makeText(this, "يتم عرض الدروس المحفوظة بدون إنترنت", Toast.LENGTH_LONG).show();
+                else if (loaded.isEmpty()) Toast.makeText(this, "لا توجد دروس منشورة لهذا الاختيار حالياً.", Toast.LENGTH_SHORT).show();
+            });
         });
     }
 
