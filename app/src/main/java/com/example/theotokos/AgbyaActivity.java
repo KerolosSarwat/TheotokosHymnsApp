@@ -91,22 +91,49 @@ public class AgbyaActivity extends BaseActivity {
         progress.setVisibility(View.VISIBLE);
         executor.execute(() -> {
             try {
-                JSONArray yearRows=client.loadYears(), classRows=client.loadClasses();
-                List<JSONObject> loadedYears=new ArrayList<>(), loadedClasses=new ArrayList<>();
-                List<String> yearNames=new ArrayList<>(), classNames=new ArrayList<>();
-                for(int i=0;i<yearRows.length();i++){JSONObject o=yearRows.getJSONObject(i);loadedYears.add(o);yearNames.add(o.optString("name"));}
-                for(int i=0;i<classRows.length();i++){JSONObject o=classRows.getJSONObject(i);loadedClasses.add(o);classNames.add(o.optString("name"));}
-                runOnUiThread(() -> {
-                    if(isFinishing()||isDestroyed()) return;
-                    years.clear();years.addAll(loadedYears);classes.clear();classes.addAll(loadedClasses);
-                    yearPicker.setAdapter(new ArrayAdapter<>(this,android.R.layout.simple_spinner_dropdown_item,yearNames));
-                    classPicker.setAdapter(new ArrayAdapter<>(this,android.R.layout.simple_spinner_dropdown_item,classNames));
-                    if(years.isEmpty()||classes.isEmpty()){progress.setVisibility(View.GONE);Toast.makeText(this,"لا توجد سنوات أو فصول متاحة حالياً.",Toast.LENGTH_LONG).show();return;}
-                    yearId=years.get(0).optString("id");classId=classes.get(0).optString("id");
-                    yearPicker.setText(yearNames.get(0),false);classPicker.setText(classNames.get(0),false);
-                    loadLessons();
-                });
-            } catch(Exception e){showError(e);}
+                JSONArray yearRows = client.loadYears();
+                JSONArray classRows = client.loadClasses();
+                OfflineLessonCache cache = OfflineLessonCache.getInstance(this);
+                cache.save("years|AGBYA", yearRows);
+                cache.save("classes|AGBYA", classRows);
+                applyFilters(yearRows, classRows, false);
+            } catch (Exception networkError) {
+                JSONArray yearRows = OfflineLessonCache.getInstance(this).get("years|AGBYA");
+                JSONArray classRows = OfflineLessonCache.getInstance(this).get("classes|AGBYA");
+                if (yearRows != null && classRows != null) applyFilters(yearRows, classRows, true);
+                else showError(networkError);
+            }
+        });
+    }
+
+    private void applyFilters(JSONArray yearRows, JSONArray classRows, boolean fromCache) {
+        List<JSONObject> loadedYears = new ArrayList<>(), loadedClasses = new ArrayList<>();
+        List<String> yearNames = new ArrayList<>(), classNames = new ArrayList<>();
+        try {
+            for (int i=0;i<yearRows.length();i++) {
+                JSONObject row=yearRows.getJSONObject(i); loadedYears.add(row); yearNames.add(row.optString("name"));
+            }
+            for (int i=0;i<classRows.length();i++) {
+                JSONObject row=classRows.getJSONObject(i); loadedClasses.add(row); classNames.add(row.optString("name"));
+            }
+        } catch (Exception parseError) { showError(parseError); return; }
+        runOnUiThread(() -> {
+            if (isFinishing() || isDestroyed()) return;
+            years.clear(); years.addAll(loadedYears);
+            classes.clear(); classes.addAll(loadedClasses);
+            yearPicker.setAdapter(new ArrayAdapter<>(this, android.R.layout.simple_spinner_dropdown_item, yearNames));
+            classPicker.setAdapter(new ArrayAdapter<>(this, android.R.layout.simple_spinner_dropdown_item, classNames));
+            if (years.isEmpty() || classes.isEmpty()) {
+                progress.setVisibility(View.GONE);
+                Toast.makeText(this, "لا توجد سنوات أو فصول متاحة حالياً.", Toast.LENGTH_LONG).show();
+                return;
+            }
+            yearId = years.get(0).optString("id");
+            classId = classes.get(0).optString("id");
+            yearPicker.setText(yearNames.get(0), false);
+            classPicker.setText(classNames.get(0), false);
+            if (fromCache) Toast.makeText(this, "يتم استخدام بيانات الفصول المحفوظة بدون إنترنت", Toast.LENGTH_LONG).show();
+            loadLessons();
         });
     }
 
