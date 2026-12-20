@@ -13,6 +13,7 @@ import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
+import androidx.core.content.res.ResourcesCompat;
 
 import com.example.theotokos.model.Letter;
 import com.example.theotokos.ui.CopticTracingView;
@@ -54,6 +55,7 @@ public class LetterDetailFragment extends Fragment {
         Button btnClear = view.findViewById(R.id.btnClearTrace);
 
         if (letter != null) {
+            tvCoptic.setTypeface(ResourcesCompat.getFont(requireContext(), R.font.cairo));
             tvCoptic.setText(letter.getCopticChar());
             tvName.setText(letter.getName() + " (" + letter.getPhonetic() + ")");
             tracingView.setLetter(letter.getCopticChar());
