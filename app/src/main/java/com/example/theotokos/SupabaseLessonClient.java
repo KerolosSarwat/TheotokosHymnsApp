@@ -36,7 +36,7 @@ public final class SupabaseLessonClient {
                 : "agpeya_lesson_content(passage_type,passage_reference,passage_text,explanation)";
         String path = "/rest/v1/lesson_curricula?select=id,display_order"
                 + ",lesson_curriculum_lessons(display_order,lesson:lessons!inner(id,title,description,lesson_order,"
-                + "subject_id,stage_id," + contentRelation + "))"
+                + "subject_id,stage_id,source_data," + contentRelation + "))"
                 + "&subject_id=eq." + enc(subjectId)
                 + "&class_id=eq." + enc(classId)
                 + "&curriculum_year_id=eq." + enc(yearId)
@@ -67,9 +67,22 @@ public final class SupabaseLessonClient {
                     item.put("homework", body == null ? "" : body.optString("topic", ""));
                 } else {
                     JSONObject body = firstObject(lesson.optJSONArray("agpeya_lesson_content"));
+                    JSONObject sourceData = lesson.optJSONObject("source_data");
+                    JSONObject sourceLesson = sourceData == null ? null : sourceData.optJSONObject("data");
                     String passage = body == null ? "" : body.optString("passage_text", "");
                     String explanation = body == null ? "" : body.optString("explanation", "");
                     String reference = body == null ? "" : body.optString("passage_reference", "");
+                    // Fall back to the imported source document when the related content row
+                    // is not returned by the embedded Supabase relation.
+                    if (passage.trim().isEmpty() && sourceLesson != null) {
+                        passage = sourceLesson.optString("content", "");
+                    }
+                    if (explanation.trim().isEmpty() && sourceLesson != null) {
+                        explanation = sourceLesson.optString("description", "");
+                    }
+                    if (reference.trim().isEmpty() && body != null) {
+                        reference = body.optString("passage_type", "");
+                    }
                     item.put("content", appendSection(passage, explanation));
                     item.put("description", reference);
                 }
