@@ -79,7 +79,7 @@ public class TableLayoutHelper {
         body.setGravity(rtl ? Gravity.END : Gravity.CENTER);
         body.setTextDirection(rtl ? TextView.TEXT_DIRECTION_RTL : TextView.TEXT_DIRECTION_LTR);
         if (!rtl) {
-            Typeface copticTypeface = ResourcesCompat.getFont(context, R.font.cairo);
+            Typeface copticTypeface = ResourcesCompat.getFont(context, R.font.avva_shenouda);
             if (copticTypeface != null) body.setTypeface(copticTypeface);
         }
         content.addView(body);
