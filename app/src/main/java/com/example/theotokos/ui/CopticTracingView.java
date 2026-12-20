@@ -13,6 +13,7 @@ import android.view.MotionEvent;
 import android.view.View;
 
 import androidx.annotation.Nullable;
+import androidx.core.content.res.ResourcesCompat;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -76,7 +77,8 @@ public class CopticTracingView extends View {
         if (currentLetter.isEmpty() || getWidth() <= 0 || getHeight() <= 0) return;
 
         Paint glyphPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-        glyphPaint.setTypeface(android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.NORMAL));
+        android.graphics.Typeface copticTypeface = ResourcesCompat.getFont(getContext(), R.font.cairo);
+        if (copticTypeface != null) glyphPaint.setTypeface(copticTypeface);
         float maxTextSize = Math.min(getWidth(), getHeight()) * 0.76f;
         glyphPaint.setTextSize(maxTextSize);
         Rect bounds = new Rect();
