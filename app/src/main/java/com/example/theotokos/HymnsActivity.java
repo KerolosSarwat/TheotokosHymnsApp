@@ -389,10 +389,30 @@ public class HymnsActivity extends BaseActivity implements AdapterView.OnItemCli
         final String termCode = term == 1 ? "first" : term == 2 ? "second" : "third";
         if (classId.isEmpty() || yearId.isEmpty()) return;
         final int requestId = ++hymnLoadRequestId;
+        final String cacheKey = "lessons|HYMNS|" + classId + "|" + yearId + "|" + termCode;
         hymnExecutor.execute(() -> {
+            boolean fromCache = false;
+            JSONArray rows;
             try {
-                JSONArray rows = supabaseHymnClient.loadLessons(classId, yearId, termCode);
-                List<Hymn> loaded = new ArrayList<>();
+                rows = supabaseHymnClient.loadLessons(classId, yearId, termCode);
+                OfflineLessonCache.getInstance(this).save(cacheKey, rows);
+            } catch (Exception networkError) {
+                Log.w("HymnsActivity", "Supabase hymns load failed; trying local cache", networkError);
+                rows = OfflineLessonCache.getInstance(this).get(cacheKey);
+                fromCache = true;
+                if (rows == null) {
+                    runOnUiThread(() -> {
+                        if (requestId == hymnLoadRequestId && classId.equals(selectedClassId)
+                                && yearId.equals(selectedYearId)
+                                && term == termTabLayout.getSelectedTabPosition() + 1
+                                && !isFinishing() && !isDestroyed()) showCurriculumError(networkError);
+                    });
+                    return;
+                }
+            }
+
+            List<Hymn> loaded = new ArrayList<>();
+            try {
                 for (int i = 0; i < rows.length(); i++) {
                     JSONObject row = rows.getJSONObject(i);
                     loaded.add(new Hymn(row.optString("arabized_coptic_text", ""),
@@ -400,33 +420,34 @@ public class HymnsActivity extends BaseActivity implements AdapterView.OnItemCli
                             row.optString("title", ""), new ArrayList<>(),
                             row.optString("audio_url", ""), term));
                 }
+            } catch (Exception parseError) {
                 runOnUiThread(() -> {
-                    if (requestId != hymnLoadRequestId
-                            || !classId.equals(selectedClassId)
-                            || !yearId.equals(selectedYearId)
-                            || term != termTabLayout.getSelectedTabPosition() + 1) {
-                        return;
-                    }
-                    fullHymnList.clear();
-                    fullHymnList.addAll(loaded);
-                    filterByTerm(term);
-                    if (loaded.isEmpty()) {
-                        showNoCurriculum("لا توجد ألحان منشورة لهذا الفصل والترم حتى الآن.");
-                    } else if (!restoredHymnTitle.isEmpty()) {
-                        restoreHymnSelection(restoredHymnTitle);
-                        restoredHymnTitle = "";
-                    }
-                    if (listener != null) listener.onDataFetched(fullHymnList);
+                    if (requestId == hymnLoadRequestId && !isFinishing() && !isDestroyed()) showCurriculumError(parseError);
                 });
-            } catch (Exception error) {
-                Log.e("HymnsActivity", "Supabase hymns load failed", error);
-                runOnUiThread(() -> {
-                    if (requestId == hymnLoadRequestId && classId.equals(selectedClassId)
-                            && yearId.equals(selectedYearId)
-                            && term == termTabLayout.getSelectedTabPosition() + 1
-                            && !isFinishing() && !isDestroyed()) showCurriculumError(error);
-                });
+                return;
             }
+            final boolean cached = fromCache;
+            runOnUiThread(() -> {
+                if (requestId != hymnLoadRequestId
+                        || !classId.equals(selectedClassId)
+                        || !yearId.equals(selectedYearId)
+                        || term != termTabLayout.getSelectedTabPosition() + 1
+                        || isFinishing() || isDestroyed()) return;
+                fullHymnList.clear();
+                fullHymnList.addAll(loaded);
+                filterByTerm(term);
+                if (cached) {
+                    Toast.makeText(this, loaded.isEmpty()
+                            ? "لا توجد ألحان محفوظة لهذا الاختيار."
+                            : "يتم عرض الألحان المحفوظة بدون إنترنت", Toast.LENGTH_LONG).show();
+                } else if (loaded.isEmpty()) {
+                    showNoCurriculum("لا توجد ألحان منشورة لهذا الفصل والترم حتى الآن.");
+                } else if (!restoredHymnTitle.isEmpty()) {
+                    restoreHymnSelection(restoredHymnTitle);
+                    restoredHymnTitle = "";
+                }
+                if (listener != null) listener.onDataFetched(fullHymnList);
+            });
         });
     }
 
