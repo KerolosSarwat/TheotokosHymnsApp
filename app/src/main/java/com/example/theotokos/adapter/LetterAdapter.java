@@ -64,7 +64,7 @@ public class LetterAdapter extends RecyclerView.Adapter<LetterAdapter.LetterView
         }
 
         public void bind(Letter letter, OnLetterClickListener listener) {
-            tvCopticLetter.setTypeface(ResourcesCompat.getFont(itemView.getContext(), R.font.cairo));
+            tvCopticLetter.setTypeface(ResourcesCompat.getFont(itemView.getContext(), R.font.avva_shenouda));
             tvCopticLetter.setText(letter.getCopticChar());
             tvLetterName.setText(letter.getName());
             pbLetterProgress.setProgress(letter.getProgress());
