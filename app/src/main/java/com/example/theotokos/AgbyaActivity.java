@@ -173,7 +173,7 @@ public class AgbyaActivity extends BaseActivity {
 
     private void fetchAgbyaData(int level, int yearNumber) {
         progressBar.setVisibility(View.VISIBLE);
-        FirebaseHelper.getAgbyaDatabase().whereArrayContains("ageLevel", level).whereEqualTo("yearNumber", yearNumber)
+        FirebaseHelper.getAgbyaDatabase().whereEqualTo("yearNumber", yearNumber)
                 .get()
                 .addOnSuccessListener(queryDocumentSnapshots -> {
                     fullAgbyaList.clear();
@@ -182,7 +182,7 @@ public class AgbyaActivity extends BaseActivity {
                         try {
                             localCache.saveDocument("agbya", document.getId(), document.getData());
                             Agbya agbya = document.toObject(Agbya.class);
-                            if (agbya != null) fullAgbyaList.add(agbya);
+                            if (agbya != null && agbya.getAgeLevel() != null && agbya.getAgeLevel().contains(level)) fullAgbyaList.add(agbya);
                         } catch (Exception e) {
                             Log.e("AgbyaActivity", "Error parsing/caching Agbya: " + e.getMessage());
                         }
