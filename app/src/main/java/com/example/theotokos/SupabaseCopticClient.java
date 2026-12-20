@@ -48,7 +48,8 @@ public final class SupabaseCopticClient {
                 + "&lesson_curriculum_lessons.lesson.is_published=eq.true"
                 + "&lesson_curriculum_lessons.lesson.subject_id=eq." + enc(SUBJECT_ID)
                 + "&order=display_order.asc"
-                + "&lesson_curriculum_lessons.order=display_order.asc";
+                + "&lesson_curriculum_lessons.order=display_order.asc"
+                + "&lesson_curriculum_lessons.lesson.coptic_lesson_items.order=display_order.asc";
 
         JSONArray curricula = get(path);
         JSONArray lessons = new JSONArray();
