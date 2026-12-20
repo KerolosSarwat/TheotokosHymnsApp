@@ -60,6 +60,9 @@
             android:name=".CopticActivity"
             android:exported="false" />
         <activity
+            android:name=".CopticLessonActivity"
+            android:exported="false" />
+        <activity
             android:name=".AgbyaActivity"
             android:exported="false" />
         <activity
