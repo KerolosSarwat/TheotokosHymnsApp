@@ -44,7 +44,7 @@ public class CopticLetterActivity extends BaseActivity implements TextToSpeech.O
         Button btnCheck = findViewById(R.id.btnCheck);
         feedback = findViewById(R.id.feedback);
 
-        typeface = ResourcesCompat.getFont(this, R.font.cairo);
+        typeface = ResourcesCompat.getFont(this, R.font.avva_shenouda);
         SharedPreferences sharedPreferences = PreferenceManager.getDefaultSharedPreferences(this);
         fontSize = SettingsFragment.getFontSize(sharedPreferences);
         tts = new TextToSpeech(this, this);
