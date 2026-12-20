@@ -1,157 +1,177 @@
 package com.example.theotokos.ui;
 
-import android.animation.ValueAnimator;
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Color;
-import android.graphics.DashPathEffect;
 import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.PathMeasure;
+import android.graphics.Rect;
 import android.util.AttributeSet;
 import android.view.MotionEvent;
 import android.view.View;
 
 import androidx.annotation.Nullable;
-import androidx.core.content.res.ResourcesCompat;
-
-import com.example.theotokos.R;
 
 import java.util.ArrayList;
 import java.util.List;
 
 public class CopticTracingView extends View {
-
-    private Paint templatePaint;
-    private Paint tracePaint;
-    private Paint animatePaint;
-    
-    private List<Path> templatePaths = new ArrayList<>();
-    private Path userPath = new Path();
-    
-    private float animatedFraction = 0f;
-    private ValueAnimator animator;
+    private final Paint templatePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint tracePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint guidePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Path templatePath = new Path();
+    private final Path userPath = new Path();
     private String currentLetter = "";
+    private boolean hasDrawing = false;
 
     public CopticTracingView(Context context, @Nullable AttributeSet attrs) {
         super(context, attrs);
-        init();
-    }
-
-    private void init() {
-        templatePaint = new Paint();
         templatePaint.setColor(Color.LTGRAY);
-        templatePaint.setStrokeWidth(30f);
         templatePaint.setStyle(Paint.Style.STROKE);
-        templatePaint.setStrokeJoin(Paint.Join.ROUND);
+        templatePaint.setStrokeWidth(7f);
         templatePaint.setStrokeCap(Paint.Cap.ROUND);
-        templatePaint.setAntiAlias(true);
+        templatePaint.setStrokeJoin(Paint.Join.ROUND);
 
-        tracePaint = new Paint();
-        tracePaint.setColor(Color.parseColor("#6F0303")); // Theme color
-        tracePaint.setStrokeWidth(25f);
+        tracePaint.setColor(Color.parseColor("#193650"));
         tracePaint.setStyle(Paint.Style.STROKE);
-        tracePaint.setStrokeJoin(Paint.Join.ROUND);
+        tracePaint.setStrokeWidth(9f);
         tracePaint.setStrokeCap(Paint.Cap.ROUND);
-        tracePaint.setAntiAlias(true);
+        tracePaint.setStrokeJoin(Paint.Join.ROUND);
 
-        animatePaint = new Paint(tracePaint);
-        animatePaint.setColor(Color.BLUE);
+        guidePaint.setColor(Color.parseColor("#B8A98A"));
+        guidePaint.setStyle(Paint.Style.STROKE);
+        guidePaint.setStrokeWidth(2f);
+        guidePaint.setPathEffect(new android.graphics.DashPathEffect(new float[]{10f, 10f}, 0));
     }
 
     public void setLetter(String letter) {
-        this.currentLetter = letter;
-        // In a real app, you'd load path data for 'letter'
-        // For demonstration, we'll create a simple 'A' like shape if letter is Alpha
-        generateTemplatePaths(letter);
+        currentLetter = letter == null ? "" : letter.trim();
         userPath.reset();
+        hasDrawing = false;
+        buildTemplate();
         invalidate();
     }
 
-    private void generateTemplatePaths(String letter) {
-        templatePaths.clear();
-        float w = getWidth() > 0 ? getWidth() : 800;
-        float h = getHeight() > 0 ? getHeight() : 800;
-        float centerX = w / 2;
-        float centerY = h / 2;
-        float size = Math.min(w, h) * 0.3f;
-
-        // Dummy path generation logic - Replace with real SVG/Path data
-        Path p = new Path();
-        p.moveTo(centerX - size, centerY + size);
-        p.lineTo(centerX, centerY - size);
-        p.lineTo(centerX + size, centerY + size);
-        templatePaths.add(p);
-        
-        Path p2 = new Path();
-        p2.moveTo(centerX - size/2, centerY);
-        p2.lineTo(centerX + size/2, centerY);
-        templatePaths.add(p2);
+    @Override
+    protected void onSizeChanged(int w, int h, int oldw, int oldh) {
+        super.onSizeChanged(w, h, oldw, oldh);
+        buildTemplate();
     }
 
-    public void startAnimation() {
-        if (animator != null && animator.isRunning()) animator.cancel();
-        
-        animator = ValueAnimator.ofFloat(0f, 1f);
-        animator.setDuration(2000);
-        animator.addUpdateListener(animation -> {
-            animatedFraction = (float) animation.getAnimatedValue();
-            invalidate();
-        });
-        animator.start();
+    private void buildTemplate() {
+        templatePath.reset();
+        if (currentLetter.isEmpty() || getWidth() <= 0 || getHeight() <= 0) return;
+
+        // Build the real glyph outline instead of drawing a hard-coded Latin A.
+        Paint glyphPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        glyphPaint.setTypeface(android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.NORMAL));
+        float maxTextSize = Math.min(getWidth(), getHeight()) * 0.76f;
+        glyphPaint.setTextSize(maxTextSize);
+        Rect bounds = new Rect();
+        glyphPaint.getTextBounds(currentLetter, 0, currentLetter.length(), bounds);
+        if (bounds.width() == 0 || bounds.height() == 0) return;
+
+        float scale = Math.min((getWidth() * 0.68f) / bounds.width(),
+                (getHeight() * 0.68f) / bounds.height());
+        glyphPaint.setTextSize(maxTextSize * scale);
+        glyphPaint.getTextBounds(currentLetter, 0, currentLetter.length(), bounds);
+        float x = (getWidth() - bounds.width()) / 2f - bounds.left;
+        float y = (getHeight() - bounds.height()) / 2f - bounds.top;
+        glyphPaint.getTextPath(currentLetter, 0, currentLetter.length(), x, y, templatePath);
     }
 
     @Override
     protected void onDraw(Canvas canvas) {
         super.onDraw(canvas);
-
-        // Draw Template
-        for (Path path : templatePaths) {
-            canvas.drawPath(path, templatePaint);
+        if (!templatePath.isEmpty()) {
+            canvas.drawPath(templatePath, guidePaint);
+            canvas.drawPath(templatePath, templatePaint);
         }
-
-        // Draw User Trace
         canvas.drawPath(userPath, tracePaint);
-
-        // Draw Animation
-        if (animatedFraction > 0) {
-            drawAnimatedStroke(canvas);
-        }
-    }
-
-    private void drawAnimatedStroke(Canvas canvas) {
-        for (Path path : templatePaths) {
-            PathMeasure pm = new PathMeasure(path, false);
-            float length = pm.getLength();
-            Path partialPath = new Path();
-            pm.getSegment(0, length * animatedFraction, partialPath, true);
-            canvas.drawPath(partialPath, animatePaint);
-        }
     }
 
     @Override
     public boolean onTouchEvent(MotionEvent event) {
         float x = event.getX();
         float y = event.getY();
-
-        switch (event.getAction()) {
+        switch (event.getActionMasked()) {
             case MotionEvent.ACTION_DOWN:
                 userPath.moveTo(x, y);
-                break;
+                hasDrawing = true;
+                invalidate();
+                return true;
             case MotionEvent.ACTION_MOVE:
                 userPath.lineTo(x, y);
-                break;
+                invalidate();
+                return true;
             case MotionEvent.ACTION_UP:
-                // Check if user followed the path (simplified)
-                break;
+                userPath.lineTo(x, y);
+                invalidate();
+                performClick();
+                return true;
+            default:
+                return true;
         }
-        invalidate();
+    }
+
+    @Override
+    public boolean performClick() {
+        super.performClick();
         return true;
+    }
+
+    public boolean hasDrawing() {
+        return hasDrawing;
+    }
+
+    // Compare sampled points from the student's strokes with the displayed glyph outline.
+    public boolean isDrawingCloseToTemplate() {
+        if (!hasDrawing || templatePath.isEmpty()) return false;
+        List<float[]> target = sample(templatePath, 180);
+        List<float[]> drawn = sample(userPath, 220);
+        if (target.isEmpty() || drawn.isEmpty()) return false;
+
+        float tolerance = Math.max(18f, Math.min(getWidth(), getHeight()) * 0.075f);
+        int nearTarget = 0;
+        for (float[] p : drawn) if (nearestDistance(p, target) <= tolerance) nearTarget++;
+        int coveredTarget = 0;
+        for (float[] p : target) if (nearestDistance(p, drawn) <= tolerance * 1.35f) coveredTarget++;
+        float precision = (float) nearTarget / drawn.size();
+        float coverage = (float) coveredTarget / target.size();
+        return precision >= 0.55f && coverage >= 0.22f;
+    }
+
+    private List<float[]> sample(Path path, int count) {
+        List<float[]> points = new ArrayList<>();
+        PathMeasure measure = new PathMeasure(path, false);
+        do {
+            float length = measure.getLength();
+            if (length <= 0) continue;
+            float[] pos = new float[2];
+            int steps = Math.max(2, (int) (count * length / Math.max(1f, measure.getLength())));
+            for (int i = 0; i <= steps; i++) {
+                if (measure.getPosTan(length * i / steps, pos, null)) {
+                    points.add(new float[]{pos[0], pos[1]});
+                }
+            }
+        } while (measure.nextContour());
+        return points;
+    }
+
+    private float nearestDistance(float[] point, List<float[]> candidates) {
+        float best = Float.MAX_VALUE;
+        for (float[] candidate : candidates) {
+            float dx = point[0] - candidate[0];
+            float dy = point[1] - candidate[1];
+            best = Math.min(best, (float) Math.sqrt(dx * dx + dy * dy));
+        }
+        return best;
     }
 
     public void clear() {
         userPath.reset();
-        animatedFraction = 0;
+        hasDrawing = false;
         invalidate();
     }
 }
