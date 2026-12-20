@@ -176,9 +176,15 @@ public class AgbyaActivity extends BaseActivity {
                 .get()
                 .addOnSuccessListener(queryDocumentSnapshots -> {
                     fullAgbyaList.clear();
+                    OfflineLessonCache localCache = OfflineLessonCache.getInstance(this);
                     for (QueryDocumentSnapshot document : queryDocumentSnapshots) {
-                        Agbya agbya = document.toObject(Agbya.class);
-                        if (agbya != null) fullAgbyaList.add(agbya);
+                        try {
+                            localCache.saveDocument("agbya", document.getId(), document.getData());
+                            Agbya agbya = document.toObject(Agbya.class);
+                            if (agbya != null) fullAgbyaList.add(agbya);
+                        } catch (Exception e) {
+                            Log.e("AgbyaActivity", "Error parsing/caching Agbya: " + e.getMessage());
+                        }
                     }
                     Collections.sort(fullAgbyaList, (s1, s2) -> {
                         try {
@@ -187,13 +193,26 @@ public class AgbyaActivity extends BaseActivity {
                             return Integer.compare(num1, num2);
                         } catch (Exception e) { return 0; }
                     });
-                    
                     filterByTerm(termTabLayout.getSelectedTabPosition() + 1);
                     progressBar.setVisibility(View.GONE);
                 })
                 .addOnFailureListener(e -> {
-                    Log.e("Firestore", "Error getting documents." + e.getMessage());
+                    Log.w("AgbyaActivity", "Network fetch failed; loading locally cached Agbya", e);
+                    fullAgbyaList.clear();
+                    fullAgbyaList.addAll(OfflineLessonCache.getInstance(this)
+                            .getLessons("agbya", level, yearNumber, Agbya.class));
+                    Collections.sort(fullAgbyaList, (s1, s2) -> {
+                        try {
+                            int num1 = Integer.parseInt(s1.getTitle().split("-")[0].trim());
+                            int num2 = Integer.parseInt(s2.getTitle().split("-")[0].trim());
+                            return Integer.compare(num1, num2);
+                        } catch (Exception ex) { return 0; }
+                    });
+                    filterByTerm(termTabLayout.getSelectedTabPosition() + 1);
                     progressBar.setVisibility(View.GONE);
+                    Toast.makeText(this, fullAgbyaList.isEmpty()
+                            ? "لا توجد دروس محفوظة لهذا المستوى. اتصل بالإنترنت لتحميلها أولاً."
+                            : "يتم عرض الدروس المحفوظة بدون إنترنت", Toast.LENGTH_LONG).show();
                 });
     }
     @Override
