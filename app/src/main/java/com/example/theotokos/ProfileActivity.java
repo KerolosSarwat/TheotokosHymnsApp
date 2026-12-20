@@ -293,18 +293,51 @@ public class ProfileActivity extends BaseActivity {
     private void fetchStudentData(String code) {
         new Thread(() -> {
             try {
-                SupabaseAuthClient client=new SupabaseAuthClient(this);
-                org.json.JSONObject row=client.loadStudentByCode(code);
-                User student=mapSupabaseStudent(row);
-                org.json.JSONArray degreeRows=client.loadStudentTermDegrees(row.optString("id",""));
-                student.setDegree(mapSupabaseDegrees(degreeRows));
+                SupabaseAuthClient client = new SupabaseAuthClient(this);
+                org.json.JSONObject row = client.loadStudentByCode(code);
+                User student = mapSupabaseStudent(row);
+                String studentId = row.optString("id", "");
+
+                // Render the student's basic profile immediately. Grades are a separate,
+                // permission-controlled request and must not prevent the profile from opening.
                 runOnUiThread(() -> {
-                    if(isFinishing()||isDestroyed()) return;
-                    user=student; supabaseStudentId=row.optString("id","");
-                    updateUserUI(user); loadAttendanceHistory();
+                    if (isFinishing() || isDestroyed()) return;
+                    user = student;
+                    supabaseStudentId = studentId;
+                    updateUserUI(user);
                 });
-            } catch(Exception error) {
-                runOnUiThread(() -> Toast.makeText(this,"تعذر تحميل بيانات الطالب من Supabase: "+error.getMessage(),Toast.LENGTH_LONG).show());
+
+                try {
+                    org.json.JSONArray degreeRows = client.loadStudentTermDegrees(studentId);
+                    Degree degree = mapSupabaseDegrees(degreeRows);
+                    runOnUiThread(() -> {
+                        if (isFinishing() || isDestroyed()) return;
+                        if (user == student) {
+                            student.setDegree(degree);
+                            updateDegreesUI();
+                        }
+                    });
+                } catch (Exception gradeError) {
+                    Log.e("ProfileActivity", "Could not load viewed student's term degrees", gradeError);
+                    runOnUiThread(() -> {
+                        if (!isFinishing() && !isDestroyed()) {
+                            Toast.makeText(this, "تم تحميل بيانات الطالب، لكن تعذر تحميل الدرجات: "
+                                    + gradeError.getMessage(), Toast.LENGTH_LONG).show();
+                        }
+                    });
+                }
+
+                runOnUiThread(() -> {
+                    if (!isFinishing() && !isDestroyed()) loadAttendanceHistory();
+                });
+            } catch (Exception error) {
+                Log.e("ProfileActivity", "Could not load viewed student profile", error);
+                runOnUiThread(() -> {
+                    if (!isFinishing() && !isDestroyed()) {
+                        Toast.makeText(this, "تعذر تحميل بيانات الطالب من Supabase: "
+                                + error.getMessage(), Toast.LENGTH_LONG).show();
+                    }
+                });
             }
         }).start();
     }
