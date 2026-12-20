@@ -292,37 +292,46 @@ public class HymnsActivity extends BaseActivity implements AdapterView.OnItemCli
         hymnExecutor.execute(() -> {
             try {
                 JSONArray rows = supabaseHymnClient.loadYears();
-                List<JSONObject> loaded = new ArrayList<>();
-                List<String> names = new ArrayList<>();
-                for (int i = 0; i < rows.length(); i++) {
-                    JSONObject row = rows.getJSONObject(i);
-                    loaded.add(row);
-                    names.add(row.optString("name", ""));
-                }
-                runOnUiThread(() -> {
-                    if (requestId != yearsLoadRequestId || isFinishing() || isDestroyed()) return;
-                    curriculumYears.clear();
-                    curriculumYears.addAll(loaded);
-                    spCurriculumYear.setAdapter(new ArrayAdapter<>(this, android.R.layout.simple_spinner_dropdown_item, names));
-                    if (loaded.isEmpty()) { showNoCurriculum("لا توجد سنوات منهج ألحان متاحة حالياً."); return; }
-                    int selected = 0;
-                    for (int i = 0; i < loaded.size(); i++) if (loaded.get(i).optString("id").equals(selectedYearId)) selected = i;
-                    selectedYearId = loaded.get(selected).optString("id");
-                    spCurriculumYear.setText(names.get(selected), false);
-                    spCurriculumYear.setOnItemClickListener((parent, view, position, id) -> {
-                        selectedYearId = curriculumYears.get(position).optString("id");
-                        selectedClassId = "";
-                        selectedLevel = "";
-                        loadCurriculumClasses();
-                    });
-                    loadCurriculumClasses();
-                });
+                OfflineLessonCache.getInstance(this).save("years|HYMNS", rows);
+                applyCurriculumYears(rows, requestId, false);
             } catch (Exception error) {
-                Log.e("HymnsActivity", "Supabase years load failed", error);
-                runOnUiThread(() -> {
+                JSONArray cached = OfflineLessonCache.getInstance(this).get("years|HYMNS");
+                if (cached != null) applyCurriculumYears(cached, requestId, true);
+                else runOnUiThread(() -> {
                     if (requestId == yearsLoadRequestId && !isFinishing() && !isDestroyed()) showCurriculumError(error);
                 });
             }
+        });
+    }
+
+    private void applyCurriculumYears(JSONArray rows, int requestId, boolean fromCache) {
+        List<JSONObject> loaded = new ArrayList<>();
+        List<String> names = new ArrayList<>();
+        try {
+            for (int i = 0; i < rows.length(); i++) {
+                JSONObject row = rows.getJSONObject(i);
+                loaded.add(row);
+                names.add(row.optString("name", ""));
+            }
+        } catch (Exception error) { showCurriculumError(error); return; }
+        runOnUiThread(() -> {
+            if (requestId != yearsLoadRequestId || isFinishing() || isDestroyed()) return;
+            curriculumYears.clear();
+            curriculumYears.addAll(loaded);
+            spCurriculumYear.setAdapter(new ArrayAdapter<>(this, android.R.layout.simple_spinner_dropdown_item, names));
+            if (loaded.isEmpty()) { showNoCurriculum("لا توجد سنوات منهج ألحان متاحة حالياً."); return; }
+            int selected = 0;
+            for (int i = 0; i < loaded.size(); i++) if (loaded.get(i).optString("id").equals(selectedYearId)) selected = i;
+            selectedYearId = loaded.get(selected).optString("id");
+            spCurriculumYear.setText(names.get(selected), false);
+            spCurriculumYear.setOnItemClickListener((parent, view, position, id) -> {
+                selectedYearId = curriculumYears.get(position).optString("id");
+                selectedClassId = "";
+                selectedLevel = "";
+                loadCurriculumClasses();
+            });
+            if (fromCache) Toast.makeText(this, "يتم استخدام سنوات المنهج المحفوظة بدون إنترنت", Toast.LENGTH_LONG).show();
+            loadCurriculumClasses();
         });
     }
 
@@ -332,53 +341,63 @@ public class HymnsActivity extends BaseActivity implements AdapterView.OnItemCli
         hymnExecutor.execute(() -> {
             try {
                 JSONArray rows = supabaseHymnClient.loadClasses(yearId);
-                List<JSONObject> loaded = new ArrayList<>();
-                List<String> names = new ArrayList<>();
-                for (int i = 0; i < rows.length(); i++) {
-                    JSONObject row = rows.getJSONObject(i);
-                    String classId = row.optString("class_id", "");
-                    String className = row.optString("class_name", "");
-                    boolean exists = false;
-                    for (JSONObject item : loaded) if (classId.equals(item.optString("class_id"))) exists = true;
-                    if (!classId.isEmpty() && !className.isEmpty() && !exists) {
-                        loaded.add(row);
-                        names.add(className);
-                    }
-                }
-                runOnUiThread(() -> {
-                    if (requestId != classesLoadRequestId || !yearId.equals(selectedYearId) || isFinishing() || isDestroyed()) return;
-                    curriculumClasses.clear();
-                    curriculumClasses.addAll(loaded);
-                    spStudentLevel.setAdapter(new ArrayAdapter<>(this, android.R.layout.simple_spinner_dropdown_item, names));
-                    if (loaded.isEmpty()) {
-                        selectedClassId = "";
-                        showNoCurriculum("لا يوجد منهج منشور لهذا العام حتى الآن.");
-                        return;
-                    }
-                    int selected = 0;
-                    for (int i = 0; i < loaded.size(); i++) {
-                        if (loaded.get(i).optString("class_id").equals(selectedClassId)
-                                || (!selectedLevel.isEmpty() && names.get(i).equals(selectedLevel))) {
-                            selected = i;
-                            break;
-                        }
-                    }
-                    selectedClassId = loaded.get(selected).optString("class_id");
-                    selectedLevel = names.get(selected);
-                    spStudentLevel.setText(selectedLevel, false);
-                    spStudentLevel.setOnItemClickListener((parent, view, position, id) -> {
-                        selectedClassId = curriculumClasses.get(position).optString("class_id");
-                        selectedLevel = curriculumClasses.get(position).optString("class_name");
-                        loadHymnsFromSupabase();
-                    });
-                    loadHymnsFromSupabase();
-                });
+                OfflineLessonCache.getInstance(this).save("classes|HYMNS|" + yearId, rows);
+                applyCurriculumClasses(rows, yearId, requestId, false);
             } catch (Exception error) {
-                Log.e("HymnsActivity", "Supabase classes load failed", error);
-                runOnUiThread(() -> {
-                    if (requestId == classesLoadRequestId && yearId.equals(selectedYearId) && !isFinishing() && !isDestroyed()) showCurriculumError(error);
+                JSONArray cached = OfflineLessonCache.getInstance(this).get("classes|HYMNS|" + yearId);
+                if (cached != null) applyCurriculumClasses(cached, yearId, requestId, true);
+                else runOnUiThread(() -> {
+                    if (requestId == classesLoadRequestId && yearId.equals(selectedYearId)
+                            && !isFinishing() && !isDestroyed()) showCurriculumError(error);
                 });
             }
+        });
+    }
+
+    private void applyCurriculumClasses(JSONArray rows, String yearId, int requestId, boolean fromCache) {
+        List<JSONObject> loaded = new ArrayList<>();
+        List<String> names = new ArrayList<>();
+        try {
+            for (int i = 0; i < rows.length(); i++) {
+                JSONObject row = rows.getJSONObject(i);
+                String classId = row.optString("class_id", "");
+                String className = row.optString("class_name", "");
+                boolean exists = false;
+                for (JSONObject item : loaded) if (classId.equals(item.optString("class_id"))) exists = true;
+                if (!classId.isEmpty() && !className.isEmpty() && !exists) {
+                    loaded.add(row);
+                    names.add(className);
+                }
+            }
+        } catch (Exception error) { showCurriculumError(error); return; }
+        runOnUiThread(() -> {
+            if (requestId != classesLoadRequestId || !yearId.equals(selectedYearId) || isFinishing() || isDestroyed()) return;
+            curriculumClasses.clear();
+            curriculumClasses.addAll(loaded);
+            spStudentLevel.setAdapter(new ArrayAdapter<>(this, android.R.layout.simple_spinner_dropdown_item, names));
+            if (loaded.isEmpty()) {
+                selectedClassId = "";
+                showNoCurriculum("لا يوجد منهج منشور لهذا العام حتى الآن.");
+                return;
+            }
+            int selected = 0;
+            for (int i = 0; i < loaded.size(); i++) {
+                if (loaded.get(i).optString("class_id").equals(selectedClassId)
+                        || (!selectedLevel.isEmpty() && names.get(i).equals(selectedLevel))) {
+                    selected = i;
+                    break;
+                }
+            }
+            selectedClassId = loaded.get(selected).optString("class_id");
+            selectedLevel = names.get(selected);
+            spStudentLevel.setText(selectedLevel, false);
+            spStudentLevel.setOnItemClickListener((parent, view, position, id) -> {
+                selectedClassId = curriculumClasses.get(position).optString("class_id");
+                selectedLevel = curriculumClasses.get(position).optString("class_name");
+                loadHymnsFromSupabase();
+            });
+            if (fromCache) Toast.makeText(this, "يتم استخدام الفصول المحفوظة بدون إنترنت", Toast.LENGTH_LONG).show();
+            loadHymnsFromSupabase();
         });
     }
 
