@@ -197,6 +197,15 @@
                             android:textColor="#8B1538"
                             android:textSize="13sp"
                             android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/dailyReadingsGregorianDate"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:textColor="#777777"
+                            android:textSize="11sp"
+                            android:gravity="end"
+                            android:layout_marginTop="3dp" />
                     </LinearLayout>
 
                     <TextView
