@@ -19,6 +19,7 @@ import org.json.JSONObject;
 
 public class DailyReadingsActivity extends AppCompatActivity {
     private TextView copticDateView;
+    private TextView gregorianDateView;
     private TextView titleView;
     private TextView periodView;
     private TextView statusView;
@@ -31,6 +32,7 @@ public class DailyReadingsActivity extends AppCompatActivity {
         setContentView(R.layout.activity_daily_readings);
 
         copticDateView = findViewById(R.id.dailyReadingsCopticDate);
+        gregorianDateView = findViewById(R.id.dailyReadingsGregorianDate);
         titleView = findViewById(R.id.dailyReadingsTitle);
         periodView = findViewById(R.id.dailyReadingsPeriod);
         statusView = findViewById(R.id.dailyReadingsStatus);
@@ -66,6 +68,7 @@ public class DailyReadingsActivity extends AppCompatActivity {
 
     private void renderReadings(JSONObject data) {
         copticDateView.setText(DailyReadingsClient.getCopticDateText(data));
+        gregorianDateView.setText(DailyReadingsClient.getTodayGregorianDisplay());
 
         String title = data.optString("title", "").trim();
         titleView.setText(title.isEmpty() || "null".equals(title) ? "قراءات اليوم" : title);
