@@ -1,7 +1,6 @@
 package com.example.theotokos;
 
 import androidx.annotation.Keep;
-import com.google.firebase.database.PropertyName;
 import java.io.Serializable;
 import java.util.List;
 
@@ -28,7 +27,6 @@ public class User implements Serializable {
     private List<String> attendance;
 
     public User() {
-        // Default constructor required for Firebase
     }
 
     public User(String fullName, String phoneNumber, String birthdate, String gender, String address, String church, String level, Degree degree, boolean admin, List<String> attendance) {
@@ -140,7 +138,6 @@ public class User implements Serializable {
         this.code = code;
     }
 
-    @PropertyName("degree")
     public Degree getDegree() { return degree; }
 
     @PropertyName("degree")
