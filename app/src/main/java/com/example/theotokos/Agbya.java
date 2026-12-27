@@ -15,7 +15,7 @@ public class Agbya implements Serializable, TitleContentHolder  {
     private int yearNumber;
 
     // Constructors (Good Practice)
-    public Agbya() {} // Empty constructor for Firebase
+    public Agbya() {}
 
     public Agbya(List<Integer> ageLevel, String content, String description, int term, String title) {
         this.ageLevel = ageLevel;
@@ -25,7 +25,7 @@ public class Agbya implements Serializable, TitleContentHolder  {
         this.title = title;
     }
 
-    // Getters and Setters (Essential for Firebase)
+    // Getters and setters
     public List<Integer> getAgeLevel() {
         return ageLevel;
     }
