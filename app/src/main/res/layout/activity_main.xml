@@ -148,6 +148,113 @@
                     android:gravity="center" />
             </FrameLayout>
 
+            <!-- Daily Coptic Orthodox Readings -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/dailyReadingsCard"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="16dp"
+                android:layout_marginEnd="16dp"
+                android:layout_marginTop="4dp"
+                android:layout_marginBottom="18dp"
+                android:foreground="?attr/selectableItemBackground"
+                android:clickable="true"
+                android:focusable="true"
+                app:cardCornerRadius="18dp"
+                app:cardElevation="2dp"
+                app:strokeColor="#E8E1DC"
+                app:strokeWidth="1dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="18dp"
+                    android:background="#FFFFFF"
+                    android:layoutDirection="rtl"
+                    android:textDirection="rtl">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical">
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="قراءات اليوم"
+                            android:textColor="#1A1A1A"
+                            android:textSize="18sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/dailyReadingsDate"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="التاريخ القبطي"
+                            android:textColor="#8B1538"
+                            android:textSize="13sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/dailyReadingsTitle"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="قراءات اليوم"
+                        android:textColor="#8B1538"
+                        android:textSize="16sp"
+                        android:textStyle="bold"
+                        android:layout_marginTop="12dp" />
+
+                    <TextView
+                        android:id="@+id/dailyReadingsPeriod"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:textColor="#777777"
+                        android:textSize="12sp"
+                        android:layout_marginTop="3dp"
+                        android:visibility="gone" />
+
+                    <TextView
+                        android:id="@+id/dailyReadingsStatus"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="جارٍ تحميل قراءات اليوم..."
+                        android:textColor="#777777"
+                        android:textSize="12sp"
+                        android:layout_marginTop="8dp" />
+
+                    <TextView
+                        android:id="@+id/dailyReadingsSummary"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:textColor="#48433F"
+                        android:textSize="14sp"
+                        android:lineSpacingExtra="4dp"
+                        android:layout_marginTop="8dp"
+                        android:visibility="gone"
+                        android:maxLines="5"
+                        android:ellipsize="end" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/dailyReadingsOpenButton"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="عرض القراءات كاملة"
+                        android:textColor="#8B1538"
+                        android:visibility="gone"
+                        android:layout_gravity="start"
+                        android:layout_marginTop="8dp"
+                        app:backgroundTint="#FFF3F4"
+                        app:cornerRadius="12dp"
+                        app:strokeColor="#F1D6DD"
+                        app:strokeWidth="1dp" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
             <!-- Church Subjects Section -->
             <LinearLayout
                 android:layout_width="match_parent"
