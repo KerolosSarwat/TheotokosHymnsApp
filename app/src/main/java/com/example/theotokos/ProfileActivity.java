@@ -21,11 +21,6 @@ import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 
-import com.google.firebase.database.DataSnapshot;
-import com.google.firebase.database.DatabaseError;
-import com.google.firebase.database.DatabaseReference;
-import com.google.firebase.database.FirebaseDatabase;
-import com.google.firebase.database.ValueEventListener;
 import com.google.zxing.BarcodeFormat;
 import com.google.zxing.WriterException;
 import com.journeyapps.barcodescanner.BarcodeEncoder;
@@ -94,7 +89,6 @@ public class ProfileActivity extends BaseActivity {
     @Override
     protected void onResume() {
         super.onResume();
-        fetchConfigRealtime();
         if (studentCode != null) {
             // Staff viewing another student: load the normalized Supabase student record.
             fetchStudentData(studentCode);
@@ -115,23 +109,6 @@ public class ProfileActivity extends BaseActivity {
                 startActivity(intent);
             }
         });
-    }
-
-    private void fetchConfigRealtime() {
-        FirebaseDatabase.getInstance().getReference("config")
-                .addValueEventListener(new ValueEventListener() {
-                    @Override
-                    public void onDataChange(@NonNull DataSnapshot snapshot) {
-                        AppConfig config = snapshot.getValue(AppConfig.class);
-                        if (config != null) {
-                            appConfig = config;
-                            dataCache.saveConfig(config);
-                            updateDegreesUI();
-                        }
-                    }
-                    @Override
-                    public void onCancelled(@NonNull DatabaseError error) {}
-                });
     }
 
     private void fetchCurrentAccountProfileFromSupabase() {
