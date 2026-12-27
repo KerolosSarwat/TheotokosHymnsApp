@@ -9,6 +9,9 @@ import org.json.JSONObject;
 
 import java.io.BufferedReader;
 import java.io.IOException;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.net.HttpURLConnection;
@@ -27,8 +30,8 @@ public final class DailyReadingsClient {
     private static final ExecutorService EXECUTOR = Executors.newSingleThreadExecutor();
     private static final Handler MAIN_HANDLER = new Handler(Looper.getMainLooper());
     private static final String[] COPTIC_MONTHS = {
-            "توت", "بابه", "هاتور", "كيهك", "طوبه", "أمشير",
-            "برمهات", "برموده", "بشنس", "بؤونه", "أبيب", "مسرى", "النسيء"
+            "توت", "بابه", "هاتور", "كيهك", "طوبة", "أمشير",
+            "برمهات", "برمودة", "بشنس", "بؤونة", "أبيب", "مسرى", "النسيء"
     };
 
     private DailyReadingsClient() { }
@@ -46,6 +49,7 @@ public final class DailyReadingsClient {
 
     public static void fetchToday(Context context, Callback callback) {
         final String date = getTodayGregorianDate();
+        final File cacheFile = new File(context.getFilesDir(), "katameros_readings_" + date + ".json");
         EXECUTOR.execute(() -> {
             HttpURLConnection connection = null;
             try {
@@ -66,13 +70,36 @@ public final class DailyReadingsClient {
                 }
 
                 JSONObject json = new JSONObject(response);
+                writeCache(cacheFile, response);
                 MAIN_HANDLER.post(() -> callback.onSuccess(json, date));
             } catch (Exception error) {
-                MAIN_HANDLER.post(() -> callback.onError("تعذر تحميل قراءات اليوم. تحقق من اتصال الإنترنت وحاول مرة أخرى."));
+                JSONObject cached = readCache(cacheFile);
+                if (cached != null) {
+                    MAIN_HANDLER.post(() -> callback.onSuccess(cached, date));
+                } else {
+                    MAIN_HANDLER.post(() -> callback.onError("تعذر تحميل قراءات اليوم. تحقق من اتصال الإنترنت وحاول مرة أخرى."));
+                }
             } finally {
                 if (connection != null) connection.disconnect();
             }
         });
+    }
+
+    private static void writeCache(File file, String response) {
+        try (FileOutputStream output = new FileOutputStream(file, false)) {
+            output.write(response.getBytes(StandardCharsets.UTF_8));
+        } catch (IOException ignored) {
+            // The live reading is still available even when the cache cannot be saved.
+        }
+    }
+
+    private static JSONObject readCache(File file) {
+        if (!file.isFile()) return null;
+        try (FileInputStream input = new FileInputStream(file)) {
+            return new JSONObject(readFully(input));
+        } catch (Exception ignored) {
+            return null;
+        }
     }
 
     private static String readFully(InputStream stream) throws IOException {
