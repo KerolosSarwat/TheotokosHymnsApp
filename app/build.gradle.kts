@@ -1,6 +1,5 @@
 plugins {
     alias(libs.plugins.android.application)
-    alias(libs.plugins.google.gms.google.services)
     alias(libs.plugins.hilt)
 }
 
@@ -50,14 +49,6 @@ android {
 }
 
 dependencies {
-    implementation(platform(libs.firebase.bom))
-
-    implementation(libs.firebase.database)
-    implementation(libs.firebase.firestore)
-    implementation(libs.firebase.auth)
-    implementation(libs.firebase.storage)
-    implementation(libs.firebase.analytics)
-    implementation(libs.firebase.messaging)
     implementation(libs.material.v190)
     implementation(libs.hilt.android)
     annotationProcessor(libs.hilt.compiler)
