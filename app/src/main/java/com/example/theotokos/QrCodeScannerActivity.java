@@ -11,14 +11,8 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.RequiresApi;
 import androidx.appcompat.app.AppCompatActivity;
-import com.google.firebase.FirebaseApp;
 import com.google.zxing.integration.android.IntentIntegrator;
 import com.google.zxing.integration.android.IntentResult;
-import com.google.firebase.database.DataSnapshot;
-import com.google.firebase.database.DatabaseError;
-import com.google.firebase.database.DatabaseReference;
-import com.google.firebase.database.FirebaseDatabase;
-import com.google.firebase.database.ValueEventListener;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -45,7 +39,6 @@ public class QrCodeScannerActivity extends AppCompatActivity {
         setContentView(R.layout.activity_qr_code_scanner);
         
         try {
-            FirebaseApp.initializeApp(this);
             dataCache = DataCache.getInstance(this);
             supabaseAuth = new SupabaseAuthClient(this);
             User currentUser = dataCache.getUser();
