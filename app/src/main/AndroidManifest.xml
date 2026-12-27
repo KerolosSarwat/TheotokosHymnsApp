@@ -72,9 +72,6 @@
             android:name=".CopticLetterActivity"
             android:exported="false" />
         <activity
-            android:name=".LearningDashboardActivity"
-            android:exported="false" />
-        <activity
             android:name=".FullImageActivity"
             android:exported="false" />
         <activity
@@ -92,14 +89,6 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
-
-        <service
-            android:name=".FirebaseMessagingServ"
-            android:exported="false">
-            <intent-filter>
-                <action android:name="com.google.firebase.MESSAGING_EVENT" />
-            </intent-filter>
-        </service>
 
         <activity
             android:name=".SignupActivity"
