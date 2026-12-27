@@ -319,13 +319,13 @@ public class MainActivity extends BaseActivity implements ViewPagerAdapter.OnAll
                         if (passage != null) {
                             String reference = (passage.optString("bookTranslation", "") + " "
                                     + passage.optString("ref", "")).trim();
-                            if (!reference.isEmpty()) preview.append("\\n").append(reference);
+                            if (!reference.isEmpty()) preview.append("\n").append(reference);
                             JSONArray verses = passage.optJSONArray("verses");
                             if (verses != null && verses.length() > 0) {
                                 JSONObject verse = verses.optJSONObject(0);
                                 if (verse != null) {
                                     String verseText = verse.optString("text", "").trim();
-                                    if (!verseText.isEmpty()) preview.append("\\n").append(verseText);
+                                    if (!verseText.isEmpty()) preview.append("\n").append(verseText);
                                 }
                             }
                         }
@@ -333,7 +333,7 @@ public class MainActivity extends BaseActivity implements ViewPagerAdapter.OnAll
                         String html = reading.optString("html", "").trim();
                         if (!html.isEmpty() && !"null".equals(html)) {
                             String plain = Html.fromHtml(html, Html.FROM_HTML_MODE_COMPACT).toString().trim();
-                            if (!plain.isEmpty()) preview.append("\\n").append(plain);
+                            if (!plain.isEmpty()) preview.append("\n").append(plain);
                         }
                     }
                     if (preview.length() > 0) return preview.toString();
