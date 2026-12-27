@@ -47,6 +47,12 @@ public final class DailyReadingsClient {
         return formatter.format(new Date());
     }
 
+    public static String getTodayGregorianDisplay() {
+        SimpleDateFormat formatter = new SimpleDateFormat("EEEE، d MMMM yyyy", new Locale("ar", "EG"));
+        formatter.setTimeZone(TimeZone.getTimeZone("Africa/Cairo"));
+        return formatter.format(new Date());
+    }
+
     public static void fetchToday(Context context, Callback callback) {
         final String date = getTodayGregorianDate();
         final File cacheFile = new File(context.getFilesDir(), "katameros_readings_" + date + ".json");
