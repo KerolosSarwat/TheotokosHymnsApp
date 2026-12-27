@@ -19,6 +19,7 @@ import android.view.ViewGroup;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.Toast;
+import android.widget.TextView;
 
 import androidx.activity.EdgeToEdge;
 import androidx.annotation.NonNull;
@@ -308,7 +309,7 @@ public class MainActivity extends BaseActivity implements ViewPagerAdapter.OnAll
                     if (reading == null) continue;
                     String heading = reading.optString("title", "").trim();
                     if (!heading.isEmpty() && !"null".equals(heading)) {
-                        if (preview.length() > 0) preview.append("\\n");
+                        if (preview.length() > 0) preview.append("\n");
                         preview.append(heading);
                     }
 
