@@ -15,7 +15,6 @@ public class Hymn{
     private List<Integer> ageLevel;
 
     public Hymn() {
-        // Default constructor required for Firebase Firestore
     }
 
     public Hymn(String copticArabicContent, String arabicContent, String copticContent, String title, List<Integer> ageLevel, String audio, int term) {
