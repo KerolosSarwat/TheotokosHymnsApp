@@ -17,10 +17,6 @@ import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
 
 import com.google.android.material.textfield.TextInputLayout;
-import com.google.firebase.database.DataSnapshot;
-import com.google.firebase.database.DatabaseError;
-import com.google.firebase.database.FirebaseDatabase;
-import com.google.firebase.database.ValueEventListener;
 import com.google.zxing.integration.android.IntentIntegrator;
 import com.google.zxing.integration.android.IntentResult;
 
@@ -55,9 +51,6 @@ public class LoginActivity extends AppCompatActivity {
                     REQUEST_STORAGE_PERMISSION);
         }
 
-        // Firebase is still used by other legacy screens for app configuration/content.
-        fetchConfig();
-
         usernameLayout.setEndIconOnClickListener(v -> {
             if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA)
                     != PackageManager.PERMISSION_GRANTED) {
@@ -73,22 +66,6 @@ public class LoginActivity extends AppCompatActivity {
                 performLogin(etUsername.getText().toString().trim()));
 
         restoreExistingSession();
-    }
-
-    private void fetchConfig() {
-        FirebaseDatabase.getInstance().getReference("config")
-                .addValueEventListener(new ValueEventListener() {
-                    @Override
-                    public void onDataChange(@NonNull DataSnapshot snapshot) {
-                        AppConfig config = snapshot.getValue(AppConfig.class);
-                        if (config != null) dataCache.saveConfig(config);
-                    }
-
-                    @Override
-                    public void onCancelled(@NonNull DatabaseError error) {
-                        Log.e("LoginActivity", "Config fetch cancelled", error.toException());
-                    }
-                });
     }
 
     private void restoreExistingSession() {
