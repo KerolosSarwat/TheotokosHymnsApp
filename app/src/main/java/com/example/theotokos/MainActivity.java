@@ -12,6 +12,7 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.util.Log;
+import android.text.Html;
 import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
@@ -31,6 +32,9 @@ import androidx.viewpager2.widget.ViewPager2;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.google.firebase.firestore.QueryDocumentSnapshot;
 
+import org.json.JSONArray;
+import org.json.JSONObject;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Timer;
@@ -48,6 +52,9 @@ public class MainActivity extends BaseActivity implements ViewPagerAdapter.OnAll
     private Timer timer;
     private View hymnsCard, agbyaCard, copticCard, taksCard, formCard, classesCard, servantAssignmentsCard;
     private View searchButton, notificationButton, viewAllLink, attendanceCard;
+    private View dailyReadingsCard;
+    private TextView dailyReadingsDate, dailyReadingsTitle, dailyReadingsPeriod, dailyReadingsSummary, dailyReadingsStatus;
+    private View dailyReadingsOpenButton;
     private BottomNavigationView bottomNavigationView;
     private ViewPagerAdapter adapter;
     private ViewPager2.OnPageChangeCallback pageChangeCallback;
@@ -140,6 +147,13 @@ public class MainActivity extends BaseActivity implements ViewPagerAdapter.OnAll
         notificationButton = findViewById(R.id.notificationButton);
         viewAllLink = findViewById(R.id.viewAllLink);
         attendanceCard = findViewById(R.id.attendanceCard);
+        dailyReadingsCard = findViewById(R.id.dailyReadingsCard);
+        dailyReadingsDate = findViewById(R.id.dailyReadingsDate);
+        dailyReadingsTitle = findViewById(R.id.dailyReadingsTitle);
+        dailyReadingsPeriod = findViewById(R.id.dailyReadingsPeriod);
+        dailyReadingsSummary = findViewById(R.id.dailyReadingsSummary);
+        dailyReadingsStatus = findViewById(R.id.dailyReadingsStatus);
+        dailyReadingsOpenButton = findViewById(R.id.dailyReadingsOpenButton);
         bottomNavigationView = findViewById(R.id.bottomNavigationView);
         setupBottomNavigation();
         
@@ -158,6 +172,7 @@ public class MainActivity extends BaseActivity implements ViewPagerAdapter.OnAll
         super.onResume();
         try {
             fetchBannerImages();
+            loadDailyReadingsPreview();
             handleUserLoginStatus();
             setupClickListeners();
         } catch (Exception e) {
@@ -223,6 +238,114 @@ public class MainActivity extends BaseActivity implements ViewPagerAdapter.OnAll
         });
     }
 
+    private void loadDailyReadingsPreview() {
+        if (dailyReadingsStatus != null) {
+            dailyReadingsStatus.setVisibility(View.VISIBLE);
+            dailyReadingsStatus.setText("جارٍ تحميل قراءات اليوم...");
+        }
+        DailyReadingsClient.fetchToday(this, new DailyReadingsClient.Callback() {
+            @Override
+            public void onSuccess(JSONObject readings, String gregorianDate) {
+                if (isFinishing() || isDestroyed()) return;
+                if (dailyReadingsDate != null) {
+                    dailyReadingsDate.setText(DailyReadingsClient.getCopticDateText(readings));
+                }
+                String title = readings.optString("title", "").trim();
+                if (dailyReadingsTitle != null) {
+                    dailyReadingsTitle.setText(title.isEmpty() || "null".equals(title) ? "قراءات اليوم" : title);
+                }
+                String period = readings.optString("periodInfo", "").trim();
+                if (dailyReadingsPeriod != null) {
+                    if (period.isEmpty() || "null".equals(period)) {
+                        dailyReadingsPeriod.setVisibility(View.GONE);
+                    } else {
+                        dailyReadingsPeriod.setText(period);
+                        dailyReadingsPeriod.setVisibility(View.VISIBLE);
+                    }
+                }
+                if (dailyReadingsSummary != null) {
+                    dailyReadingsSummary.setText(buildDailyReadingsPreview(readings));
+                    dailyReadingsSummary.setVisibility(View.VISIBLE);
+                }
+                if (dailyReadingsStatus != null) dailyReadingsStatus.setVisibility(View.GONE);
+                if (dailyReadingsOpenButton != null) dailyReadingsOpenButton.setVisibility(View.VISIBLE);
+            }
+
+            @Override
+            public void onError(String message) {
+                if (isFinishing() || isDestroyed()) return;
+                if (dailyReadingsStatus != null) {
+                    dailyReadingsStatus.setText("تعذر تحميل القراءات الآن. اضغط لإعادة المحاولة.");
+                    dailyReadingsStatus.setVisibility(View.VISIBLE);
+                }
+                if (dailyReadingsDate != null) {
+                    dailyReadingsDate.setText(DailyReadingsClient.getCopticDateText(null));
+                }
+                if (dailyReadingsOpenButton != null) dailyReadingsOpenButton.setVisibility(View.GONE);
+            }
+        });
+    }
+
+    private String buildDailyReadingsPreview(JSONObject data) {
+        StringBuilder preview = new StringBuilder();
+        JSONArray sections = data.optJSONArray("sections");
+        if (sections == null) return "اضغط لعرض قراءات الكنيسة لهذا اليوم.";
+
+        for (int i = 0; i < sections.length() && preview.length() < 850; i++) {
+            JSONObject section = sections.optJSONObject(i);
+            if (section == null) continue;
+            JSONArray subsections = section.optJSONArray("subSections");
+            if (subsections == null) continue;
+
+            for (int j = 0; j < subsections.length() && preview.length() < 850; j++) {
+                JSONObject subsection = subsections.optJSONObject(j);
+                if (subsection == null) continue;
+                JSONArray readings = subsection.optJSONArray("readings");
+                if (readings == null) continue;
+
+                for (int k = 0; k < readings.length() && preview.length() < 850; k++) {
+                    JSONObject reading = readings.optJSONObject(k);
+                    if (reading == null) continue;
+                    String heading = reading.optString("title", "").trim();
+                    if (!heading.isEmpty() && !"null".equals(heading)) {
+                        if (preview.length() > 0) preview.append("\\n");
+                        preview.append(heading);
+                    }
+
+                    JSONArray passages = reading.optJSONArray("passages");
+                    if (passages != null && passages.length() > 0) {
+                        JSONObject passage = passages.optJSONObject(0);
+                        if (passage != null) {
+                            String reference = (passage.optString("bookTranslation", "") + " "
+                                    + passage.optString("ref", "")).trim();
+                            if (!reference.isEmpty()) preview.append("\\n").append(reference);
+                            JSONArray verses = passage.optJSONArray("verses");
+                            if (verses != null && verses.length() > 0) {
+                                JSONObject verse = verses.optJSONObject(0);
+                                if (verse != null) {
+                                    String verseText = verse.optString("text", "").trim();
+                                    if (!verseText.isEmpty()) preview.append("\\n").append(verseText);
+                                }
+                            }
+                        }
+                    } else {
+                        String html = reading.optString("html", "").trim();
+                        if (!html.isEmpty() && !"null".equals(html)) {
+                            String plain = Html.fromHtml(html, Html.FROM_HTML_MODE_COMPACT).toString().trim();
+                            if (!plain.isEmpty()) preview.append("\\n").append(plain);
+                        }
+                    }
+                    if (preview.length() > 0) return preview.toString();
+                }
+            }
+        }
+        return preview.length() == 0 ? "اضغط لعرض قراءات الكنيسة لهذا اليوم." : preview.toString();
+    }
+
+    private void openDailyReadings() {
+        safeStartActivity(DailyReadingsActivity.class);
+    }
+
     private void setupClickListeners() {
         if (hymnsCard != null) hymnsCard.setOnClickListener(v -> safeStartActivity(HymnsActivity.class));
         if (agbyaCard != null) agbyaCard.setOnClickListener(v -> safeStartActivity(AgbyaActivity.class));
@@ -237,6 +360,9 @@ public class MainActivity extends BaseActivity implements ViewPagerAdapter.OnAll
         if (searchButton != null) searchButton.setOnClickListener(v -> handleSearchClick());
         if (notificationButton != null) notificationButton.setOnClickListener(v -> handleNotificationClick());
         if (viewAllLink != null) viewAllLink.setOnClickListener(v -> handleViewAllClick());
+        if (dailyReadingsCard != null) dailyReadingsCard.setOnClickListener(v -> openDailyReadings());
+        if (dailyReadingsOpenButton != null) dailyReadingsOpenButton.setOnClickListener(v -> openDailyReadings());
+        if (dailyReadingsStatus != null) dailyReadingsStatus.setOnClickListener(v -> loadDailyReadingsPreview());
     }
 
     private void safeStartActivity(Class<?> cls) {
