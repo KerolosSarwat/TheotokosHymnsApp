@@ -32,7 +32,6 @@ import androidx.core.content.ContextCompat;
 import androidx.viewpager2.widget.ViewPager2;
 
 import com.google.android.material.bottomnavigation.BottomNavigationView;
-import com.google.firebase.firestore.QueryDocumentSnapshot;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -168,7 +167,8 @@ public class MainActivity extends BaseActivity implements ViewPagerAdapter.OnAll
     protected void onResume() {
         super.onResume();
         try {
-            fetchBannerImages();
+            if (viewPager != null) viewPager.setVisibility(View.GONE);
+            if (indicatorLayout != null) indicatorLayout.setVisibility(View.GONE);
             handleUserLoginStatus();
             setupClickListeners();
         } catch (Exception e) {
@@ -380,55 +380,6 @@ public class MainActivity extends BaseActivity implements ViewPagerAdapter.OnAll
             Log.e(TAG, "Error in onOptionsItemSelected", e);
         }
         return super.onOptionsItemSelected(item);
-    }
-
-    private void fetchBannerImages() {
-        try {
-            FirebaseHelper.getBannerDatabase().get()
-                    .addOnSuccessListener(queryDocumentSnapshots -> {
-                        try {
-                            imageUrls = new ArrayList<>();
-                            for (QueryDocumentSnapshot document : queryDocumentSnapshots) {
-                                Banner banner = document.toObject(Banner.class);
-                                if (banner != null && banner.getImageURL() != null) {
-                                    imageUrls.add(banner.getImageURL());
-                                }
-                            }
-                            
-                            if (!imageUrls.isEmpty()) {
-                                adapter = new ViewPagerAdapter(imageUrls, MainActivity.this);
-                                if (viewPager != null) {
-                                    viewPager.setAdapter(adapter);
-                                    setupIndicators(adapter.getItemCount());
-                                    setCurrentIndicator(0);
-                                    
-                                    if (pageChangeCallback != null) {
-                                        viewPager.unregisterOnPageChangeCallback(pageChangeCallback);
-                                    }
-                                    pageChangeCallback = new ViewPager2.OnPageChangeCallback() {
-                                        @Override
-                                        public void onPageSelected(int position) {
-                                            super.onPageSelected(position);
-                                            setCurrentIndicator(position);
-                                        }
-                                    };
-                                    viewPager.registerOnPageChangeCallback(pageChangeCallback);
-                                    autoSlideImages();
-                                }
-                            } else {
-                                if (indicatorLayout != null) indicatorLayout.setVisibility(View.GONE);
-                            }
-                        } catch (Exception e) {
-                            Log.e(TAG, "Error processing banner images data", e);
-                        }
-                    })
-                    .addOnFailureListener(e -> {
-                        Log.e(TAG, "Error fetching banner images from Firebase", e);
-                        if (indicatorLayout != null) indicatorLayout.setVisibility(View.GONE);
-                    });
-        } catch (Exception e) {
-            Log.e(TAG, "Error in fetchBannerImages", e);
-        }
     }
 
     private void setupIndicators(int count) {
