@@ -54,7 +54,7 @@ public class MainActivity extends BaseActivity implements ViewPagerAdapter.OnAll
     private View hymnsCard, agbyaCard, copticCard, taksCard, formCard, classesCard, servantAssignmentsCard;
     private View searchButton, notificationButton, viewAllLink, attendanceCard;
     private View dailyReadingsCard;
-    private TextView dailyReadingsDate, dailyReadingsTitle, dailyReadingsPeriod, dailyReadingsSummary, dailyReadingsStatus;
+    private TextView dailyReadingsDate, dailyReadingsGregorianDate, dailyReadingsTitle, dailyReadingsPeriod, dailyReadingsSummary, dailyReadingsStatus;
     private View dailyReadingsOpenButton;
     private BottomNavigationView bottomNavigationView;
     private ViewPagerAdapter adapter;
@@ -150,6 +150,7 @@ public class MainActivity extends BaseActivity implements ViewPagerAdapter.OnAll
         attendanceCard = findViewById(R.id.attendanceCard);
         dailyReadingsCard = findViewById(R.id.dailyReadingsCard);
         dailyReadingsDate = findViewById(R.id.dailyReadingsDate);
+        dailyReadingsGregorianDate = findViewById(R.id.dailyReadingsGregorianDate);
         dailyReadingsTitle = findViewById(R.id.dailyReadingsTitle);
         dailyReadingsPeriod = findViewById(R.id.dailyReadingsPeriod);
         dailyReadingsSummary = findViewById(R.id.dailyReadingsSummary);
@@ -251,6 +252,9 @@ public class MainActivity extends BaseActivity implements ViewPagerAdapter.OnAll
                 if (dailyReadingsDate != null) {
                     dailyReadingsDate.setText(DailyReadingsClient.getCopticDateText(readings));
                 }
+                if (dailyReadingsGregorianDate != null) {
+                    dailyReadingsGregorianDate.setText(DailyReadingsClient.getTodayGregorianDisplay());
+                }
                 String title = readings.optString("title", "").trim();
                 if (dailyReadingsTitle != null) {
                     dailyReadingsTitle.setText(title.isEmpty() || "null".equals(title) ? "قراءات اليوم" : title);
@@ -281,6 +285,9 @@ public class MainActivity extends BaseActivity implements ViewPagerAdapter.OnAll
                 }
                 if (dailyReadingsDate != null) {
                     dailyReadingsDate.setText(DailyReadingsClient.getCopticDateText(null));
+                }
+                if (dailyReadingsGregorianDate != null) {
+                    dailyReadingsGregorianDate.setText(DailyReadingsClient.getTodayGregorianDisplay());
                 }
                 if (dailyReadingsOpenButton != null) dailyReadingsOpenButton.setVisibility(View.GONE);
             }
