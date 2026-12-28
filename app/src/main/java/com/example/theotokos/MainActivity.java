@@ -42,6 +42,7 @@ public class MainActivity extends BaseActivity implements ViewPagerAdapter.OnAll
     private Timer timer;
     private View hymnsCard, agbyaCard, copticCard, taksCard, formCard, classesCard, servantAssignmentsCard;
     private View searchButton, notificationButton, viewAllLink, attendanceCard;
+    private View bannerContainer;
     private BottomNavigationView bottomNavigationView;
     private DrawerLayout drawerLayout;
     private NavigationView sideNavigationView;
@@ -65,7 +66,6 @@ public class MainActivity extends BaseActivity implements ViewPagerAdapter.OnAll
 
             initializeViews();
             
-            findViewById(android.R.id.content).post(this::adjustBannerAspectRatio);
 
         } catch (Exception e) {
             Log.e(TAG, "Error in onCreate", e);
@@ -82,6 +82,8 @@ public class MainActivity extends BaseActivity implements ViewPagerAdapter.OnAll
         classesCard = findViewById(R.id.classes_card);
         servantAssignmentsCard = findViewById(R.id.servant_assignments_card);
         
+        bannerContainer = findViewById(R.id.banner_container);
+        if (bannerContainer != null) bannerContainer.setVisibility(View.GONE);
         viewPager = findViewById(R.id.viewPager);
         indicatorLayout = findViewById(R.id.indicatorLayout);
         
@@ -410,19 +412,4 @@ public class MainActivity extends BaseActivity implements ViewPagerAdapter.OnAll
         });
     }
 
-    private void adjustBannerAspectRatio() {
-        try {
-            View bannerCard = findViewById(R.id.banner_card);
-            if (bannerCard != null) {
-                int width = bannerCard.getWidth();
-                if (width > 0) {
-                    ViewGroup.LayoutParams params = bannerCard.getLayoutParams();
-                    params.height = (int) (width * 9f / 16f);
-                    bannerCard.setLayoutParams(params);
-                }
-            }
-        } catch (Exception e) {
-            Log.e(TAG, "Error adjusting banner aspect ratio", e);
-        }
-    }
 }
