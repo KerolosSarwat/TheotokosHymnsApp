@@ -130,7 +130,7 @@ public class AppConfig {
                 try { date = alternateSdf.parse(dateStr); } catch (ParseException ignored) {}
             }
             
-            if (date == null) return terms.getCurrent_term();
+            if (date == null) return getCurrentTermValue();
 
             if (isWithinTerm(date, terms.getFirst_term())) return 1;
             if (isWithinTerm(date, terms.getSecond_term())) return 2;
@@ -139,7 +139,7 @@ public class AppConfig {
         } catch (Exception e) {
             e.printStackTrace();
         }
-        return terms.getCurrent_term();
+        return getCurrentTermValue();
     }
 
     private boolean isWithinTerm(Date date, TermPeriod term) {
