@@ -403,6 +403,26 @@ public final class SupabaseAuthClient {
     }
 
 
+    /** Loads active terms for the current academic year using the signed-in user's RLS scope. */
+    public org.json.JSONArray loadCurrentAcademicTerms() throws Exception {
+        String token = requireAccessToken();
+        JSONArray years = getArray(SUPABASE_URL
+                + "/rest/v1/academic_years?select=id&is_current=eq.true&limit=1", token);
+        if (years.length() == 0) {
+            throw new Exception("لا توجد سنة دراسية حالية مُفعّلة.");
+        }
+
+        String academicYearId = years.optJSONObject(0).optString("id", "");
+        if (academicYearId.isEmpty()) {
+            throw new Exception("تعذر تحديد السنة الدراسية الحالية.");
+        }
+
+        return getArray(SUPABASE_URL
+                + "/rest/v1/academic_terms?select=term_code,starts_on,ends_on"
+                + "&academic_year_id=eq." + academicYearId
+                + "&is_active=eq.true&order=term_code.asc", requireAccessToken());
+    }
+
     public org.json.JSONArray loadStudentTermDegrees(String studentId) throws Exception {
         String token=requireAccessToken();
         return getArray(SUPABASE_URL
