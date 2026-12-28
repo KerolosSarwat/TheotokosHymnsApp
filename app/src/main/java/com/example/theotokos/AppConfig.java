@@ -31,7 +31,12 @@ public class AppConfig {
     }
 
     public int getCurrentTermValue() {
-        return terms != null ? terms.getCurrent_term() : 1;
+        if (terms == null) return 1;
+        Date today = new Date();
+        if (isWithinTerm(today, terms.getFirst_term())) return 1;
+        if (isWithinTerm(today, terms.getSecond_term())) return 2;
+        if (isWithinTerm(today, terms.getThird_term())) return 3;
+        return terms.getCurrent_term() > 0 ? terms.getCurrent_term() : 1;
     }
 
     public float calculateAttendanceDegree(int attendanceCount, int termNumber) {
@@ -139,19 +144,26 @@ public class AppConfig {
 
     private boolean isWithinTerm(Date date, TermPeriod term) {
         if (term == null) return false;
-        SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy", Locale.getDefault());
-        SimpleDateFormat alternateSdf = new SimpleDateFormat("MM/dd/yyyy", Locale.getDefault());
-        try {
-            Date start = null;
-            try { start = sdf.parse(term.getStart_date()); } catch (ParseException e) { start = alternateSdf.parse(term.getStart_date()); }
-            
-            Date end = null;
-            try { end = sdf.parse(term.getEnd_date()); } catch (ParseException e) { end = alternateSdf.parse(term.getEnd_date()); }
-            
-            return (date.after(start) && date.before(end)) || isSameDay(date, start) || isSameDay(date, end);
-        } catch (ParseException e) {
-            return false;
+        Date start = parseTermDate(term.getStart_date());
+        Date end = parseTermDate(term.getEnd_date());
+        if (start == null || end == null) return false;
+        return (date.after(start) && date.before(end))
+                || isSameDay(date, start) || isSameDay(date, end);
+    }
+
+    private Date parseTermDate(String value) {
+        if (value == null || value.trim().isEmpty() || "null".equalsIgnoreCase(value)) return null;
+        String[] patterns = {"yyyy-MM-dd", "dd/MM/yyyy", "MM/dd/yyyy"};
+        for (String pattern : patterns) {
+            try {
+                SimpleDateFormat format = new SimpleDateFormat(pattern, Locale.US);
+                format.setLenient(false);
+                return format.parse(value.trim());
+            } catch (ParseException ignored) {
+                // Try the next supported format.
+            }
         }
+        return null;
     }
 
     private boolean isSameDay(Date date1, Date date2) {
