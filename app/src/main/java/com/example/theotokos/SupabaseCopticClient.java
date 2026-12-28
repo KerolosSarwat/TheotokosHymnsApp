@@ -29,7 +29,7 @@ public final class SupabaseCopticClient {
                 + "&curriculum_year_id=eq." + enc(yearId)
                 + "&is_published=eq.true"
                 + "&class.is_active=eq.true"
-                + "&order=class.name.asc";
+                + "&class.order=name.asc";
         JSONArray curricula = get(path);
         java.util.LinkedHashMap<String, JSONObject> unique = new java.util.LinkedHashMap<>();
         for (int i = 0; i < curricula.length(); i++) {
