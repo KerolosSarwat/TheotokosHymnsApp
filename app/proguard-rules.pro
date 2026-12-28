@@ -23,7 +23,6 @@
     public void *(android.view.View);
 }
 
--keep class com.google.android.gms.** { *; }
 
 # AndroidX
 -keep class androidx.** { *; }
