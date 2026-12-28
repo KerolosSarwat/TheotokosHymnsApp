@@ -139,8 +139,6 @@ public class User implements Serializable {
     }
 
     public Degree getDegree() { return degree; }
-
-    @PropertyName("degree")
     public void setDegree(Degree degree) {
         this.degree = degree;
     }
