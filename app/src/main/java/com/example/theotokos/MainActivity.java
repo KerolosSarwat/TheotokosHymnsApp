@@ -1,12 +1,6 @@
 package com.example.theotokos;
 
-import android.Manifest;
-import android.app.Notification;
-import android.app.NotificationChannel;
-import android.app.NotificationManager;
-import android.content.Context;
 import android.content.Intent;
-import android.content.pm.PackageManager;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
@@ -26,8 +20,6 @@ import androidx.activity.EdgeToEdge;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.ActionBarDrawerToggle;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.app.ActivityCompat;
-import androidx.core.app.NotificationCompat;
 import androidx.core.content.ContextCompat;
 import androidx.viewpager2.widget.ViewPager2;
 
@@ -58,7 +50,6 @@ public class MainActivity extends BaseActivity implements ViewPagerAdapter.OnAll
     private TextView welcomeTitle, welcomeSubtitle;
     private ViewPagerAdapter adapter;
     private ViewPager2.OnPageChangeCallback pageChangeCallback;
-    private static final int NOTIFICATION_PERMISSION_CODE = 101;
     private static final String TAG = "MainActivity";
 
     @Override
@@ -73,56 +64,12 @@ public class MainActivity extends BaseActivity implements ViewPagerAdapter.OnAll
             }
 
             initializeViews();
-            requestNotificationPermission();
             
             findViewById(android.R.id.content).post(this::adjustBannerAspectRatio);
 
         } catch (Exception e) {
             Log.e(TAG, "Error in onCreate", e);
             Toast.makeText(this, "حدث خطأ أثناء تشغيل التطبيق", Toast.LENGTH_SHORT).show();
-        }
-    }
-
-    private void requestNotificationPermission() {
-        try {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
-                    ActivityCompat.requestPermissions(this, new String[]{Manifest.permission.POST_NOTIFICATIONS}, NOTIFICATION_PERMISSION_CODE);
-                }
-            }
-        } catch (Exception e) {
-            Log.e(TAG, "Error requesting notification permission", e);
-        }
-    }
-
-    private void showSampleHeadsUpNotification() {
-        try {
-            NotificationManager notificationManager = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
-            if (notificationManager == null) return;
-            
-            String channelId = "heads_up_channel";
-
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                NotificationChannel channel = new NotificationChannel(
-                        channelId,
-                        "Heads Up Notifications",
-                        NotificationManager.IMPORTANCE_HIGH
-                );
-                channel.setDescription("Shows pop-up notifications");
-                notificationManager.createNotificationChannel(channel);
-            }
-
-            NotificationCompat.Builder builder = new NotificationCompat.Builder(this, channelId)
-                    .setSmallIcon(R.drawable.oip)
-                    .setContentTitle(getString(R.string.app_name))
-                    .setContentText("تم تفعيل التنبيهات بنجاح!")
-                    .setPriority(NotificationCompat.PRIORITY_HIGH)
-                    .setDefaults(Notification.DEFAULT_ALL)
-                    .setAutoCancel(true);
-
-            notificationManager.notify(1, builder.build());
-        } catch (Exception e) {
-            Log.e(TAG, "Error showing notification", e);
         }
     }
 
@@ -319,7 +266,7 @@ public class MainActivity extends BaseActivity implements ViewPagerAdapter.OnAll
 
     private void handleNotificationClick() {
         try {
-            Toast.makeText(this, "لا توجد إشعارات جديدة", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "خدمة الإشعارات لم تُفعّل بعد", Toast.LENGTH_SHORT).show();
         } catch (Exception e) {
             Log.e(TAG, "Error in handleNotificationClick", e);
         }
@@ -461,20 +408,6 @@ public class MainActivity extends BaseActivity implements ViewPagerAdapter.OnAll
         runOnUiThread(() -> {
             if (viewPager != null) viewPager.setUserInputEnabled(true);
         });
-    }
-
-    @Override
-    public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
-        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
-        try {
-            if (requestCode == NOTIFICATION_PERMISSION_CODE) {
-                if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
-                    showSampleHeadsUpNotification();
-                }
-            }
-        } catch (Exception e) {
-            Log.e(TAG, "Error in onRequestPermissionsResult", e);
-        }
     }
 
     private void adjustBannerAspectRatio() {
