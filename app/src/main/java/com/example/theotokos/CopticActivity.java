@@ -129,7 +129,7 @@ public class CopticActivity extends BaseActivity {
         final String yearId = selectedYearId;
         executor.execute(() -> {
             try {
-                JSONArray rows = client.loadClasses();
+                JSONArray rows = client.loadClasses(yearId);
                 OfflineLessonCache.getInstance(this).save("classes|COPTIC|" + yearId, rows);
                 applyCurriculumClasses(rows, yearId, false);
             } catch (Exception error) {
@@ -201,7 +201,7 @@ public class CopticActivity extends BaseActivity {
         executor.execute(() -> {
             String[] termCodes = {"first", "second", "third"};
             List<Coptic> allLessons = new ArrayList<>();
-            Exception lastError = null;
+            List<String> unavailableTerms = new ArrayList<>();
 
             for (int term = 1; term <= 3; term++) {
                 String cacheKey = "lessons|COPTIC|" + classId + "|" + yearId + "|" + termCodes[term - 1];
@@ -210,9 +210,12 @@ public class CopticActivity extends BaseActivity {
                     rows = client.loadLessons(classId, yearId, termCodes[term - 1]);
                     OfflineLessonCache.getInstance(this).save(cacheKey, rows);
                 } catch (Exception error) {
-                    lastError = error;
                     rows = OfflineLessonCache.getInstance(this).get(cacheKey);
-                    if (rows == null) continue;
+                    if (rows == null) {
+                        unavailableTerms.add(termCodes[term - 1]);
+                        continue;
+                    }
+                    unavailableTerms.add(termCodes[term - 1] + " (نسخة محفوظة)");
                 }
 
                 for (int i = 0; i < rows.length(); i++) {
@@ -223,7 +226,7 @@ public class CopticActivity extends BaseActivity {
                 }
             }
 
-            final Exception loadError = lastError;
+            final List<String> termsWithIssues = new ArrayList<>(unavailableTerms);
             runOnUiThread(() -> {
                 if (currentRequest != requestId || isFinishing() || isDestroyed()
                         || !classId.equals(selectedClassId) || !yearId.equals(selectedYearId)) return;
@@ -235,13 +238,13 @@ public class CopticActivity extends BaseActivity {
                     if (!childMap.get(groupList.get(i)).isEmpty()) expandableListView.expandGroup(i);
                 }
                 if (allLessons.isEmpty()) {
-                    if (loadError != null) {
-                        Toast.makeText(this, "تعذر تحميل المنهج: " + loadError.getMessage(),
-                                Toast.LENGTH_LONG).show();
-                    } else {
-                        Toast.makeText(this, "لا توجد دروس قبطية منشورة لهذا الفصل والسنة حتى الآن.",
-                                Toast.LENGTH_LONG).show();
-                    }
+                    Toast.makeText(this, termsWithIssues.isEmpty()
+                                    ? "لا توجد دروس قبطية منشورة لهذا الفصل والسنة حتى الآن."
+                                    : "تعذر تحميل محتوى المنهج. تعذر الوصول إلى: " + termsWithIssues,
+                            Toast.LENGTH_LONG).show();
+                } else if (!termsWithIssues.isEmpty()) {
+                    Toast.makeText(this, "تم عرض المحتوى المتاح، لكن توجد مشكلة في: "
+                            + termsWithIssues, Toast.LENGTH_LONG).show();
                 }
             });
         });

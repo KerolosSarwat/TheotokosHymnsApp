@@ -22,9 +22,26 @@ public final class SupabaseCopticClient {
                 + "&is_active=eq.true&order=display_order.asc");
     }
 
-    public JSONArray loadClasses() throws Exception {
-        return get("/rest/v1/classes?select=id,name,class_code"
-                + "&is_active=eq.true&order=name.asc");
+    /** Returns only active classes with a published Coptic curriculum for this year. */
+    public JSONArray loadClasses(String yearId) throws Exception {
+        String path = "/rest/v1/lesson_curricula?select=class:classes!inner(id,name,class_code)"
+                + "&subject_id=eq." + enc(SUBJECT_ID)
+                + "&curriculum_year_id=eq." + enc(yearId)
+                + "&is_published=eq.true"
+                + "&class.is_active=eq.true"
+                + "&order=class.name.asc";
+        JSONArray curricula = get(path);
+        java.util.LinkedHashMap<String, JSONObject> unique = new java.util.LinkedHashMap<>();
+        for (int i = 0; i < curricula.length(); i++) {
+            JSONObject curriculum = curricula.optJSONObject(i);
+            JSONObject classroom = curriculum == null ? null : curriculum.optJSONObject("class");
+            if (classroom == null) continue;
+            String id = classroom.optString("id", "");
+            if (!id.isEmpty()) unique.put(id, classroom);
+        }
+        JSONArray classes = new JSONArray();
+        for (JSONObject classroom : unique.values()) classes.put(classroom);
+        return classes;
     }
 
     /** Returns the lessons linked to one class, curriculum year and term. */

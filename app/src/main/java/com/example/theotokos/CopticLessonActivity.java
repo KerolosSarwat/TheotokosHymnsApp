@@ -98,8 +98,9 @@ public class CopticLessonActivity extends BaseActivity {
             traceButton.setText("تدرّب على كتابة الحرف");
             traceButton.setOnClickListener(v -> {
                 Coptic traceData = new Coptic();
-                traceData.setBigLetter(coptic);
-                traceData.setSmallLetter("");
+                String[] letterPair = splitLetterPair(coptic);
+                traceData.setBigLetter(letterPair[0]);
+                traceData.setSmallLetter(letterPair[1]);
                 traceData.setLetterName(arabic);
                 startActivity(new android.content.Intent(this, CopticLetterActivity.class)
                         .putExtra("coptic", traceData));
@@ -126,6 +127,19 @@ public class CopticLessonActivity extends BaseActivity {
             }
         }
         itemsContainer.addView(card);
+    }
+
+    /**
+     * Curriculum letter items store uppercase and lowercase glyphs together.
+     * Split them so tracing focuses on one character at a time.
+     */
+    private String[] splitLetterPair(String value) {
+        String normalized = safe(value).replaceAll("\\s+", " ").trim();
+        if (normalized.isEmpty()) return new String[]{"", ""};
+        String[] parts = normalized.split(" ");
+        return parts.length >= 2
+                ? new String[]{parts[0], parts[1]}
+                : new String[]{parts[0], ""};
     }
 
     private void playAudio(String url) {
