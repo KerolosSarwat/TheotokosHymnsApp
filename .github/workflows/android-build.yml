@@ -1,9 +1,6 @@
 name: Android build
 
 on:
-  push:
-    branches:
-      - feature/supabase-code-login
   workflow_dispatch:
 
 jobs:
