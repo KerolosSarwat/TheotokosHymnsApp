@@ -412,7 +412,8 @@ public final class SupabaseAuthClient {
             throw new Exception("لا توجد سنة دراسية حالية مُفعّلة.");
         }
 
-        String academicYearId = years.optJSONObject(0).optString("id", "");
+        JSONObject currentYear = years.optJSONObject(0);
+        String academicYearId = currentYear == null ? "" : currentYear.optString("id", "");
         if (academicYearId.isEmpty()) {
             throw new Exception("تعذر تحديد السنة الدراسية الحالية.");
         }
