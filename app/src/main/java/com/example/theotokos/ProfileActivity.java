@@ -40,6 +40,7 @@ public class ProfileActivity extends BaseActivity {
     private String studentCode;
     private String supabaseStudentId;
     private AppConfig appConfig;
+    private boolean academicCalendarLoading;
     private ImageView profilePicture;
     private ActivityResultLauncher<String> avatarPicker;
     private String displayedAvatarPath;
@@ -89,6 +90,7 @@ public class ProfileActivity extends BaseActivity {
     @Override
     protected void onResume() {
         super.onResume();
+        refreshAcademicCalendar();
         if (studentCode != null) {
             // Staff viewing another student: load the normalized Supabase student record.
             fetchStudentData(studentCode);
@@ -158,6 +160,54 @@ public class ProfileActivity extends BaseActivity {
         }
     }
 
+
+    private void refreshAcademicCalendar() {
+        if (academicCalendarLoading) return;
+        academicCalendarLoading = true;
+        new Thread(() -> {
+            try {
+                org.json.JSONArray rows = new SupabaseAuthClient(this).loadCurrentAcademicTerms();
+                AppConfig config = dataCache.getConfig();
+                if (config == null) config = new AppConfig();
+                AppConfig.TermsConfig terms = config.getTerms();
+                if (terms == null) terms = new AppConfig.TermsConfig();
+
+                for (int i = 0; i < rows.length(); i++) {
+                    org.json.JSONObject row = rows.optJSONObject(i);
+                    if (row == null) continue;
+                    AppConfig.TermPeriod period = new AppConfig.TermPeriod();
+                    String start = row.optString("starts_on", "");
+                    String end = row.optString("ends_on", "");
+                    period.setStart_date("null".equals(start) ? "" : start);
+                    period.setEnd_date("null".equals(end) ? "" : end);
+
+                    switch (row.optString("term_code", "")) {
+                        case "first": terms.setFirst_term(period); break;
+                        case "second": terms.setSecond_term(period); break;
+                        case "third": terms.setThird_term(period); break;
+                    }
+                }
+
+                config.setTerms(terms);
+                dataCache.saveConfig(config);
+                AppConfig refreshedConfig = config;
+                runOnUiThread(() -> {
+                    academicCalendarLoading = false;
+                    if (isFinishing() || isDestroyed()) return;
+                    appConfig = refreshedConfig;
+                    selectedTerm = appConfig.getCurrentTermValue();
+                    updateTermTabsUI();
+                    updateDegreesUI();
+                    if (user != null && !user.isServant() && !user.isAdmin()) {
+                        loadAttendanceHistory();
+                    }
+                });
+            } catch (Exception error) {
+                Log.w("ProfileActivity", "Could not refresh academic calendar from Supabase", error);
+                runOnUiThread(() -> academicCalendarLoading = false);
+            }
+        }).start();
+    }
 
     private void loadOwnStudentIdAndAttendance() {
         new Thread(() -> {
