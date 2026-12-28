@@ -15,6 +15,8 @@ import android.view.View;
 import androidx.annotation.Nullable;
 import androidx.core.content.res.ResourcesCompat;
 
+import com.example.theotokos.R;
+
 import java.util.ArrayList;
 import java.util.List;
 
