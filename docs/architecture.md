@@ -7,6 +7,7 @@ The Android application uses the Supabase project `otcxwupgzimgpslodznm` as its 
 - Authentication and session refresh: Supabase Auth and the `login-with-code` Edge Function.
 - Student applications: `submit-student-application` Edge Function.
 - Student, servant, class, attendance, and grade data: Supabase Data API and authorized RPCs.
+- Academic calendar: current-year terms from `academic_years` and `academic_terms`, subject to the signed-in user's RLS permissions.
 - Curriculum content: Supabase curriculum tables and read-only Java REST clients.
 - Files: Supabase Storage buckets.
 - Local preferences and offline curriculum cache: Android SharedPreferences.
@@ -25,7 +26,7 @@ The current Coptic lesson screen remains in place and reads the existing Supabas
 
 The old Firebase-backed banner, app-config listener, and broadcast-push paths were removed.
 
-The current Supabase schema does not contain an equivalent app-settings/configuration table or a banner table/storage bucket. The academic-term rows currently have no start/end dates, so they are not a complete replacement for the old grading configuration. The app continues to use any locally cached `AppConfig`; a fresh install will not receive new grading weights or term-date configuration until a Supabase settings model is agreed and populated. The home banner carousel is hidden until banner assets and metadata are made available through Supabase.
+The current Supabase schema does not contain an equivalent app-settings/configuration table or a banner table/storage bucket. The Android app now reads active academic-term date ranges from `academic_years` and `academic_terms` and caches them locally; the current database rows have null start/end dates, so term classification still falls back to the cached current term (or term one). Grading weights are not represented in Supabase yet, so any existing locally cached weights are preserved and a fresh install still needs a Supabase settings model before it can calculate weighted grades. The home banner carousel is hidden until banner assets and metadata are made available through Supabase.
 
 Firebase Cloud Messaging was removed. Remote push notifications are intentionally disabled until a separate provider and its server-side token-delivery workflow are selected. This does not remove the app's unrelated local notification code.
 
