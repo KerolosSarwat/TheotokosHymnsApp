@@ -180,6 +180,8 @@ public class ProfileActivity extends BaseActivity {
                     String end = row.optString("ends_on", "");
                     period.setStart_date("null".equals(start) ? "" : start);
                     period.setEnd_date("null".equals(end) ? "" : end);
+                    // Keep previously cached dates when the database has not been configured yet.
+                    if (period.getStart_date().isEmpty() || period.getEnd_date().isEmpty()) continue;
 
                     switch (row.optString("term_code", "")) {
                         case "first": terms.setFirst_term(period); break;
