@@ -76,6 +76,7 @@ public class ProfileActivity extends BaseActivity {
         initializeViews();
         Button showQrButton = findViewById(R.id.btnShowStudentQr);
         if (showQrButton != null) {
+            showQrButton.setVisibility(studentCode == null ? View.GONE : View.VISIBLE);
             showQrButton.setOnClickListener(v -> {
                 String qrValue = user == null ? "" : user.getCode();
                 if (qrValue == null || qrValue.trim().isEmpty()) {
@@ -140,7 +141,8 @@ public class ProfileActivity extends BaseActivity {
                     if (studentAccount) loadOwnStudentIdAndAttendance();
                     else {
                         supabaseStudentId = null;
-                        if (user.getAssignedStages() != null && !user.getAssignedStages().isEmpty()) {
+                        if (user.isServant() && user.getAssignedStages() != null
+                                && !user.getAssignedStages().isEmpty()) {
                             schoolLevel.setText(android.text.TextUtils.join("، ", user.getAssignedStages()));
                         }
                     }
@@ -490,12 +492,21 @@ public class ProfileActivity extends BaseActivity {
 
     void updateUserUI(User user) {
         fullName.setText(user.getFullName());
+        boolean studentProfile = !user.isServant() && !user.isAdmin();
         code.setText(user.getCode());
-        phone.setText(user.getPhoneNumber());
-        address.setText(user.getAddress());
-        church.setText(user.getChurch());
-        birthdate.setText(user.getBirthdate());
-        schoolLevel.setText(user.getLevel());
+        code.setVisibility(studentProfile ? View.VISIBLE : View.GONE);
+        View qrButton = findViewById(R.id.btnShowStudentQr);
+        if (qrButton != null) qrButton.setVisibility(studentProfile ? View.VISIBLE : View.GONE);
+        phone.setText(safeText(user.getPhoneNumber()));
+        address.setText(safeText(user.getAddress()));
+        church.setText(safeText(user.getChurch()));
+        birthdate.setText(safeText(user.getBirthdate()));
+        schoolLevel.setText(safeText(user.getLevel()));
+        View personalHeading = findViewById(R.id.tvPersonalInfoHeading);
+        if (personalHeading instanceof TextView) {
+            ((TextView) personalHeading).setText(studentProfile ? "بيانات الطالب"
+                    : (user.isAdmin() ? "بيانات المسؤول" : "بيانات الخادم"));
+        }
         loadProfilePicture(user);
 
         updateDegreesUI();

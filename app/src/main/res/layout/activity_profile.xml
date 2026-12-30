@@ -136,6 +136,7 @@
 
             <!-- Personal information -->
             <TextView
+                android:id="@+id/tvPersonalInfoHeading"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="24dp"

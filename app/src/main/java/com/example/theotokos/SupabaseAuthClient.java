@@ -230,8 +230,29 @@ public final class SupabaseAuthClient {
             if (!adminAccount) {
                 throw new Exception("حساب الخادم غير مرتبط بسجل خدام. يرجى مراجعة مسؤول النظام.");
             }
+            // Admins may not have a row in servants. In that case use the
+            // authenticated Supabase user metadata instead of returning a name-only profile.
+            JSONObject metadata = authUser.optJSONObject("user_metadata");
+            if (metadata == null) metadata = new JSONObject();
             User admin = new User();
-            admin.setFullName(cachedUser.getFullName());
+            admin.setFullName(firstNonBlank(
+                    metadata.optString("full_name", ""),
+                    metadata.optString("name", ""),
+                    authUser.optString("email", ""),
+                    cachedUser.getFullName()));
+            admin.setPhoneNumber(firstNonBlank(
+                    metadata.optString("phone", ""),
+                    authUser.optString("phone", ""),
+                    cachedUser.getPhoneNumber()));
+            admin.setBirthdate(firstNonBlank(metadata.optString("date_of_birth", ""),
+                    metadata.optString("birthdate", ""), cachedUser.getBirthdate()));
+            admin.setAddress(firstNonBlank(metadata.optString("address", ""), cachedUser.getAddress()));
+            admin.setChurch(firstNonBlank(metadata.optString("church_name", ""),
+                    metadata.optString("church", ""), cachedUser.getChurch()));
+            admin.setGender(firstNonBlank(metadata.optString("gender", ""), cachedUser.getGender()));
+            admin.setLevel(firstNonBlank(metadata.optString("education_stage", ""),
+                    metadata.optString("level", ""), "مسؤول النظام"));
+            admin.setCode("");
             admin.setActive(true);
             copyAccountAccess(cachedUser, admin);
             return admin;
@@ -240,6 +261,15 @@ public final class SupabaseAuthClient {
         User student = fetchCurrentStudentProfile();
         copyAccountAccess(cachedUser, student);
         return student;
+    }
+
+    private String firstNonBlank(String... values) {
+        for (String value : values) {
+            if (value != null && !value.trim().isEmpty() && !"null".equalsIgnoreCase(value.trim())) {
+                return value.trim();
+            }
+        }
+        return "";
     }
 
     private void copyAccountAccess(User source, User target) {
