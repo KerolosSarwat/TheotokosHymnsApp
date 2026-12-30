@@ -358,7 +358,12 @@ public final class SupabaseAuthClient {
         if (account == null) throw new Exception("بيانات الحساب غير متاحة.");
         if (account.isAdmin() || "admin".equalsIgnoreCase(account.getAccountRole())) {
             // admin_list_classes is the portal's admin-only, current-academic-year class query.
-            return loadAdminClasses();
+            JSONArray adminRows = loadAdminClasses();
+            for (int i = 0; i < adminRows.length(); i++) {
+                JSONObject row = adminRows.optJSONObject(i);
+                if (row != null) row.put("can_view_students", true);
+            }
+            return adminRows;
         }
 
         String token = requireAccessToken();
@@ -378,8 +383,11 @@ public final class SupabaseAuthClient {
                 + "/rest/v1/class_servants?select=class_id&servant_id=eq." + servantId
                 + "&is_active=eq.true&limit=500", token);
         JSONArray permissions = getArray(SUPABASE_URL
-                + "/rest/v1/class_servant_permissions?select=class_id,can_view_students"
-                + "&servant_id=eq." + servantId + "&can_view_students=eq.true&limit=500", token);
+                + "/rest/v1/class_servant_permissions?select=class_id,can_view_students,can_take_attendance"
+                + "&servant_id=eq." + servantId + "&limit=500", token);
+        JSONArray gradePermissions = getArray(SUPABASE_URL
+                + "/rest/v1/class_servant_subject_permissions?select=class_id,can_enter_grades"
+                + "&servant_id=eq." + servantId + "&can_enter_grades=eq.true&limit=1000", token);
         JSONArray managers = getArray(SUPABASE_URL
                 + "/rest/v1/class_managers?select=class_id&servant_id=eq." + servantId
                 + "&is_active=eq.true&limit=500", token);
@@ -390,13 +398,29 @@ public final class SupabaseAuthClient {
             if (!id.isEmpty()) assigned.add(id);
         }
         java.util.HashSet<String> visible = new java.util.HashSet<>();
+        java.util.HashSet<String> rosterVisible = new java.util.HashSet<>();
         for (int i = 0; i < permissions.length(); i++) {
-            String id = permissions.getJSONObject(i).optString("class_id", "");
+            JSONObject permission = permissions.getJSONObject(i);
+            String id = permission.optString("class_id", "");
+            if (!id.isEmpty() && assigned.contains(id)
+                    && (permission.optBoolean("can_view_students")
+                    || permission.optBoolean("can_take_attendance"))) {
+                visible.add(id);
+            }
+            if (!id.isEmpty() && assigned.contains(id) && permission.optBoolean("can_view_students")) {
+                rosterVisible.add(id);
+            }
+        }
+        for (int i = 0; i < gradePermissions.length(); i++) {
+            String id = gradePermissions.getJSONObject(i).optString("class_id", "");
             if (!id.isEmpty() && assigned.contains(id)) visible.add(id);
         }
         for (int i = 0; i < managers.length(); i++) {
             String id = managers.getJSONObject(i).optString("class_id", "");
-            if (!id.isEmpty() && assigned.contains(id)) visible.add(id);
+            if (!id.isEmpty() && assigned.contains(id)) {
+                visible.add(id);
+                rosterVisible.add(id);
+            }
         }
         if (visible.isEmpty()) return new JSONArray();
 
@@ -406,9 +430,14 @@ public final class SupabaseAuthClient {
             ids.append(id);
         }
         ids.append(")");
-        return getArray(SUPABASE_URL
+        JSONArray classRows = getArray(SUPABASE_URL
                 + "/rest/v1/classes?select=id,name&is_active=eq.true&id=" + ids
                 + "&order=name.asc&limit=500", requireAccessToken());
+        for (int i = 0; i < classRows.length(); i++) {
+            JSONObject row = classRows.getJSONObject(i);
+            row.put("can_view_students", rosterVisible.contains(row.optString("id", "")));
+        }
+        return classRows;
     }
 
     /** Admin assignment data; all writes remain subject to Supabase RLS and database constraints. */
