@@ -677,7 +677,7 @@ public final class SupabaseAuthClient {
     /** Admin-only data used by the servant/stage assignment screen. RLS enforces admin access. */
     public org.json.JSONArray loadAdminServants() throws Exception {
         String token = requireAccessToken();
-        return getArray(SUPABASE_URL + "/rest/v1/servants?select=id,profile_id,full_name,phone&order=full_name.asc", token);
+        return getArray(SUPABASE_URL + "/rest/v1/servants?select=id,profile_id,full_name,phone&is_active=eq.true&order=full_name.asc&limit=1000", token);
     }
 
     public org.json.JSONArray loadAdminStages() throws Exception {
