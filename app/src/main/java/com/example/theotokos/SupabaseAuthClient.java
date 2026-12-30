@@ -424,6 +424,53 @@ public final class SupabaseAuthClient {
                 requireAccessToken());
     }
 
+    public JSONArray loadAdminClassSubjects() throws Exception {
+        return getArray(SUPABASE_URL
+                + "/rest/v1/class_subjects?select=class_id,subject_id,subject:subjects(id,code,name,name_ar)&limit=2000",
+                requireAccessToken());
+    }
+
+    public JSONArray loadAdminClassSubjectPermissions() throws Exception {
+        return getArray(SUPABASE_URL
+                + "/rest/v1/class_servant_subject_permissions?select=class_id,servant_id,subject_id,can_enter_grades&limit=4000",
+                requireAccessToken());
+    }
+
+    public JSONArray loadAdminClassManagers() throws Exception {
+        return getArray(SUPABASE_URL
+                + "/rest/v1/class_managers?select=class_id,servant_id,is_active&limit=2000",
+                requireAccessToken());
+    }
+
+    public void saveAdminClassSubjectPermission(String classId, String servantId,
+                                                String subjectId, boolean canEnterGrades) throws Exception {
+        JSONObject row = new JSONObject();
+        row.put("class_id", classId);
+        row.put("servant_id", servantId);
+        row.put("subject_id", subjectId);
+        row.put("can_enter_grades", canEnterGrades);
+        JSONArray payload = new JSONArray();
+        payload.put(row);
+        postRestArray("/rest/v1/class_servant_subject_permissions?on_conflict=class_id,servant_id,subject_id",
+                payload, "resolution=merge-duplicates,return=minimal");
+    }
+
+    public void saveAdminClassManager(String classId, String servantId, boolean isManager) throws Exception {
+        if (isManager) {
+            JSONObject row = new JSONObject();
+            row.put("class_id", classId);
+            row.put("servant_id", servantId);
+            row.put("is_active", true);
+            JSONArray payload = new JSONArray();
+            payload.put(row);
+            postRestArray("/rest/v1/class_managers?on_conflict=class_id",
+                    payload, "resolution=merge-duplicates,return=minimal");
+        } else {
+            patchRest("/rest/v1/class_managers?class_id=eq." + classId
+                    + "&servant_id=eq." + servantId, new JSONObject().put("is_active", false));
+        }
+    }
+
     public void saveAdminClassServantAccess(String classId, String servantId, boolean assigned,
                                             boolean canViewStudents, boolean canEditStudents,
                                             boolean canTakeAttendance) throws Exception {
