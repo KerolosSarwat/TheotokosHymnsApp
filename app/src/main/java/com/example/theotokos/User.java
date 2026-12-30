@@ -54,9 +54,9 @@ public class User implements Serializable {
     public boolean isServant() { return servant; }
     public void setServant(boolean servant) { this.servant = servant; }
 
-    /** True when the staff-access RPC exposes at least one stage for roster access. */
+    /** Staff can open the class list; Supabase filters it to their actual class permissions. */
     public boolean canViewStudents() {
-        return admin || (assignedStages != null && !assignedStages.isEmpty());
+        return admin || servant;
     }
 
     public String getAccountRole() { return accountRole; }
