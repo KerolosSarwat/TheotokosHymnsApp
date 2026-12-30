@@ -353,6 +353,119 @@ public final class SupabaseAuthClient {
 
 
 
+    /** Loads classes using the same class-level assignment and visibility rules as the school portal. */
+    public org.json.JSONArray loadVisibleClasses(User account) throws Exception {
+        if (account == null) throw new Exception("بيانات الحساب غير متاحة.");
+        if (account.isAdmin() || "admin".equalsIgnoreCase(account.getAccountRole())) {
+            // admin_list_classes is the portal's admin-only, current-academic-year class query.
+            return loadAdminClasses();
+        }
+
+        String token = requireAccessToken();
+        JSONObject authUser = getJson(SUPABASE_URL + "/auth/v1/user", token);
+        token = requireAccessToken();
+        String profileId = authUser.optString("id", "");
+        if (profileId.isEmpty()) throw new Exception("تعذر تحديد حساب الخادم.");
+
+        JSONArray servantRows = getArray(SUPABASE_URL
+                + "/rest/v1/servants?select=id&profile_id=eq." + profileId
+                + "&is_active=eq.true&limit=1", token);
+        if (servantRows.length() == 0) throw new Exception("حساب الخادم غير مرتبط بسجل خدام نشط.");
+        String servantId = servantRows.getJSONObject(0).optString("id", "");
+        if (servantId.isEmpty()) throw new Exception("تعذر تحديد سجل الخادم.");
+
+        JSONArray assignments = getArray(SUPABASE_URL
+                + "/rest/v1/class_servants?select=class_id&servant_id=eq." + servantId
+                + "&is_active=eq.true&limit=500", token);
+        JSONArray permissions = getArray(SUPABASE_URL
+                + "/rest/v1/class_servant_permissions?select=class_id,can_view_students"
+                + "&servant_id=eq." + servantId + "&can_view_students=eq.true&limit=500", token);
+        JSONArray managers = getArray(SUPABASE_URL
+                + "/rest/v1/class_managers?select=class_id&servant_id=eq." + servantId
+                + "&is_active=eq.true&limit=500", token);
+
+        java.util.HashSet<String> assigned = new java.util.HashSet<>();
+        for (int i = 0; i < assignments.length(); i++) {
+            String id = assignments.getJSONObject(i).optString("class_id", "");
+            if (!id.isEmpty()) assigned.add(id);
+        }
+        java.util.HashSet<String> visible = new java.util.HashSet<>();
+        for (int i = 0; i < permissions.length(); i++) {
+            String id = permissions.getJSONObject(i).optString("class_id", "");
+            if (!id.isEmpty() && assigned.contains(id)) visible.add(id);
+        }
+        for (int i = 0; i < managers.length(); i++) {
+            String id = managers.getJSONObject(i).optString("class_id", "");
+            if (!id.isEmpty() && assigned.contains(id)) visible.add(id);
+        }
+        if (visible.isEmpty()) return new JSONArray();
+
+        StringBuilder ids = new StringBuilder("in.(");
+        for (String id : visible) {
+            if (ids.length() > 4) ids.append(",");
+            ids.append(id);
+        }
+        ids.append(")");
+        return getArray(SUPABASE_URL
+                + "/rest/v1/classes?select=id,name&is_active=eq.true&id=" + ids
+                + "&order=name.asc&limit=500", requireAccessToken());
+    }
+
+    /** Admin assignment data; all writes remain subject to Supabase RLS and database constraints. */
+    public JSONArray loadAdminClassServantAssignments() throws Exception {
+        return getArray(SUPABASE_URL
+                + "/rest/v1/class_servants?select=id,class_id,servant_id,is_active&limit=2000",
+                requireAccessToken());
+    }
+
+    public JSONArray loadAdminClassServantPermissions() throws Exception {
+        return getArray(SUPABASE_URL
+                + "/rest/v1/class_servant_permissions?select=class_id,servant_id,can_view_students,can_edit_students,can_take_attendance&limit=2000",
+                requireAccessToken());
+    }
+
+    public void saveAdminClassServantAccess(String classId, String servantId, boolean assigned,
+                                            boolean canViewStudents, boolean canEditStudents,
+                                            boolean canTakeAttendance) throws Exception {
+        String token = requireAccessToken();
+        JSONObject authUser = getJson(SUPABASE_URL + "/auth/v1/user", token);
+        String assignedBy = authUser.optString("id", "");
+        if (assigned) {
+            JSONObject row = new JSONObject();
+            row.put("class_id", classId);
+            row.put("servant_id", servantId);
+            row.put("is_active", true);
+            if (!assignedBy.isEmpty()) row.put("assigned_by", assignedBy);
+            JSONArray payload = new JSONArray();
+            payload.put(row);
+            postRestArray("/rest/v1/class_servants?on_conflict=class_id,servant_id",
+                    payload, "resolution=merge-duplicates,return=minimal");
+
+            JSONObject permission = new JSONObject();
+            permission.put("class_id", classId);
+            permission.put("servant_id", servantId);
+            permission.put("can_view_students", canViewStudents);
+            permission.put("can_edit_students", canEditStudents && canViewStudents);
+            permission.put("can_take_attendance", canTakeAttendance);
+            JSONArray permissions = new JSONArray();
+            permissions.put(permission);
+            postRestArray("/rest/v1/class_servant_permissions?on_conflict=class_id,servant_id",
+                    permissions, "resolution=merge-duplicates,return=minimal");
+        } else {
+            patchRest("/rest/v1/class_servants?class_id=eq." + classId
+                    + "&servant_id=eq." + servantId, new JSONObject().put("is_active", false));
+            patchRest("/rest/v1/class_servant_permissions?class_id=eq." + classId
+                    + "&servant_id=eq." + servantId,
+                    new JSONObject().put("can_view_students", false)
+                            .put("can_edit_students", false).put("can_take_attendance", false));
+            patchRest("/rest/v1/class_servant_subject_permissions?class_id=eq." + classId
+                    + "&servant_id=eq." + servantId,
+                    new JSONObject().put("can_enter_grades", false));
+            patchRest("/rest/v1/class_managers?class_id=eq." + classId
+                    + "&servant_id=eq." + servantId, new JSONObject().put("is_active", false));
+        }
+    }
+
     public org.json.JSONArray loadVisibleClasses() throws Exception {
         return getArray(SUPABASE_URL
                 + "/rest/v1/classes?select=id,name,class_stages!inner(stage_ref:stages!inner(name),is_active)&class_stages.is_active=eq.true&is_active=eq.true&order=name.asc&limit=500",
