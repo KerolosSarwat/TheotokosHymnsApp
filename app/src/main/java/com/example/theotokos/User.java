@@ -54,6 +54,11 @@ public class User implements Serializable {
     public boolean isServant() { return servant; }
     public void setServant(boolean servant) { this.servant = servant; }
 
+    /** True when the staff-access RPC exposes at least one stage for roster access. */
+    public boolean canViewStudents() {
+        return admin || (assignedStages != null && !assignedStages.isEmpty());
+    }
+
     public String getAccountRole() { return accountRole; }
     public void setAccountRole(String accountRole) { this.accountRole = accountRole; }
 
