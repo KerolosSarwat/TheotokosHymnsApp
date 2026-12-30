@@ -113,6 +113,15 @@
                         android:textSize="12sp"
                         android:textStyle="bold" />
 
+                    <Button
+                        android:id="@+id/btnShowStudentQr"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:text="عرض كود QR للحضور"
+                        android:textColor="#FFFFFF"
+                        android:backgroundTint="@color/coptic_gold" />
+
                     <TextView
                         android:id="@+id/levelTextView"
                         android:layout_width="wrap_content"
