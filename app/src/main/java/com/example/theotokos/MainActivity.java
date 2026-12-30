@@ -177,7 +177,7 @@ public class MainActivity extends BaseActivity implements ViewPagerAdapter.OnAll
                 drawerMenu.findItem(R.id.drawer_profile).setVisible(isLoggedIn);
                 drawerMenu.findItem(R.id.drawer_signout).setVisible(isLoggedIn);
                 drawerMenu.findItem(R.id.drawer_attendance).setVisible(canManageAttendance);
-                drawerMenu.findItem(R.id.drawer_students).setVisible(isServant || isAdmin);
+                drawerMenu.findItem(R.id.drawer_students).setVisible(isAdmin || (currentUser != null && currentUser.canViewStudents()));
                 drawerMenu.findItem(R.id.drawer_assignments).setVisible(isAdmin);
                 drawerMenu.findItem(R.id.drawer_class_management).setVisible(isAdmin);
             }
@@ -187,7 +187,7 @@ public class MainActivity extends BaseActivity implements ViewPagerAdapter.OnAll
                 menu.findItem(R.id.nav_signout).setVisible(isLoggedIn);
             }
             if (classesCard != null) {
-                classesCard.setVisibility((isAdmin || isServant) ? View.VISIBLE : View.GONE);
+                classesCard.setVisibility((isAdmin || (currentUser != null && currentUser.canViewStudents())) ? View.VISIBLE : View.GONE);
             }
             if (attendanceCard != null) {
                 attendanceCard.setVisibility(canManageAttendance ? View.VISIBLE : View.GONE);
