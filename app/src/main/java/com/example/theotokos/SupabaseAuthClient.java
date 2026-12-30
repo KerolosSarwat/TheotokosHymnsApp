@@ -153,6 +153,7 @@ public final class SupabaseAuthClient {
 
         JSONObject row = rows.getJSONObject(0);
         User user = new User();
+        user.setStudentId(row.optString("id", ""));
         user.setCode(row.optString("student_code", ""));
         user.setFullName(row.optString("full_name", ""));
         user.setPhoneNumber(row.optString("phone", ""));
@@ -194,6 +195,7 @@ public final class SupabaseAuthClient {
             if (rows.length() > 0) {
                 JSONObject row = rows.getJSONObject(0);
                 User staff = new User();
+                staff.setStudentId(row.optString("id", ""));
                 staff.setCode(row.optString("student_code", ""));
                 staff.setFullName(row.optString("full_name", cachedUser.getFullName()));
                 staff.setPhoneNumber(row.optString("phone", ""));
