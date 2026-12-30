@@ -225,9 +225,12 @@ public class ProfileActivity extends BaseActivity {
     private void loadOwnStudentIdAndAttendance() {
         new Thread(() -> {
             try {
-                org.json.JSONObject row=new SupabaseAuthClient(this).loadStudentByCode(user.getCode());
-                supabaseStudentId=row.optString("id","");
-                org.json.JSONArray degreeRows=new SupabaseAuthClient(this).loadStudentTermDegrees(supabaseStudentId);
+                supabaseStudentId = user.getStudentId();
+                if (supabaseStudentId == null || supabaseStudentId.trim().isEmpty()) {
+                    throw new Exception("معرّف الطالب غير متاح. يرجى تسجيل الدخول مرة أخرى.");
+                }
+                SupabaseAuthClient client = new SupabaseAuthClient(this);
+                org.json.JSONArray degreeRows=client.loadStudentTermDegrees(supabaseStudentId);
                 user.setDegree(mapSupabaseDegrees(degreeRows));
                 runOnUiThread(() -> { if(!isFinishing()&&!isDestroyed()){updateDegreesUI();loadAttendanceHistory();} });
             } catch(Exception e){Log.e("ProfileActivity","Could not load Supabase student records",e);}
@@ -384,6 +387,7 @@ public class ProfileActivity extends BaseActivity {
 
     private User mapSupabaseStudent(org.json.JSONObject row) {
         User student=new User();
+        student.setStudentId(row.optString("id",""));
         student.setCode(row.optString("student_code",""));
         student.setFullName(row.optString("full_name",""));
         student.setPhoneNumber(row.optString("phone",""));
