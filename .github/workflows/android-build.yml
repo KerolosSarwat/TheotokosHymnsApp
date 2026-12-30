@@ -44,6 +44,9 @@ jobs:
       - name: Verify Gradle wrapper
         uses: gradle/actions/wrapper-validation@v4
 
+      - name: Make Gradle wrapper executable
+        run: chmod +x gradlew
+
       - name: Build debug APK
         run: ./gradlew --no-daemon :app:assembleDebug
 
