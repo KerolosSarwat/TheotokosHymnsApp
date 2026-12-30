@@ -47,7 +47,7 @@ The app currently uses Java, XML layouts, and hand-written HTTP clients. The lon
 | Manual attendance | Missing | No session-based manual attendance screen or correction workflow. |
 | Session view | Missing | No full class-session list/detail workflow. |
 | Exams and grade entry | Missing | No exam creation, grade entry, or term-score write screens. |
-| Permission refresh | Partial | Staff access is refreshed on session restoration; permission refresh should also be enforced whenever the app resumes or opens a protected servant/admin area. |
+| Permission refresh | Implemented for app resume | Staff access is refreshed on session restoration and when the app returns to the foreground; Supabase RLS remains the final authorization boundary. |
 | Term-score access | Blocked by current data policy | The gap review found staff reads depend on enrollments, while the enrollments table is empty. The database policy/RPC needs a reviewed change; do not bypass RLS in the client. |
 
 ## 4. Administrator features
@@ -82,7 +82,8 @@ The app currently uses Java, XML layouts, and hand-written HTTP clients. The lon
 4. A profile action opens the existing QR dialog for the student's attendance code.
 5. Agpeya and Taks content normalizes escaped line breaks and uses actual paragraph breaks.
 6. User/configuration cache values are encrypted at rest; the login credential is excluded from the persisted user JSON.
-7. Staff permissions are reloaded when the app returns to the foreground.\n8. Android backup is disabled and the unused external-storage permission/request is removed.
+7. Staff permissions are reloaded when the app returns to the foreground.
+8. Android backup is disabled and the unused external-storage permission/request is removed.
 
 ## 7. Remaining work, in priority order
 
