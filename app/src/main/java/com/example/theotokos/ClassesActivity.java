@@ -23,7 +23,9 @@ public class ClassesActivity extends BaseActivity {
         super.onCreate(state);setContentView(R.layout.activity_classes);
         if(getSupportActionBar()!=null)getSupportActionBar().hide();
         User current=DataCache.getInstance(this).getUser();
-        if(current==null||(!current.isAdmin()&&!current.isServant())){finish();return;}
+        if(current==null||(!current.isAdmin()&&!current.isServant()
+                && !"admin".equalsIgnoreCase(current.getAccountRole())
+                && !"teacher".equalsIgnoreCase(current.getAccountRole()))){finish();return;}
         recyclerView=findViewById(R.id.classesRecyclerView);
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
         loadClasses();
