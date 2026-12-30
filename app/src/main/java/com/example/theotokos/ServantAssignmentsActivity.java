@@ -232,6 +232,14 @@ public class ServantAssignmentsActivity extends AppCompatActivity {
             boolean editValue = saved != null && saved.optBoolean("can_edit_students");
             boolean attendanceValue = saved != null && saved.optBoolean("can_take_attendance");
             boolean managerValue = managers.getOrDefault(key, false);
+            JSONObject pending = pendingState.get(key);
+            if (pending != null) {
+                assignedValue = pending.optBoolean("assigned", assignedValue);
+                viewValue = pending.optBoolean("view", viewValue);
+                editValue = pending.optBoolean("edit", editValue);
+                attendanceValue = pending.optBoolean("attendance", attendanceValue);
+                managerValue = pending.optBoolean("manager", managerValue);
+            }
 
             LinearLayout card = card(Color.rgb(250, 249, 250), 12);
             TextView heading = text(classRow.optString("name", "فصل"), 17, INK, true);
@@ -259,8 +267,10 @@ public class ServantAssignmentsActivity extends AppCompatActivity {
                 for (JSONObject subject : subjects) {
                     String subjectId = subject.optString("id");
                     String label = subject.optString("name_ar", subject.optString("name", subject.optString("code")));
-                    CheckBox grade = check("إدخال درجات: " + label,
-                            subjectPermissions.getOrDefault(subjectKey(classId, servantId, subjectId), false));
+                    String gradeKey = subjectKey(classId, servantId, subjectId);
+                    boolean gradeValue = subjectPermissions.getOrDefault(gradeKey, false);
+                    if (pending != null) gradeValue = pending.optBoolean("grade:" + subjectId, gradeValue);
+                    CheckBox grade = check("إدخال درجات: " + label, gradeValue);
                     grade.setTag(subjectId);
                     subjectBox.addView(grade);
                     activeChecks.add(grade);
@@ -290,6 +300,7 @@ public class ServantAssignmentsActivity extends AppCompatActivity {
             Toast.makeText(this, "اختر خادمًا أولًا", Toast.LENGTH_SHORT).show();
             return;
         }
+        captureVisibleState();
         String servantId = servants.get(selected).optString("id");
         List<JSONObject> snapshot = new ArrayList<>(classes);
         setBusy(true);
@@ -299,10 +310,6 @@ public class ServantAssignmentsActivity extends AppCompatActivity {
                     String classId = classRow.optString("id");
                     if (classId.isEmpty()) continue;
                     String k = key(classId, servantId);
-                    // Read current controls on UI thread before entering this worker.
-                    final JSONObject state = new JSONObject();
-                    runOnUiThread(() -> { });
-                    // Values are captured by render-state maps below.
                     JSONObject current = pendingState.get(k);
                     if (current == null) current = new JSONObject();
                     boolean assigned = current.optBoolean("assigned", assignments.getOrDefault(k, false));
@@ -438,6 +445,6 @@ public class ServantAssignmentsActivity extends AppCompatActivity {
         if (progressBar != null) progressBar.setVisibility(busy ? View.VISIBLE : View.GONE);
         if (saveButton != null) saveButton.setEnabled(!busy);
         if (servantSpinner != null) servantSpinner.setEnabled(!busy);
-        for (CheckBox check : activeChecks) check.setEnabled(!busy && check.isEnabled());
+        // Keep the current enabled/disabled state of permission controls; only block navigation/save.
     }
 }
