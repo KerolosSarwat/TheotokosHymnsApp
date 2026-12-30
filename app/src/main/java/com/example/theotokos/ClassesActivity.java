@@ -32,29 +32,10 @@ public class ClassesActivity extends BaseActivity {
     private void loadClasses(){
         new Thread(()->{
             try{
-                JSONArray rows=new SupabaseAuthClient(this).loadVisibleClasses();
+                JSONArray rows=new SupabaseAuthClient(this).loadVisibleClasses(DataCache.getInstance(this).getUser());
                 List<JSONObject> loaded=new ArrayList<>();
                 for(int i=0;i<rows.length();i++)loaded.add(rows.getJSONObject(i));
 
-                // Stage managers need a direct stage view; student visibility must not depend
-                // on creating or assigning a class for that stage.
-                User current=DataCache.getInstance(this).getUser();
-                if(current!=null && current.isServant() && current.getAssignedStages()!=null){
-                    for(String stageName:current.getAssignedStages()){
-                        if(stageName==null||stageName.trim().isEmpty())continue;
-                        JSONObject stageRef=new JSONObject();
-                        stageRef.put("name",stageName.trim());
-                        JSONObject classStage=new JSONObject();
-                        classStage.put("stage_ref",stageRef);
-                        JSONArray stageRows=new JSONArray();
-                        stageRows.put(classStage);
-                        JSONObject stageView=new JSONObject();
-                        stageView.put("name","طلاب مرحلة: "+stageName.trim());
-                        stageView.put("class_stages",stageRows);
-                        stageView.put("stage_overview",true);
-                        loaded.add(stageView);
-                    }
-                }
                 runOnUiThread(()->{classes.clear();classes.addAll(loaded);recyclerView.setAdapter(new ClassesAdapter());});
             }catch(Exception e){runOnUiThread(()->Toast.makeText(this,"تعذر تحميل الفصول من Supabase: "+e.getMessage(),Toast.LENGTH_LONG).show());}
         }).start();
@@ -68,7 +49,9 @@ public class ClassesActivity extends BaseActivity {
             JSONObject row=classes.get(position);h.title.setText(row.optString("name","فصل"));
             h.itemView.setOnClickListener(v->{
                 Intent intent=new Intent(ClassesActivity.this,StudentListActivity.class);
-                intent.putExtra("class_id",row.optString("id",""));
+                String classId=row.optString("id","");
+                if(classId.isEmpty()){Toast.makeText(ClassesActivity.this,"معرّف الفصل غير متاح",Toast.LENGTH_SHORT).show();return;}
+                intent.putExtra("class_id",classId);
                 intent.putExtra("class_name",row.optString("name"));
                 JSONArray stageRows=row.optJSONArray("class_stages");ArrayList<String> stageNames=new ArrayList<>();
                 if(stageRows!=null)for(int i=0;i<stageRows.length();i++){
