@@ -27,7 +27,6 @@ public class LoginActivity extends AppCompatActivity {
     private Button btnLogin;
     private DataCache dataCache;
     private SupabaseAuthClient supabaseAuth;
-    private static final int REQUEST_STORAGE_PERMISSION = 100;
     private static final int REQUEST_CAMERA_PERMISSION = 101;
 
     @Override
@@ -43,13 +42,6 @@ public class LoginActivity extends AppCompatActivity {
         supabaseAuth = new SupabaseAuthClient(this);
 
         if (getSupportActionBar() != null) getSupportActionBar().hide();
-
-        if (ContextCompat.checkSelfPermission(this, Manifest.permission.WRITE_EXTERNAL_STORAGE)
-                != PackageManager.PERMISSION_GRANTED) {
-            ActivityCompat.requestPermissions(this,
-                    new String[]{Manifest.permission.WRITE_EXTERNAL_STORAGE},
-                    REQUEST_STORAGE_PERMISSION);
-        }
 
         usernameLayout.setEndIconOnClickListener(v -> {
             if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA)
