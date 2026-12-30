@@ -104,7 +104,7 @@ The app currently uses Java, XML layouts, and hand-written HTTP clients. The lon
 - Add server-side roster paging and search.
 - Upload and activate hymn audio files in Supabase Storage and verify playback with real records.
 - Merge and validate Arabic daily readings from the `develop` branch.
-- Add a reliable permission refresh on app launch/resume and before protected actions.
+- Add a permission refresh immediately before sensitive protected actions, in addition to the new app-resume refresh.
 
 ### P2 — Administration and data integration
 
@@ -125,7 +125,7 @@ The app currently uses Java, XML layouts, and hand-written HTTP clients. The lon
 
 ## 8. Validation record and limitations
 
-The original gap analysis states that its review was static: it did not build or run the app, inspect Firebase rules, or verify CI/device behavior. The fixes in this update were applied through repository source changes. The first GitHub Actions attempt failed during Android SDK setup before Gradle ran because the setup action requested the obsolete SDK package `tools`; the workflow has been updated to install the required platform-tools, Android 36 platform, and Build Tools 35.0.0. A new build run is pending. No emulator/physical-device run was available in this editing session. Therefore:
+The original gap analysis states that its review was static: it did not build or run the app, inspect Firebase rules, or verify CI/device behavior. The fixes in this update were applied through repository source changes. The first GitHub Actions attempt failed before Gradle ran because the setup action requested the obsolete SDK package `tools`. The next attempt failed during SDK setup while parsing the multiline package list; the workflow now uses a single space-separated package list (platform-tools, Android 36, Build Tools 35.0.0), but no successful run for that final workflow revision has been observed. Gradle has therefore not yet confirmed compilation. No emulator/physical-device run was available in this editing session. Therefore:
 
 - Java/XML edits have been reviewed against the source contracts, but a successful `assembleDebug` / `test` result is **not claimed**.
 - Supabase Edge Function code and live database schema/policies were not changed by this Android-only update.
