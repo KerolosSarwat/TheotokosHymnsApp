@@ -16,6 +16,7 @@ public class User implements Serializable {
     private String level;
     private String stageId;
     private String avatarPath;
+    private String studentId;
     private Degree degree;
     public String code;
     private boolean admin;
@@ -125,6 +126,9 @@ public class User implements Serializable {
     public String getStageId() { return stageId; }
 
     public void setStageId(String stageId) { this.stageId = stageId; }
+
+    public String getStudentId() { return studentId; }
+    public void setStudentId(String studentId) { this.studentId = studentId; }
 
     public String getAvatarPath() { return avatarPath; }
 
