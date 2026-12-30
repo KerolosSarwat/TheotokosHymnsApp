@@ -238,7 +238,6 @@ public final class SupabaseAuthClient {
             admin.setFullName(firstNonBlank(
                     metadata.optString("full_name", ""),
                     metadata.optString("name", ""),
-                    authUser.optString("email", ""),
                     cachedUser.getFullName()));
             admin.setPhoneNumber(firstNonBlank(
                     metadata.optString("phone", ""),
