@@ -15,13 +15,13 @@ public final class CopticReadingsClient {
  static String date(){return new SimpleDateFormat("dd-MM-yyyy",Locale.US).format(new Date());}
  static JSONObject cached(Context c){try{return new JSONObject(c.getSharedPreferences(PREF,0).getString("json_"+date(),"{}"));}catch(Exception e){return null;}}
  public static void refresh(Context c){
-  Context app=c.getApplicationContext(); JSONObject old=cached(app); if(old!=null)render(app,old);
+  Context app=c.getApplicationContext(); JSONObject old=cached(app); if(old!=null)render(c,old);
   IO.execute(()->{try{
    URL u=new URL("https://api.katameros.app/readings/gregorian/"+date()+"?languageId=3&bibleId=11&refOnly=false");
    HttpURLConnection h=(HttpURLConnection)u.openConnection(); h.setConnectTimeout(12000);h.setReadTimeout(18000);h.setRequestProperty("Accept","application/json");
    JSONObject j; try{if(h.getResponseCode()!=200)throw new IOException("HTTP "+h.getResponseCode()); ByteArrayOutputStream b=new ByteArrayOutputStream();try(InputStream in=h.getInputStream()){byte[] a=new byte[4096];int n;while((n=in.read(a))>0)b.write(a,0,n);}j=new JSONObject(b.toString("UTF-8"));}finally{h.disconnect();}
-   app.getSharedPreferences(PREF,0).edit().putString("json_"+date(),j.toString()).apply();render(app,j);
-  }catch(Exception e){Log.w(TAG,"Katameros refresh failed",e); if(old==null)render(app,null);}});
+   app.getSharedPreferences(PREF,0).edit().putString("json_"+date(),j.toString()).apply();render(c,j);
+  }catch(Exception e){Log.w(TAG,"Katameros refresh failed",e); if(old==null)render(c,null);}});
  }
  public static void schedule(Context c){
   androidx.work.PeriodicWorkRequest w=new androidx.work.PeriodicWorkRequest.Builder(CopticReadingsWorker.class,24,TimeUnit.HOURS).build();
