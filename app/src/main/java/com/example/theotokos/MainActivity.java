@@ -134,7 +134,9 @@ public class MainActivity extends BaseActivity implements ViewPagerAdapter.OnAll
     private void refreshStaffAccessOnResume() {
         if (refreshingStaffAccess || dataCache == null) return;
         User currentUser = dataCache.getUser();
-        if (currentUser == null || (!currentUser.isServant() && !currentUser.isAdmin())) return;
+        if (currentUser == null || (!currentUser.isServant() && !currentUser.isAdmin()
+                && !"teacher".equalsIgnoreCase(currentUser.getAccountRole())
+                && !"admin".equalsIgnoreCase(currentUser.getAccountRole()))) return;
 
         refreshingStaffAccess = true;
         new Thread(() -> {
@@ -156,10 +158,12 @@ public class MainActivity extends BaseActivity implements ViewPagerAdapter.OnAll
         try {
             dataCache = DataCache.getInstance(this);
             boolean isLoggedIn = dataCache != null && dataCache.getUser() != null;
-            boolean isAdmin = isLoggedIn && dataCache.getUser().isAdmin();
-            boolean canManageAttendance = isLoggedIn && dataCache.getUser().canManageAttendance();
             User currentUser = isLoggedIn ? dataCache.getUser() : null;
-            boolean isServant = currentUser != null && currentUser.isServant();
+            boolean isAdmin = currentUser != null && (currentUser.isAdmin()
+                    || "admin".equalsIgnoreCase(currentUser.getAccountRole()));
+            boolean isServant = currentUser != null && (currentUser.isServant()
+                    || "teacher".equalsIgnoreCase(currentUser.getAccountRole()));
+            boolean canManageAttendance = isAdmin || (currentUser != null && currentUser.canManageAttendance());
             if (welcomeTitle != null) welcomeTitle.setText(isLoggedIn ? "أهلاً بك يا " + safeName(currentUser.getFullName()) : "أهلاً بك في مدرسة الشمامسة");
             if (welcomeSubtitle != null) welcomeSubtitle.setText(isLoggedIn ? "سعداء بوجودك معانا في " + getString(R.string.app_name) : "سجّل دخولك لمتابعة دروسك ودرجاتك");
             if (welcomeAvatar != null) welcomeAvatar.setVisibility(isLoggedIn ? View.VISIBLE : View.GONE);
