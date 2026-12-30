@@ -52,6 +52,7 @@ public class MainActivity extends BaseActivity implements ViewPagerAdapter.OnAll
     private ViewPagerAdapter adapter;
     private ViewPager2.OnPageChangeCallback pageChangeCallback;
     private static final String TAG = "MainActivity";
+    private boolean refreshingStaffAccess;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -119,10 +120,36 @@ public class MainActivity extends BaseActivity implements ViewPagerAdapter.OnAll
             if (viewPager != null) viewPager.setVisibility(View.GONE);
             if (indicatorLayout != null) indicatorLayout.setVisibility(View.GONE);
             handleUserLoginStatus();
+            refreshStaffAccessOnResume();
             setupClickListeners();
         } catch (Exception e) {
             Log.e(TAG, "Error in onResume", e);
         }
+    }
+
+    /**
+     * Re-fetch staff permissions whenever the app returns to the foreground.
+     * Supabase RLS remains the final authorization boundary for every data request.
+     */
+    private void refreshStaffAccessOnResume() {
+        if (refreshingStaffAccess || dataCache == null) return;
+        User currentUser = dataCache.getUser();
+        if (currentUser == null || (!currentUser.isServant() && !currentUser.isAdmin())) return;
+
+        refreshingStaffAccess = true;
+        new Thread(() -> {
+            try {
+                new SupabaseAuthClient(this).refreshStaffAccess(currentUser);
+                dataCache.saveUser(currentUser);
+                runOnUiThread(() -> {
+                    refreshingStaffAccess = false;
+                    if (!isFinishing() && !isDestroyed()) handleUserLoginStatus();
+                });
+            } catch (Exception error) {
+                Log.w(TAG, "Staff permissions could not be refreshed on app resume.", error);
+                runOnUiThread(() -> refreshingStaffAccess = false);
+            }
+        }).start();
     }
 
     private void handleUserLoginStatus() {
