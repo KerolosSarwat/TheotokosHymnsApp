@@ -101,9 +101,18 @@ public final class SupabaseLessonClient {
     }
 
     private String appendSection(String text, String extra) {
-        if (text == null || text.trim().isEmpty()) return extra == null ? "" : extra;
-        if (extra == null || extra.trim().isEmpty()) return text;
-        return text + "\\n\\n" + extra;
+        String normalizedText = normalizeLineBreaks(text);
+        String normalizedExtra = normalizeLineBreaks(extra);
+        if (normalizedText.trim().isEmpty()) return normalizedExtra;
+        if (normalizedExtra.trim().isEmpty()) return normalizedText;
+        return normalizedText + "\n\n" + normalizedExtra;
+    }
+
+    private String normalizeLineBreaks(String value) {
+        if (value == null) return "";
+        return value.replace("\\r\\n", "\n")
+                .replace("\\n", "\n")
+                .replace("\\r", "\n");
     }
 
     private JSONObject firstObject(JSONArray array) {
