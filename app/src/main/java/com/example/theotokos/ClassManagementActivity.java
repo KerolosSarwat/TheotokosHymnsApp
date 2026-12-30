@@ -24,7 +24,7 @@ public class ClassManagementActivity extends AppCompatActivity {
     private Button save;
     private ProgressBar progress;
     private final List<JSONObject> classes=new ArrayList<>(), servants=new ArrayList<>();
-    private final List<String> stages=new ArrayList<>();
+    private final List<JSONObject> stages=new ArrayList<>();
     private final List<CheckBox> stageChecks=new ArrayList<>(), servantChecks=new ArrayList<>();
     private String start="18:30:00", end="20:00:00";
     private boolean busy=false;
@@ -222,13 +222,15 @@ public class ClassManagementActivity extends AppCompatActivity {
         new Thread(()->{
             try {
                 JSONArray classRows=api.loadAdminClasses(), servantRows=api.loadAdminServants(), stageRows=api.loadAdminStages();
-                List<JSONObject> c=new ArrayList<>(),s=new ArrayList<>(); List<String> st=new ArrayList<>();
+                List<JSONObject> c=new ArrayList<>(),s=new ArrayList<>(),st=new ArrayList<>();
                 for(int i=0;i<classRows.length();i++) c.add(classRows.getJSONObject(i));
                 for(int i=0;i<servantRows.length();i++) s.add(servantRows.getJSONObject(i));
                 for(int i=0;i<stageRows.length();i++) {
                     JSONObject stage=stageRows.optJSONObject(i);
-                    String value=stage==null?"":stage.optString("name","").trim();
-                    if(!value.isEmpty()&&!st.contains(value)) st.add(value);
+                    if(stage==null) continue;
+                    String stageId=stage.optString("id","").trim();
+                    String stageName=stage.optString("name","").trim();
+                    if(!stageId.isEmpty()&&!stageName.isEmpty()) st.add(stage);
                 }
                 runOnUiThread(()->{
                     classes.clear(); classes.addAll(c); servants.clear(); servants.addAll(s);
@@ -256,11 +258,13 @@ public class ClassManagementActivity extends AppCompatActivity {
         end=row==null?"20:00:00":safeTime(row.optString("ends_at_local", null),"20:00:00");
         refreshTimes();
         daySpinner.setSelection(row==null?6:Math.max(0,Math.min(6,row.optInt("weekday",6))));
-        JSONArray assignedStages=row==null?new JSONArray():row.optJSONArray("stages");
+        JSONArray assignedStages=row==null?new JSONArray():row.optJSONArray("stage_ids");
         JSONArray assignedServants=row==null?new JSONArray():row.optJSONArray("servant_ids");
         stagesBox.removeAllViews(); stageChecks.clear();
-        for(String stage:stages) {
-            CheckBox cb=choice(stage,contains(assignedStages,stage),true);
+        for(JSONObject stage:stages) {
+            String stageId=stage.optString("id","");
+            String stageName=stage.optString("name","مرحلة");
+            CheckBox cb=choice(stageName,contains(assignedStages,stageId),true);
             stagesBox.addView(cb,params(-1,-2,0,2,0,2)); stageChecks.add(cb);
         }
         servantsBox.removeAllViews(); servantChecks.clear();
@@ -299,7 +303,9 @@ public class ClassManagementActivity extends AppCompatActivity {
         String name=nameInput.getText().toString().trim();
         if(name.isEmpty()){nameInput.setError("اكتب اسم الفصل");return;}
         JSONArray selectedStages=new JSONArray(),selectedServants=new JSONArray();
-        for(int i=0;i<stages.size();i++) if(stageChecks.get(i).isChecked()) selectedStages.put(stages.get(i));
+        for(int i=0;i<stages.size();i++) {
+            if(stageChecks.get(i).isChecked()) selectedStages.put(stages.get(i).optString("id"));
+        }
         for(int i=0;i<servants.size();i++) if(servantChecks.get(i).isChecked()) selectedServants.put(servants.get(i).optString("id"));
         if(selectedStages.length()==0){status.setText("اختر مرحلة واحدة على الأقل.");return;}
         if(end.compareTo(start)<=0){status.setText("وقت النهاية يجب أن يكون بعد البداية.");return;}
@@ -308,7 +314,7 @@ public class ClassManagementActivity extends AppCompatActivity {
         JSONObject payload=new JSONObject();
         try {
             payload.put("p_class_id",existing==null?JSONObject.NULL:existing.optString("id"));
-            payload.put("p_name",name); payload.put("p_stages",selectedStages);
+            payload.put("p_name",name); payload.put("p_stage_ids",selectedStages);
             payload.put("p_servant_ids",selectedServants);
             payload.put("p_weekday",daySpinner.getSelectedItemPosition());
             payload.put("p_starts_at",start); payload.put("p_ends_at",end);
