@@ -148,6 +148,8 @@ public class MainActivity extends BaseActivity implements ViewPagerAdapter.OnAll
             if (indicatorLayout != null) indicatorLayout.setVisibility(View.GONE);
             handleUserLoginStatus();
             animateHomeEntrance();
+            CopticReadingsClient.refresh(this);
+            CopticReadingsClient.schedule(this);
             refreshStaffAccessOnResume();
             setupClickListeners();
         } catch (Exception e) {
@@ -232,6 +234,13 @@ public class MainActivity extends BaseActivity implements ViewPagerAdapter.OnAll
         }
     }
 
+    public void renderDailyReadings(String date, String title) {
+        TextView dateView = findViewById(R.id.home_coptic_date);
+        TextView titleView = findViewById(R.id.home_readings_title);
+        if (dateView != null && date != null && !date.isEmpty()) dateView.setText(date);
+        if (titleView != null && title != null && !title.isEmpty()) titleView.setText(title);
+    }
+
     private String safeName(String name) { return name == null || name.trim().isEmpty() ? "صديقنا" : name.trim(); }
 
     private void setupSideNavigation() {
@@ -306,6 +315,8 @@ public class MainActivity extends BaseActivity implements ViewPagerAdapter.OnAll
         if (searchButton != null) searchButton.setOnClickListener(v -> handleSearchClick());
         if (notificationButton != null) notificationButton.setOnClickListener(v -> handleNotificationClick());
         if (viewAllLink != null) viewAllLink.setOnClickListener(v -> handleViewAllClick());
+        View daily = findViewById(R.id.daily_readings_card);
+        if (daily != null) daily.setOnClickListener(v -> safeStartActivity(DailyReadingsActivity.class));
     }
 
     private void safeStartActivity(Class<?> cls) {

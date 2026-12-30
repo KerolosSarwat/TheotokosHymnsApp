@@ -71,4 +71,6 @@
     <string name="nav_login">Login</string>
     <string name="nav_settings">Settings</string>
     <string name="nav_signout">Sign Out</string>
+    <string name="daily_readings_title">قراءات اليوم</string>
+    <string name="readings_unavailable">تعذر تحميل القراءات. تحقق من الاتصال بالإنترنت.</string>
 </resources>
