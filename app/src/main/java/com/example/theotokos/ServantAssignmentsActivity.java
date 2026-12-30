@@ -204,7 +204,8 @@ public class ServantAssignmentsActivity extends AppCompatActivity {
 
     private void bindServants() {
         List<String> names = new ArrayList<>();
-        for (JSONObject servant : servants) names.add(servant.optString("full_name", "خادم بدون اسم"));
+        for (JSONObject servant : servants) names.add(servant.optString("full_name", "خادم بدون اسم")
+                + (servant.optBoolean("is_active", true) ? "" : " — غير نشط"));
         ArrayAdapter<String> adapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, names);
         adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         servantSpinner.setAdapter(adapter);
@@ -221,6 +222,7 @@ public class ServantAssignmentsActivity extends AppCompatActivity {
         int selected = servantSpinner.getSelectedItemPosition();
         if (selected < 0 || selected >= servants.size()) return;
         String servantId = servants.get(selected).optString("id");
+        boolean servantActive = servants.get(selected).optBoolean("is_active", true);
 
         for (JSONObject classRow : classes) {
             String classId = classRow.optString("id");
@@ -288,6 +290,15 @@ public class ServantAssignmentsActivity extends AppCompatActivity {
             };
             assigned.setOnCheckedChangeListener((button, checked) -> updateEnabled.run());
             updateEnabled.run();
+            if (!servantActive) {
+                assigned.setEnabled(false);
+                canView.setEnabled(false); canEdit.setEnabled(false);
+                canAttend.setEnabled(false); manager.setEnabled(false);
+                for (int j = 0; j < subjectBox.getChildCount(); j++) {
+                    View child = subjectBox.getChildAt(j);
+                    if (child instanceof CheckBox) child.setEnabled(false);
+                }
+            }
             LinearLayout.LayoutParams p = params(-1, -2, 0, 0, 0, 10);
             classesContainer.addView(card, p);
         }
@@ -301,6 +312,10 @@ public class ServantAssignmentsActivity extends AppCompatActivity {
             return;
         }
         captureVisibleState();
+        if (!servants.get(selected).optBoolean("is_active", true)) {
+            Toast.makeText(this, "لا يمكن إسناد فصول إلى خادم غير نشط.", Toast.LENGTH_LONG).show();
+            return;
+        }
         String servantId = servants.get(selected).optString("id");
         List<JSONObject> snapshot = new ArrayList<>(classes);
         setBusy(true);
