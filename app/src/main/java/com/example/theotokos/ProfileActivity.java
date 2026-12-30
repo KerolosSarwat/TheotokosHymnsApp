@@ -74,6 +74,17 @@ public class ProfileActivity extends BaseActivity {
         studentCode = getIntent().getStringExtra("student_code");
 
         initializeViews();
+        Button showQrButton = findViewById(R.id.btnShowStudentQr);
+        if (showQrButton != null) {
+            showQrButton.setOnClickListener(v -> {
+                String qrValue = user == null ? "" : user.getCode();
+                if (qrValue == null || qrValue.trim().isEmpty()) {
+                    Toast.makeText(this, "كود الطالب غير متاح حاليًا.", Toast.LENGTH_SHORT).show();
+                } else {
+                    showQRCodeDialog(qrValue);
+                }
+            });
+        }
         profilePicture.setOnClickListener(v -> {
             if (studentCode == null && !uploadingAvatar) avatarPicker.launch("image/*");
         });
@@ -492,8 +503,22 @@ public class ProfileActivity extends BaseActivity {
     }
 
     private void updateDegreesUI() {
-        if (user == null || appConfig == null || appConfig.getDegrees() == null) {
-            Log.e("ProfileActivity", "User or Config is null");
+        if (user == null) return;
+        if (appConfig == null || appConfig.getDegrees() == null) {
+            tvHymnsPercent.setText("غير متاح");
+            tvTaksPercent.setText("غير متاح");
+            tvCopticPercent.setText("غير متاح");
+            tvAgbyaPercent.setText("غير متاح");
+            tvAttendancePercent.setText("غير متاح");
+            tvTotalPercent.setText("غير متاح");
+            pbHymns.setProgress(0);
+            pbTaks.setProgress(0);
+            pbCoptic.setProgress(0);
+            pbAgbya.setProgress(0);
+            List<Attendance> records = selectedTerm == 1 ? attendanceTerm1
+                    : (selectedTerm == 2 ? attendanceTerm2 : attendanceTerm3);
+            updateAttendanceSummary(records);
+            Log.w("ProfileActivity", "Grade maximums are not configured in Supabase; percentages are unavailable.");
             return;
         }
 
@@ -517,7 +542,14 @@ public class ProfileActivity extends BaseActivity {
         float agbyaPct = calculatePercentage(termData.getAgbya(), maxDegrees.getAgbya());
 
         List<Attendance> currentAttendance = (selectedTerm == 1) ? attendanceTerm1 : (selectedTerm == 2) ? attendanceTerm2 : attendanceTerm3;
-        float attendanceScore = appConfig.calculateAttendanceDegree(currentAttendance.size(), selectedTerm);
+        int presentAttendanceCount = 0;
+        for (Attendance record : currentAttendance) {
+            String status = safeText(record.getStatus()).trim().toLowerCase(Locale.ROOT);
+            if (status.equals("present") || status.equals("حاضر") || status.equals("تم الحضور")) {
+                presentAttendanceCount++;
+            }
+        }
+        float attendanceScore = appConfig.calculateAttendanceDegree(presentAttendanceCount, selectedTerm);
         float attendancePct = calculatePercentage(attendanceScore, maxDegrees.getAttendance());
 
         float totalEarned = termData.getHymns() + termData.getTaks() + termData.getCoptic() + termData.getAgbya() + attendanceScore;
