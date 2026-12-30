@@ -48,11 +48,16 @@ public class ClassesActivity extends BaseActivity {
         public void onBindViewHolder(@NonNull Holder h,int position){
             JSONObject row=classes.get(position);h.title.setText(row.optString("name","فصل"));
             h.itemView.setOnClickListener(v->{
+                if (!row.optBoolean("can_view_students", false)) {
+                    Toast.makeText(ClassesActivity.this, "هذا الفصل متاح لك بصلاحيات أخرى، وليس لديك صلاحية عرض قائمة الطلاب.", Toast.LENGTH_LONG).show();
+                    return;
+                }
                 Intent intent=new Intent(ClassesActivity.this,StudentListActivity.class);
                 String classId=row.optString("id","");
                 if(classId.isEmpty()){Toast.makeText(ClassesActivity.this,"معرّف الفصل غير متاح",Toast.LENGTH_SHORT).show();return;}
                 intent.putExtra("class_id",classId);
                 intent.putExtra("class_name",row.optString("name"));
+                intent.putExtra("can_view_students",row.optBoolean("can_view_students",false));
                 JSONArray stageRows=row.optJSONArray("class_stages");ArrayList<String> stageNames=new ArrayList<>();
                 if(stageRows!=null)for(int i=0;i<stageRows.length();i++){
                     JSONObject classStage=stageRows.optJSONObject(i);
