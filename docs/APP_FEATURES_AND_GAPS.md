@@ -82,7 +82,7 @@ The app currently uses Java, XML layouts, and hand-written HTTP clients. The lon
 4. A profile action opens the existing QR dialog for the student's attendance code.
 5. Agpeya and Taks content normalizes escaped line breaks and uses actual paragraph breaks.
 6. User/configuration cache values are encrypted at rest; the login credential is excluded from the persisted user JSON.
-7. Android backup is disabled and the unused external-storage permission/request is removed.
+7. Staff permissions are reloaded when the app returns to the foreground.\n8. Android backup is disabled and the unused external-storage permission/request is removed.
 
 ## 7. Remaining work, in priority order
 
@@ -124,7 +124,7 @@ The app currently uses Java, XML layouts, and hand-written HTTP clients. The lon
 
 ## 8. Validation record and limitations
 
-The original gap analysis states that its review was static: it did not build or run the app, inspect Firebase rules, or verify CI/device behavior. The fixes in this update were applied through repository source changes, but a local Android SDK/Gradle build and emulator/physical-device run were not available in this editing session. Therefore:
+The original gap analysis states that its review was static: it did not build or run the app, inspect Firebase rules, or verify CI/device behavior. The fixes in this update were applied through repository source changes. The first GitHub Actions attempt failed during Android SDK setup before Gradle ran because the setup action requested the obsolete SDK package `tools`; the workflow has been updated to install the required platform-tools, Android 36 platform, and Build Tools 35.0.0. A new build run is pending. No emulator/physical-device run was available in this editing session. Therefore:
 
 - Java/XML edits have been reviewed against the source contracts, but a successful `assembleDebug` / `test` result is **not claimed**.
 - Supabase Edge Function code and live database schema/policies were not changed by this Android-only update.
