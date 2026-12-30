@@ -691,7 +691,7 @@
                                 android:background="@drawable/icon_background"
                                 android:contentDescription="توزيع المراحل"
                                 android:padding="10dp"
-                                android:src="@drawable/baseline_group_24"
+                                android:src="@drawable/baseline_school_24"
                                 app:tint="@color/coptic_navy" />
 
                             <LinearLayout

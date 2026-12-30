@@ -66,7 +66,6 @@ public class MainActivity extends BaseActivity implements ViewPagerAdapter.OnAll
             }
 
             initializeViews();
-            animateHomeEntrance();
 
         } catch (Exception e) {
             Log.e(TAG, "Error in onCreate", e);
@@ -148,6 +147,7 @@ public class MainActivity extends BaseActivity implements ViewPagerAdapter.OnAll
             if (viewPager != null) viewPager.setVisibility(View.GONE);
             if (indicatorLayout != null) indicatorLayout.setVisibility(View.GONE);
             handleUserLoginStatus();
+            animateHomeEntrance();
             refreshStaffAccessOnResume();
             setupClickListeners();
         } catch (Exception e) {
