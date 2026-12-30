@@ -546,6 +546,18 @@ public class ProfileActivity extends BaseActivity {
         float agbyaPct = calculatePercentage(termData.getAgbya(), maxDegrees.getAgbya());
 
         List<Attendance> currentAttendance = (selectedTerm == 1) ? attendanceTerm1 : (selectedTerm == 2) ? attendanceTerm2 : attendanceTerm3;
+        AppConfig.TermPeriod selectedPeriod = null;
+        AppConfig.TermsConfig terms = appConfig.getTerms();
+        if (terms != null) {
+            selectedPeriod = selectedTerm == 1 ? terms.getFirst_term()
+                    : (selectedTerm == 2 ? terms.getSecond_term() : terms.getThird_term());
+        }
+        if (!hasValidAttendanceSchedule(selectedPeriod)) {
+            tvAttendancePercent.setText("غير متاح");
+            tvTotalPercent.setText("غير متاح");
+            updateAttendanceSummary(currentAttendance);
+            return;
+        }
         int presentAttendanceCount = 0;
         for (Attendance record : currentAttendance) {
             String status = safeText(record.getStatus()).trim().toLowerCase(Locale.ROOT);
@@ -577,6 +589,16 @@ public class ProfileActivity extends BaseActivity {
         updateAttendanceSummary(currentAttendance);
     }
 
+
+    private boolean hasValidAttendanceSchedule(AppConfig.TermPeriod period) {
+        if (period == null || period.getWeek_count() <= 0) return false;
+        String start = period.getStart_date();
+        String end = period.getEnd_date();
+        return start != null && end != null
+                && !start.trim().isEmpty() && !end.trim().isEmpty()
+                && !"null".equalsIgnoreCase(start.trim())
+                && !"null".equalsIgnoreCase(end.trim());
+    }
 
     /**
      * Shows only attendance states actually stored in the attendance history.
