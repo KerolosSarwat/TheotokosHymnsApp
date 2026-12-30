@@ -88,15 +88,20 @@ public final class SupabaseAuthClient {
         }
 
         String accountRole = profile.optString("role", "student").trim();
+        // The login Edge Function resolves the trusted role from profiles. Keep that role as
+        // a fallback if the staff-access RPC is temporarily stale; database RLS still
+        // authorizes every protected request independently.
+        boolean isAdminAccount = "admin".equalsIgnoreCase(accountRole)
+                || staffAccess.optBoolean("is_general_admin", false);
         boolean isServantAccount = "teacher".equalsIgnoreCase(accountRole)
                 || staffAccess.optBoolean("is_servant", false);
 
         return new LoginProfile(
                 profile.optString("full_name", ""),
                 accountRole,
-                staffAccess.optBoolean("is_general_admin", false),
+                isAdminAccount,
                 isServantAccount,
-                staffAccess.optBoolean("can_manage_attendance", false),
+                isAdminAccount || staffAccess.optBoolean("can_manage_attendance", false),
                 assignedStages
         );
     }
@@ -117,12 +122,15 @@ public final class SupabaseAuthClient {
                 if (!stage.isEmpty()) stages.add(stage);
             }
         }
-        user.setAdmin(access.optBoolean("is_general_admin", false));
-        // The login profile role is persisted locally so restored teacher sessions keep
-        // the correct UI identity even if the staff-access RPC temporarily returns false.
+        // Keep the trusted role returned by login-with-code as a fallback for restored
+        // sessions. This is UI classification only; RLS/RPC checks remain authoritative.
+        boolean isAdminAccount = "admin".equalsIgnoreCase(user.getAccountRole())
+                || access.optBoolean("is_general_admin", false);
         boolean isTeacherAccount = "teacher".equalsIgnoreCase(user.getAccountRole());
+        user.setAdmin(isAdminAccount);
         user.setServant(access.optBoolean("is_servant", false) || isTeacherAccount);
-        user.setCanManageAttendance(access.optBoolean("can_manage_attendance", false));
+        user.setCanManageAttendance(isAdminAccount
+                || access.optBoolean("can_manage_attendance", false));
         user.setAssignedStages(stages);
     }
 
@@ -187,7 +195,12 @@ public final class SupabaseAuthClient {
         String userId = authUser.optString("id", "");
         if (userId.isEmpty()) throw new Exception("تعذر تحديد الحساب الحالي.");
 
-        if (cachedUser.isServant() || cachedUser.isAdmin()) {
+        boolean adminAccount = cachedUser.isAdmin()
+                || "admin".equalsIgnoreCase(cachedUser.getAccountRole());
+        boolean servantAccount = cachedUser.isServant()
+                || "teacher".equalsIgnoreCase(cachedUser.getAccountRole());
+
+        if (servantAccount || adminAccount) {
             String endpoint = SUPABASE_URL
                     + "/rest/v1/servants?select=id,student_code,full_name,phone,date_of_birth,address,church_id,church:churches(name),gender,education_stage_id,education_stage:stages(name),avatar_path,is_active"
                     + "&profile_id=eq." + userId + "&limit=1";
@@ -214,7 +227,7 @@ public final class SupabaseAuthClient {
                 copyAccountAccess(cachedUser, staff);
                 return staff;
             }
-            if (!cachedUser.isAdmin()) {
+            if (!adminAccount) {
                 throw new Exception("حساب الخادم غير مرتبط بسجل خدام. يرجى مراجعة مسؤول النظام.");
             }
             User admin = new User();
@@ -232,6 +245,7 @@ public final class SupabaseAuthClient {
     private void copyAccountAccess(User source, User target) {
         target.setAdmin(source.isAdmin());
         target.setServant(source.isServant());
+        target.setAccountRole(source.getAccountRole());
         target.setCanManageAttendance(source.canManageAttendance());
         target.setAssignedStages(source.getAssignedStages());
     }
