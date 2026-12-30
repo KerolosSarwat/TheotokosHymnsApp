@@ -66,7 +66,7 @@ public class MainActivity extends BaseActivity implements ViewPagerAdapter.OnAll
             }
 
             initializeViews();
-            
+            animateHomeEntrance();
 
         } catch (Exception e) {
             Log.e(TAG, "Error in onCreate", e);
@@ -105,6 +105,34 @@ public class MainActivity extends BaseActivity implements ViewPagerAdapter.OnAll
         
         if (viewPager != null) {
             viewPager.setUserInputEnabled(false);
+        }
+    }
+
+    /** Staggered, low-motion entrance for the main dashboard cards. */
+    private void animateHomeEntrance() {
+        View[] entranceViews = new View[] {
+                findViewById(R.id.welcomeCard),
+                findViewById(R.id.hymns_card),
+                findViewById(R.id.taks_card),
+                findViewById(R.id.agbya_card),
+                findViewById(R.id.coptic_card),
+                findViewById(R.id.attendanceCard),
+                findViewById(R.id.classes_card),
+                findViewById(R.id.servant_assignments_card),
+                findViewById(R.id.form_card)
+        };
+        long delay = 45L;
+        for (View view : entranceViews) {
+            if (view == null || view.getVisibility() != View.VISIBLE) continue;
+            view.setAlpha(0f);
+            view.setTranslationY(18f);
+            view.animate()
+                    .alpha(1f)
+                    .translationY(0f)
+                    .setStartDelay(delay)
+                    .setDuration(360L)
+                    .start();
+            delay += 55L;
         }
     }
 
