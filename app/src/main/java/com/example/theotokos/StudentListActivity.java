@@ -29,6 +29,7 @@ public class StudentListActivity extends BaseActivity {
     private StudentAdapter adapter;
     private String className;
     private String classId;
+    private boolean canViewStudents;
     private TextInputEditText etSearch;
 
     @Override
@@ -40,6 +41,7 @@ public class StudentListActivity extends BaseActivity {
 
         className = getIntent().getStringExtra("class_name");
         classId = getIntent().getStringExtra("class_id");
+        canViewStudents = getIntent().getBooleanExtra("can_view_students", false);
         TextView screenTitle = findViewById(R.id.titleTextView);
         if (screenTitle != null && className != null && !className.trim().isEmpty()) screenTitle.setText(className);
         if (!canViewRequestedClass()) {
@@ -68,9 +70,9 @@ public class StudentListActivity extends BaseActivity {
     private boolean canViewRequestedClass() {
         User currentUser = DataCache.getInstance(this).getUser();
         if (currentUser == null || classId == null || classId.trim().isEmpty()) return false;
-        return currentUser.isAdmin() || currentUser.isServant()
-                || "admin".equalsIgnoreCase(currentUser.getAccountRole())
-                || "teacher".equalsIgnoreCase(currentUser.getAccountRole());
+        boolean admin = currentUser.isAdmin() || "admin".equalsIgnoreCase(currentUser.getAccountRole());
+        return admin || (canViewStudents && (currentUser.isServant()
+                || "teacher".equalsIgnoreCase(currentUser.getAccountRole())));
     }
 
     private void filter(String query) {
