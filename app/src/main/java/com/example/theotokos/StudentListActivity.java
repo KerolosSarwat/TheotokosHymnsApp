@@ -28,7 +28,7 @@ public class StudentListActivity extends BaseActivity {
     private List<User> filteredList = new ArrayList<>();
     private StudentAdapter adapter;
     private String className;
-    private ArrayList<String> classStages;
+    private String classId;
     private TextInputEditText etSearch;
 
     @Override
@@ -39,7 +39,7 @@ public class StudentListActivity extends BaseActivity {
         if (getSupportActionBar() != null) getSupportActionBar().hide();
 
         className = getIntent().getStringExtra("class_name");
-        classStages = getIntent().getStringArrayListExtra("class_stages");
+        classId = getIntent().getStringExtra("class_id");
         TextView screenTitle = findViewById(R.id.titleTextView);
         if (screenTitle != null && className != null && !className.trim().isEmpty()) screenTitle.setText(className);
         if (!canViewRequestedClass()) {
@@ -66,16 +66,11 @@ public class StudentListActivity extends BaseActivity {
     }
 
     private boolean canViewRequestedClass() {
-        User currentUser=DataCache.getInstance(this).getUser();
-        if(currentUser==null)return false;
-        if(currentUser.isAdmin())return true;
-        if(!currentUser.isServant()||classStages==null||classStages.isEmpty())return false;
-        List<String> assigned=currentUser.getAssignedStages();
-        if(assigned==null)return false;
-        for(String stage:classStages)for(String allowed:assigned)
-            if(stage!=null&&allowed!=null&&stage.equalsIgnoreCase(allowed))return true;
-        // Keep existing class-level access behavior; Supabase RLS is the final authority.
-        return true;
+        User currentUser = DataCache.getInstance(this).getUser();
+        if (currentUser == null || classId == null || classId.trim().isEmpty()) return false;
+        return currentUser.isAdmin() || currentUser.isServant()
+                || "admin".equalsIgnoreCase(currentUser.getAccountRole())
+                || "teacher".equalsIgnoreCase(currentUser.getAccountRole());
     }
 
     private void filter(String query) {
@@ -95,7 +90,7 @@ public class StudentListActivity extends BaseActivity {
         new Thread(() -> {
             try {
                 // Includes every record status; active/inactive status is displayed in the list.
-                org.json.JSONArray rows=new SupabaseAuthClient(this).loadStudentsForStages(classStages);
+                org.json.JSONArray rows=new SupabaseAuthClient(this).loadStudentsForClass(classId);
                 List<User> loaded=new ArrayList<>();
                 for(int i=0;i<rows.length();i++){
                     org.json.JSONObject row=rows.getJSONObject(i);
