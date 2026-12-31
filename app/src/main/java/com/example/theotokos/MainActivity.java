@@ -194,8 +194,10 @@ public class MainActivity extends BaseActivity implements ViewPagerAdapter.OnAll
             boolean isServant = currentUser != null && (currentUser.isServant()
                     || "teacher".equalsIgnoreCase(currentUser.getAccountRole()));
             boolean canManageAttendance = isAdmin || (currentUser != null && currentUser.canManageAttendance());
-            if (welcomeTitle != null) welcomeTitle.setText(isLoggedIn ? "أهلاً بك يا " + safeName(currentUser.getFullName()) : "أهلاً بك في مدرسة الشمامسة");
-            if (welcomeSubtitle != null) welcomeSubtitle.setText(isLoggedIn ? "سعداء بوجودك معانا في " + getString(R.string.app_name) : "سجّل دخولك لمتابعة دروسك ودرجاتك");
+            if (welcomeTitle != null) welcomeTitle.setText(isLoggedIn ? safeName(currentUser.getFullName()) : "زائر");
+            if (welcomeSubtitle != null) welcomeSubtitle.setText(isLoggedIn
+                    ? (isAdmin ? "مدير النظام" : (isServant ? "خادم" : "طالب"))
+                    : "سلام ونعمة،");
             if (welcomeAvatar != null) welcomeAvatar.setVisibility(isLoggedIn ? View.VISIBLE : View.GONE);
             if (sideNavigationView != null) {
                 View header = sideNavigationView.getHeaderView(0);
