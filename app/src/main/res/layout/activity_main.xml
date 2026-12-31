@@ -31,10 +31,14 @@
                 android:paddingBottom="24dp">
 
                 <!-- Figma-aligned shared home header -->
-                <LinearLayout
+                <com.google.android.material.appbar.MaterialToolbar
                     android:id="@+id/homeToolbar"
                     android:layout_width="match_parent"
                     android:layout_height="76dp"
+                    android:background="@color/coptic_ivory"
+                    android:elevation="0dp"
+                    app:contentInsetStartWithNavigation="0dp"
+                    app:titleCentered="false"
                     android:gravity="center_vertical"
                     android:orientation="horizontal"
                     android:paddingStart="20dp"
@@ -139,7 +143,7 @@
                             android:contentDescription="صورة الحساب"
                             app:tint="@color/white" />
                     </FrameLayout>
-                </LinearLayout>
+                </com.google.android.material.appbar.MaterialToolbar>
 
                 <com.google.android.material.card.MaterialCardView
                     android:id="@+id/daily_readings_card"
