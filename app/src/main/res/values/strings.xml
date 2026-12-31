@@ -73,4 +73,15 @@
     <string name="nav_signout">Sign Out</string>
     <string name="daily_readings_title">قراءات اليوم</string>
     <string name="readings_unavailable">تعذر تحميل القراءات. تحقق من الاتصال بالإنترنت.</string>
+    <!-- Figma-aligned login screen -->
+    <string name="app_logo_description">شعار مدرسة ثيؤطوكوس</string>
+    <string name="login_coptic_brand">Ϯⲑⲉⲟⲧⲟⲕⲟⲥ</string>
+    <string name="login_brand_title">ألحان ثيؤطوكوس</string>
+    <string name="login_welcome_subtitle">مرحباً بك في منصتك التعليمية للغة القبطية والألحان الكنسية والطقوس والأجبية</string>
+    <string name="login_title">تسجيل الدخول</string>
+    <string name="login_subtitle">دخول الطلاب والخدام والإدارة بالحساب المعتمد</string>
+    <string name="login_code_hint">كود المستخدم</string>
+    <string name="login_code_placeholder">أدخل كود المستخدم</string>
+    <string name="login_code_helper">استخدم كود العضوية الخاص بك أو امسح رمز QR</string>
+    <string name="login_footer">للمساعدة في الدخول، يرجى التواصل مع أمانة الخدمة.</string>
 </resources>
