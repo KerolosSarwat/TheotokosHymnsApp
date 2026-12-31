@@ -30,7 +30,7 @@ public class DailyReadingsActivity extends BaseActivity {
 
  void load(){new Thread(()->{try{java.net.HttpURLConnection h=(java.net.HttpURLConnection)new java.net.URL("https://api.katameros.app/readings/gregorian/"+CopticReadingsClient.date()+"?languageId=3&bibleId=11&refOnly=false").openConnection();h.setConnectTimeout(12000);h.setReadTimeout(18000);try{if(h.getResponseCode()!=200)throw new Exception("HTTP "+h.getResponseCode());java.io.ByteArrayOutputStream o=new java.io.ByteArrayOutputStream();try(java.io.InputStream in=h.getInputStream()){byte[] a=new byte[4096];int n;while((n=in.read(a))>0)o.write(a,0,n);}JSONObject j=new JSONObject(o.toString("UTF-8"));getSharedPreferences("katameros_daily_readings",0).edit().putString("json_"+CopticReadingsClient.date(),j.toString()).apply();runOnUiThread(()->show(j));}finally{h.disconnect();}}catch(Exception e){runOnUiThread(()->{if(body.getChildCount()==0){((TextView)findViewById(R.id.readingDayTitle)).setText(getString(R.string.readings_unavailable));}});}}).start();}
  void show(JSONObject j){
-  text(R.id.readingDate,j.optString("copticDate",""));
+  text(R.id.readingDate,CopticDate.today());
   text(R.id.readingDayTitle,j.optString("title","قراءات اليوم"));
   text(R.id.readingPeriod,j.optString("periodInfo",""));
   ChipGroup chips=findViewById(R.id.readingChips);

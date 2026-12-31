@@ -28,7 +28,7 @@ public final class CopticReadingsClient {
   androidx.work.WorkManager.getInstance(c).enqueueUniquePeriodicWork("katameros-readings",androidx.work.ExistingPeriodicWorkPolicy.KEEP,w);
  }
  static void render(Context c,JSONObject j){
-  String date=j==null?"":j.optString("copticDate",""), head=j==null?"تعذر تحميل القراءات":head(j);
+  String date=CopticDate.today(), head=j==null?"تعذر تحميل القراءات":head(j);
   c.getSharedPreferences(PREF,0).edit().putString("home_date",date).putString("home_head",head).apply();
   new android.os.Handler(c.getMainLooper()).post(()->{if(c instanceof MainActivity)((MainActivity)c).renderDailyReadings(date,head);});
   AppWidgetManager m=AppWidgetManager.getInstance(c);int[] ids=m.getAppWidgetIds(new ComponentName(c,CopticDateWidgetProvider.class));

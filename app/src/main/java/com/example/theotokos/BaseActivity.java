@@ -54,12 +54,13 @@ public abstract class BaseActivity extends AppCompatActivity {
 
         FrameLayout host = new FrameLayout(this);
         host.addView(screen);
-        // The bar below already covers the system navigation inset.
+        // Keep content below the status bar; the bar below covers the navigation inset.
         ViewCompat.setOnApplyWindowInsetsListener(host, (view, insets) -> {
             Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
+            view.setPadding(0, bars.top, 0, 0);
             return new WindowInsetsCompat.Builder(insets)
                     .setInsets(WindowInsetsCompat.Type.systemBars(),
-                            Insets.of(bars.left, bars.top, bars.right, 0))
+                            Insets.of(bars.left, 0, bars.right, 0))
                     .build();
         });
         shell.addView(host, new LinearLayout.LayoutParams(
@@ -69,6 +70,7 @@ public abstract class BaseActivity extends AppCompatActivity {
                 .inflate(R.layout.view_bottom_nav, shell, false);
         shell.addView(bottomNavigation);
         content.addView(shell);
+        ViewCompat.requestApplyInsets(host);
 
         selectCurrentItem();
         bottomNavigation.setOnItemSelectedListener(item -> {
