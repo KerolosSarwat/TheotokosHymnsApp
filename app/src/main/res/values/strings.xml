@@ -103,4 +103,11 @@
     <string name="profile_attendance">الحضور والغياب</string>
     <string name="profile_attendance_history">سجل اللقاءات</string>
     <string name="settings_subtitle">خصص طريقة عرض التطبيق بما يناسبك</string>
+    <string name="classes_screen_eyebrow">إدارة ومتابعة الفصول</string>
+    <string name="classes_screen_title">اختار الفصل للمتابعة</string>
+    <string name="classes_screen_subtitle">اضغط على الفصل لعرض الطلاب والمعلومات المرتبطة به.</string>
+    <string name="students_screen_eyebrow">متابعة الطلاب</string>
+    <string name="students_screen_subtitle">ابحث بالاسم للوصول إلى ملف الطالب بسرعة.</string>
+    <string name="class_item_subtitle">عرض الطلاب ومتابعة الفصل</string>
+    <string name="student_item_subtitle">اضغط لفتح ملف الطالب</string>
 </resources>
