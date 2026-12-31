@@ -31,15 +31,6 @@
                 android:paddingTop="12dp"
                 android:paddingEnd="20dp"
                 android:paddingBottom="12dp">
-                                    <ImageButton
-                                        android:id="@+id/searchButton"
-                                        android:layout_width="40dp"
-                                        android:layout_height="40dp"
-                                        android:background="@android:color/transparent"
-                                        android:contentDescription="بحث"
-                                        android:padding="10dp"
-                                        android:src="@android:drawable/ic_menu_search"
-                                        app:tint="@color/coptic_navy" />
                 
                                     <FrameLayout
                                         android:layout_width="40dp"
@@ -138,8 +129,7 @@
             android:layout_height="match_parent"
             android:clipToPadding="false"
             android:fillViewport="true"
-            android:overScrollMode="never"
-            android:paddingBottom="92dp">
+            android:overScrollMode="never">
 
             <LinearLayout
                 android:id="@+id/homeContent"
@@ -269,37 +259,16 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="اكتشف وتعلّم"
+                            android:text="الأقسام التعليمية والروحية"
                             android:textColor="@color/coptic_ink"
-                            android:textSize="19sp"
+                            android:textSize="18sp"
                             android:textStyle="bold" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="2dp"
-                            android:text="المواد والمراجع الكنسية"
-                            android:textColor="@color/text_secondary"
-                            android:textSize="12sp" />
                     </LinearLayout>
-
-                    <TextView
-                        android:id="@+id/viewAllLink"
-                        android:layout_width="wrap_content"
-                        android:layout_height="40dp"
-                        android:clickable="true"
-                        android:focusable="true"
-                        android:gravity="center"
-                        android:paddingStart="12dp"
-                        android:paddingEnd="4dp"
-                        android:text="عرض الكل"
-                        android:textColor="@color/coptic_gold"
-                        android:textSize="13sp"
-                        android:textStyle="bold" />
                 </LinearLayout>
 
                 <GridLayout
                     android:id="@+id/subjectsGrid"
+                    android:layoutDirection="rtl"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:columnCount="2"
@@ -326,7 +295,8 @@
                         <LinearLayout
                             android:id="@+id/agbya"
                             android:layout_width="match_parent"
-                            android:layout_height="132dp"
+                            android:layout_height="wrap_content"
+                            android:minHeight="132dp"
                             android:gravity="center_vertical"
                             android:orientation="vertical"
                             android:padding="17dp">
@@ -334,7 +304,7 @@
                             <FrameLayout
                                 android:layout_width="40dp"
                                 android:layout_height="40dp"
-                                android:background="@drawable/icon_background">
+                                android:background="@drawable/tile_icon_gold">
 
                                 <ImageView
                                     android:layout_width="22dp"
@@ -358,9 +328,9 @@
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="2dp"
-                                android:text="الأجبية والصلوات اليومية"
-                                android:textColor="@color/text_secondary"
-                                android:textSize="11sp" />
+                                android:text="الصلوات السبع والمزامير"
+                                android:textColor="@color/coptic_text_secondary"
+                                android:textSize="12sp" />
                         </LinearLayout>
                     </com.google.android.material.card.MaterialCardView>
 
@@ -382,7 +352,8 @@
                         <LinearLayout
                             android:id="@+id/coptic"
                             android:layout_width="match_parent"
-                            android:layout_height="132dp"
+                            android:layout_height="wrap_content"
+                            android:minHeight="132dp"
                             android:gravity="center_vertical"
                             android:orientation="vertical"
                             android:padding="17dp">
@@ -390,7 +361,7 @@
                             <FrameLayout
                                 android:layout_width="40dp"
                                 android:layout_height="40dp"
-                                android:background="@drawable/icon_background">
+                                android:background="@drawable/tile_icon_navy">
 
                                 <ImageView
                                     android:layout_width="22dp"
@@ -398,7 +369,7 @@
                                     android:layout_gravity="center"
                                     android:contentDescription="@string/coptic"
                                     android:src="@drawable/ic_coptic"
-                                    app:tint="@color/coptic_navy" />
+                                    app:tint="@color/white" />
                             </FrameLayout>
 
                             <TextView
@@ -414,9 +385,9 @@
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="2dp"
-                                android:text="تعلّم اللغة القبطية"
-                                android:textColor="@color/text_secondary"
-                                android:textSize="11sp" />
+                                android:text="الحروف والقواعد والمفردات"
+                                android:textColor="@color/coptic_text_secondary"
+                                android:textSize="12sp" />
                         </LinearLayout>
                     </com.google.android.material.card.MaterialCardView>
 
@@ -438,7 +409,8 @@
                         <LinearLayout
                             android:id="@+id/hymns"
                             android:layout_width="match_parent"
-                            android:layout_height="132dp"
+                            android:layout_height="wrap_content"
+                            android:minHeight="132dp"
                             android:gravity="center_vertical"
                             android:orientation="vertical"
                             android:padding="17dp">
@@ -446,7 +418,7 @@
                             <FrameLayout
                                 android:layout_width="40dp"
                                 android:layout_height="40dp"
-                                android:background="@drawable/icon_background">
+                                android:background="@drawable/tile_icon_gold">
 
                                 <ImageView
                                     android:layout_width="22dp"
@@ -470,9 +442,9 @@
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="2dp"
-                                android:text="الألحان والتسبحة"
-                                android:textColor="@color/text_secondary"
-                                android:textSize="11sp" />
+                                android:text="مكتبة الألحان والنصوص"
+                                android:textColor="@color/coptic_text_secondary"
+                                android:textSize="12sp" />
                         </LinearLayout>
                     </com.google.android.material.card.MaterialCardView>
 
@@ -494,7 +466,8 @@
                         <LinearLayout
                             android:id="@+id/taks"
                             android:layout_width="match_parent"
-                            android:layout_height="132dp"
+                            android:layout_height="wrap_content"
+                            android:minHeight="132dp"
                             android:gravity="center_vertical"
                             android:orientation="vertical"
                             android:padding="17dp">
@@ -502,7 +475,7 @@
                             <FrameLayout
                                 android:layout_width="40dp"
                                 android:layout_height="40dp"
-                                android:background="@drawable/icon_background">
+                                android:background="@drawable/tile_icon_sand">
 
                                 <ImageView
                                     android:layout_width="22dp"
@@ -526,9 +499,9 @@
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="2dp"
-                                android:text="الطقس والصلوات الكنسية"
-                                android:textColor="@color/text_secondary"
-                                android:textSize="11sp" />
+                                android:text="القداس والمواسم والأعياد"
+                                android:textColor="@color/coptic_text_secondary"
+                                android:textSize="12sp" />
                         </LinearLayout>
                     </com.google.android.material.card.MaterialCardView>
                 </GridLayout>
@@ -825,18 +798,6 @@
                 </LinearLayout>
             </LinearLayout>
         </androidx.core.widget.NestedScrollView>
-
-        <com.google.android.material.bottomnavigation.BottomNavigationView
-            android:id="@+id/bottomNavigationView"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_gravity="bottom"
-            android:background="@color/white"
-            android:elevation="12dp"
-            app:itemIconTint="@color/nav_item_active"
-            app:itemTextColor="@color/nav_item_active"
-            app:labelVisibilityMode="labeled"
-            app:menu="@menu/navigation_menu" />
     </androidx.coordinatorlayout.widget.CoordinatorLayout>
 
     <com.google.android.material.navigation.NavigationView

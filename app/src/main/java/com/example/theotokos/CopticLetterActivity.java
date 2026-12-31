@@ -189,6 +189,6 @@ public class CopticLetterActivity extends BaseActivity implements TextToSpeech.O
 
     @Override
     protected int getNavigationMenuItemId() {
-        return R.id.nav_home;
+        return R.id.nav_coptic;
     }
 }

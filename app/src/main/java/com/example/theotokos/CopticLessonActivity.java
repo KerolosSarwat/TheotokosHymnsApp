@@ -190,5 +190,5 @@ public class CopticLessonActivity extends BaseActivity {
     }
 
     @Override
-    protected int getNavigationMenuItemId() { return R.id.nav_home; }
+    protected int getNavigationMenuItemId() { return R.id.nav_coptic; }
 }

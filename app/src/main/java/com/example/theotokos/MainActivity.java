@@ -23,7 +23,6 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 import androidx.viewpager2.widget.ViewPager2;
 
-import com.google.android.material.bottomnavigation.BottomNavigationView;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -41,9 +40,8 @@ public class MainActivity extends BaseActivity implements ViewPagerAdapter.OnAll
     private List<String> imageUrls;
     private Timer timer;
     private View hymnsCard, agbyaCard, copticCard, taksCard, formCard, classesCard, servantAssignmentsCard;
-    private View searchButton, notificationButton, viewAllLink, attendanceCard;
+    private View notificationButton, attendanceCard;
     private View bannerContainer;
-    private BottomNavigationView bottomNavigationView;
     private DrawerLayout drawerLayout;
     private NavigationView sideNavigationView;
     private TextView drawerUserName, drawerUserSubtitle;
@@ -93,11 +91,8 @@ public class MainActivity extends BaseActivity implements ViewPagerAdapter.OnAll
         viewPager = findViewById(R.id.viewPager);
         indicatorLayout = findViewById(R.id.indicatorLayout);
         
-        searchButton = findViewById(R.id.searchButton);
         notificationButton = findViewById(R.id.notificationButton);
-        viewAllLink = findViewById(R.id.viewAllLink);
         attendanceCard = findViewById(R.id.attendanceCard);
-        bottomNavigationView = findViewById(R.id.bottomNavigationView);
         drawerLayout = findViewById(R.id.main);
         sideNavigationView = findViewById(R.id.side_navigation);
         welcomeTitle = findViewById(R.id.welcome_title);
@@ -106,7 +101,6 @@ public class MainActivity extends BaseActivity implements ViewPagerAdapter.OnAll
         menuButton = findViewById(R.id.menuButton);
         if (menuButton != null) menuButton.setOnClickListener(v -> { if (drawerLayout != null) drawerLayout.openDrawer(android.view.Gravity.END); });
         setupSideNavigation();
-        setupBottomNavigation();
         
         if (viewPager != null) {
             viewPager.setUserInputEnabled(false);
@@ -116,7 +110,6 @@ public class MainActivity extends BaseActivity implements ViewPagerAdapter.OnAll
     /** Staggered, low-motion entrance for the main dashboard cards. */
     private void animateHomeEntrance() {
         View[] entranceViews = new View[] {
-                findViewById(R.id.welcomeCard),
                 findViewById(R.id.hymns_card),
                 findViewById(R.id.taks_card),
                 findViewById(R.id.agbya_card),
@@ -223,11 +216,7 @@ public class MainActivity extends BaseActivity implements ViewPagerAdapter.OnAll
                 drawerMenu.findItem(R.id.drawer_assignments).setVisible(isAdmin);
                 drawerMenu.findItem(R.id.drawer_class_management).setVisible(isAdmin);
             }
-            if (bottomNavigationView != null) {
-                android.view.Menu menu = bottomNavigationView.getMenu();
-                menu.findItem(R.id.nav_login).setTitle(isLoggedIn ? R.string.profile : R.string.nav_login);
-                menu.findItem(R.id.nav_signout).setVisible(isLoggedIn);
-            }
+
             TextView serviceTitle = findViewById(R.id.service_section_title);
             TextView serviceSubtitle = findViewById(R.id.service_section_subtitle);
             if (serviceTitle != null) {
@@ -313,38 +302,6 @@ public class MainActivity extends BaseActivity implements ViewPagerAdapter.OnAll
         });
     }
 
-    private void setupBottomNavigation() {
-        if (bottomNavigationView == null) return;
-
-        bottomNavigationView.setOnItemSelectedListener(item -> {
-            int itemId = item.getItemId();
-
-            if (itemId == R.id.nav_home) {
-                return true;
-            } else if (itemId == R.id.nav_login) {
-                boolean isLoggedIn = dataCache != null && dataCache.getUser() != null;
-                safeStartActivity(isLoggedIn ? ProfileActivity.class : LoginActivity.class);
-                return true;
-            } else if (itemId == R.id.nav_settings) {
-                safeStartActivity(SettingActivity.class);
-                return true;
-            } else if (itemId == R.id.nav_signout) {
-                new androidx.appcompat.app.AlertDialog.Builder(this)
-                        .setMessage(R.string.logout_confirmation)
-                        .setNegativeButton(R.string.no, (dialog, which) -> dialog.dismiss())
-                        .setPositiveButton(R.string.yes, (dialog, which) -> {
-                            new SupabaseAuthClient(this).clearSession();
-                            if (dataCache != null) dataCache.clearUser();
-                            Toast.makeText(this, R.string.logout, Toast.LENGTH_SHORT).show();
-                            handleUserLoginStatus();
-                            bottomNavigationView.setSelectedItemId(R.id.nav_home);
-                        })
-                        .show();
-                return true;
-            }
-            return false;
-        });
-    }
 
     private void setupClickListeners() {
         if (hymnsCard != null) hymnsCard.setOnClickListener(v -> safeStartActivity(HymnsActivity.class));
@@ -357,9 +314,7 @@ public class MainActivity extends BaseActivity implements ViewPagerAdapter.OnAll
         if (servantAssignmentsCard != null) servantAssignmentsCard.setOnClickListener(v -> safeStartActivity(ServantAssignmentsActivity.class));
         if (formCard != null) formCard.setOnClickListener(v -> safeStartActivity(SignupActivity.class));
         
-        if (searchButton != null) searchButton.setOnClickListener(v -> handleSearchClick());
         if (notificationButton != null) notificationButton.setOnClickListener(v -> handleNotificationClick());
-        if (viewAllLink != null) viewAllLink.setOnClickListener(v -> handleViewAllClick());
         View daily = findViewById(R.id.daily_readings_card);
         if (daily != null) daily.setOnClickListener(v -> safeStartActivity(DailyReadingsActivity.class));
     }
@@ -373,13 +328,6 @@ public class MainActivity extends BaseActivity implements ViewPagerAdapter.OnAll
         }
     }
 
-    private void handleSearchClick() {
-        try {
-            Toast.makeText(this, "البحث قريباً", Toast.LENGTH_SHORT).show();
-        } catch (Exception e) {
-            Log.e(TAG, "Error in handleSearchClick", e);
-        }
-    }
 
     private void handleNotificationClick() {
         try {
@@ -389,13 +337,6 @@ public class MainActivity extends BaseActivity implements ViewPagerAdapter.OnAll
         }
     }
 
-    private void handleViewAllClick() {
-        try {
-            Toast.makeText(this, "عرض جميع الأقسام", Toast.LENGTH_SHORT).show();
-        } catch (Exception e) {
-            Log.e(TAG, "Error in handleViewAllClick", e);
-        }
-    }
 
     private void autoSlideImages() {
         try {

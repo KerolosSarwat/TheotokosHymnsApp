@@ -40,6 +40,7 @@ public class AgbyaActivity extends BaseActivity {
     private View detailsView, filterCard;
     private TextView detailTitle, detailDescription, detailContent, prayLabel;
     private AppBarLayout appBar;
+    private AgbyaPrayerReader reader;
     private String yearId = "", classId = "";
     private int selectedTerm = 1, requestId = 0;
 
@@ -50,6 +51,7 @@ public class AgbyaActivity extends BaseActivity {
         if (getSupportActionBar() != null) getSupportActionBar().hide();
         bindViews();
         setupTabs();
+        setupModes();
         setupBack();
         loadFilters();
     }
@@ -85,6 +87,28 @@ public class AgbyaActivity extends BaseActivity {
             @Override public void onTabUnselected(TabLayout.Tab tab) {}
             @Override public void onTabReselected(TabLayout.Tab tab) {}
         });
+    }
+
+    /** Switches between the class curriculum (default) and the prayer reader. */
+    private void setupModes() {
+        reader = new AgbyaPrayerReader(findViewById(R.id.prayerReader));
+        TabLayout modes = findViewById(R.id.modeTabLayout);
+        modes.addTab(modes.newTab().setText("المنهج"), true);
+        modes.addTab(modes.newTab().setText("الصلوات"));
+        modes.addOnTabSelectedListener(new TabLayout.OnTabSelectedListener() {
+            @Override public void onTabSelected(TabLayout.Tab tab) { showPrayers(tab.getPosition() == 1); }
+            @Override public void onTabUnselected(TabLayout.Tab tab) {}
+            @Override public void onTabReselected(TabLayout.Tab tab) {}
+        });
+    }
+
+    private void showPrayers(boolean prayers) {
+        int curriculum = prayers ? View.GONE : View.VISIBLE;
+        detailsView.setVisibility(View.GONE);
+        filterCard.setVisibility(curriculum);
+        termTabs.setVisibility(curriculum);
+        recyclerView.setVisibility(curriculum);
+        reader.setVisible(prayers);
     }
 
     private void loadFilters() {
@@ -194,7 +218,7 @@ public class AgbyaActivity extends BaseActivity {
             prayLabel.setVisibility(View.VISIBLE);detailDescription.setVisibility(View.VISIBLE);
             detailDescription.setText(item.getDescription());detailDescription.setTextSize(TypedValue.COMPLEX_UNIT_SP,fontSize);
         }
-        recyclerView.setVisibility(View.GONE);filterCard.setVisibility(View.GONE);termTabs.setVisibility(View.GONE);
+        recyclerView.setVisibility(View.GONE);filterCard.setVisibility(View.GONE);termTabs.setVisibility(View.GONE);findViewById(R.id.modeTabLayout).setVisibility(View.GONE);
         appBar.setExpanded(false,true);detailsView.setVisibility(View.VISIBLE);
     }
 
@@ -203,11 +227,11 @@ public class AgbyaActivity extends BaseActivity {
             @Override public void handleOnBackPressed(){
                 if(detailsView.getVisibility()==View.VISIBLE){
                     detailsView.setVisibility(View.GONE);recyclerView.setVisibility(View.VISIBLE);
-                    filterCard.setVisibility(View.VISIBLE);termTabs.setVisibility(View.VISIBLE);appBar.setExpanded(true,true);
+                    filterCard.setVisibility(View.VISIBLE);termTabs.setVisibility(View.VISIBLE);findViewById(R.id.modeTabLayout).setVisibility(View.VISIBLE);appBar.setExpanded(true,true);
                 }else{setEnabled(false);AgbyaActivity.super.onBackPressed();}
             }
         });
     }
     @Override protected void onDestroy(){requestId++;executor.shutdownNow();super.onDestroy();}
-    @Override protected int getNavigationMenuItemId(){return R.id.nav_home;}
+    @Override protected int getNavigationMenuItemId(){return R.id.nav_agbya;}
 }

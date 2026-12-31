@@ -729,6 +729,6 @@ public class ProfileActivity extends BaseActivity {
     }
     @Override
     protected int getNavigationMenuItemId() {
-        return R.id.nav_login;
+        return R.id.nav_account;
     }
 }

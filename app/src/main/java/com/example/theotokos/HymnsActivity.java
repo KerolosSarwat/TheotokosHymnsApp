@@ -644,6 +644,6 @@ public class HymnsActivity extends BaseActivity implements AdapterView.OnItemCli
     private void fetchHymnData(int level) { loadHymnsFromSupabase(); }
     @Override
     protected int getNavigationMenuItemId() {
-        return R.id.nav_home;
+        return R.id.nav_hymns;
     }
 }

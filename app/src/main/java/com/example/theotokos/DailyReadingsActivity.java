@@ -5,7 +5,8 @@ import android.widget.*;
 import android.text.Html;
 import androidx.appcompat.app.AppCompatActivity;
 import org.json.*;
-public class DailyReadingsActivity extends AppCompatActivity{
+public class DailyReadingsActivity extends BaseActivity{
+ @Override protected int getNavigationMenuItemId(){return R.id.nav_home;}
  LinearLayout body;
  protected void onCreate(Bundle b){super.onCreate(b);if(getSupportActionBar()!=null){getSupportActionBar().setTitle(R.string.daily_readings_title);getSupportActionBar().setDisplayHomeAsUpEnabled(true);}
  ScrollView s=new ScrollView(this);body=new LinearLayout(this);body.setOrientation(1);body.setPadding(dp(18),dp(18),dp(18),dp(28));body.setBackgroundColor(getColor(R.color.coptic_ivory));s.addView(body);setContentView(s);

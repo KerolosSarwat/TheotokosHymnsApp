@@ -12,7 +12,14 @@
     <!-- Bottom Navigation Colors -->
     <color name="nav_item_active">#B89553</color>
     <color name="nav_item_inactive">#7B8490</color>
-    <color name="nav_indicator_color">#F3EAD8</color>
+    <color name="nav_indicator_color">#F5EAD4</color>
+
+    <!-- Figma design tokens -->
+    <color name="coptic_text_secondary">#58616B</color>
+    <color name="coptic_border">#DDD6C7</color>
+    <color name="coptic_gold_container">#F5EAD4</color>
+    <color name="coptic_gold_dark">#775A1E</color>
+    <color name="coptic_sand">#EDE8DA</color>
 
     <!-- Modern Coptic palette -->
     <color name="coptic_navy">#18324D</color>

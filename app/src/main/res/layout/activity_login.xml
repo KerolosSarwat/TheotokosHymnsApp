@@ -28,7 +28,7 @@
                 android:layout_width="0dp"
                 android:layout_height="1dp"
                 android:layout_marginEnd="12dp"
-                android:background="#DDD6C7"
+                android:background="@color/coptic_border"
                 app:layout_constraintBottom_toBottomOf="@id/loginOrnamentIcon"
                 app:layout_constraintEnd_toStartOf="@id/loginOrnamentIcon"
                 app:layout_constraintStart_toStartOf="parent" />
@@ -49,7 +49,7 @@
                 android:layout_width="0dp"
                 android:layout_height="1dp"
                 android:layout_marginStart="12dp"
-                android:background="#DDD6C7"
+                android:background="@color/coptic_border"
                 app:layout_constraintBottom_toBottomOf="@id/loginOrnamentIcon"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toEndOf="@id/loginOrnamentIcon" />
@@ -73,9 +73,9 @@
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
                     android:contentDescription="@string/app_logo_description"
-                    android:padding="12dp"
+                    android:padding="16dp"
                     android:scaleType="centerInside"
-                    android:src="@drawable/oip" />
+                    android:src="@drawable/ic_coptic_cross" />
             </com.google.android.material.card.MaterialCardView>
 
             <TextView
@@ -85,7 +85,7 @@
                 android:layout_marginTop="8dp"
                 android:fontFamily="@font/cairo"
                 android:text="@string/login_coptic_brand"
-                android:textColor="#775A1E"
+                android:textColor="@color/coptic_gold_dark"
                 android:textSize="14sp"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
@@ -115,7 +115,7 @@
                 android:gravity="center"
                 android:lineSpacingExtra="3dp"
                 android:text="@string/login_welcome_subtitle"
-                android:textColor="#58616B"
+                android:textColor="@color/coptic_text_secondary"
                 android:textSize="13sp"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
@@ -129,7 +129,7 @@
                 app:cardBackgroundColor="@color/white"
                 app:cardCornerRadius="20dp"
                 app:cardElevation="2dp"
-                app:strokeColor="#DDD6C7"
+                app:strokeColor="@color/coptic_border"
                 app:strokeWidth="1dp"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
@@ -141,41 +141,80 @@
                     android:orientation="vertical"
                     android:padding="24dp">
 
-                    <TextView
+                    <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:fontFamily="@font/cairo"
-                        android:text="@string/login_title"
-                        android:textColor="@color/coptic_ink"
-                        android:textSize="18sp"
-                        android:textStyle="bold" />
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:fontFamily="@font/cairo"
+                                android:text="@string/login_title"
+                                android:textColor="@color/coptic_ink"
+                                android:textSize="18sp"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:fontFamily="@font/cairo"
+                                android:text="@string/login_subtitle"
+                                android:textColor="@color/coptic_text_secondary"
+                                android:textSize="12sp" />
+                        </LinearLayout>
+
+                        <ImageView
+                            android:layout_width="36dp"
+                            android:layout_height="36dp"
+                            android:layout_marginStart="12dp"
+                            android:background="@drawable/shield_badge_background"
+                            android:contentDescription="@null"
+                            android:padding="9dp"
+                            android:src="@drawable/ic_shield_check" />
+                    </LinearLayout>
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:layout_marginTop="10dp"
+                        android:background="@color/coptic_border" />
 
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
+                        android:layout_marginTop="16dp"
                         android:fontFamily="@font/cairo"
-                        android:text="@string/login_subtitle"
-                        android:textColor="#58616B"
-                        android:textSize="12sp" />
+                        android:labelFor="@+id/etUsername"
+                        android:text="@string/login_code_hint"
+                        android:textColor="@color/coptic_ink"
+                        android:textSize="13sp"
+                        android:textStyle="bold" />
 
                     <com.google.android.material.textfield.TextInputLayout
                         android:id="@+id/usernameLayout"
                         style="@style/Widget.Theotokos.TextInputLayout.OutlinedBox"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="20dp"
-                        android:hint="@string/login_code_hint"
+                        android:layout_marginTop="6dp"
+                        app:hintEnabled="false"
                         app:boxCornerRadiusBottomEnd="12dp"
                         app:boxCornerRadiusBottomStart="12dp"
                         app:boxCornerRadiusTopEnd="12dp"
                         app:boxCornerRadiusTopStart="12dp"
-                        app:boxStrokeColor="@color/coptic_navy"
+                        app:boxStrokeColor="@color/login_field_stroke"
                         app:endIconDrawable="@drawable/baseline_qr_code_scanner_24"
                         app:endIconMode="custom"
                         app:endIconTint="@color/coptic_navy"
                         app:startIconDrawable="@drawable/baseline_person_24"
-                        app:startIconTint="@color/coptic_navy">
+                        app:startIconTint="@color/coptic_text_secondary">
 
                         <com.google.android.material.textfield.TextInputEditText
                             android:id="@+id/etUsername"
@@ -194,7 +233,7 @@
                         android:layout_marginTop="6dp"
                         android:fontFamily="@font/cairo"
                         android:text="@string/login_code_helper"
-                        android:textColor="#58616B"
+                        android:textColor="@color/coptic_text_secondary"
                         android:textSize="12sp" />
 
                     <com.google.android.material.button.MaterialButton
@@ -220,7 +259,7 @@
                 android:fontFamily="@font/cairo"
                 android:gravity="center"
                 android:text="@string/login_footer"
-                android:textColor="#58616B"
+                android:textColor="@color/coptic_text_secondary"
                 android:textSize="12sp"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"

@@ -26,6 +26,6 @@ public class SettingActivity extends BaseActivity {
     }
     @Override
     protected int getNavigationMenuItemId() {
-        return R.id.nav_settings;
+        return R.id.nav_account;
     }
 }

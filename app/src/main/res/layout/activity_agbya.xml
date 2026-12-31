@@ -16,6 +16,10 @@
                 <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
                     android:text="الأجبية" android:textAlignment="center" android:textColor="@color/coptic_navy"
                     android:textSize="24sp" android:textStyle="bold" android:fontFamily="@font/cairo" />
+                <com.google.android.material.tabs.TabLayout android:id="@+id/modeTabLayout"
+                    android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp"
+                    app:tabIndicatorColor="@color/coptic_gold" app:tabSelectedTextColor="@color/coptic_navy"
+                    app:tabMode="fixed" />
                 <com.google.android.material.card.MaterialCardView android:id="@+id/filterCard"
                     android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="14dp"
                     app:cardCornerRadius="22dp" app:cardElevation="0dp" app:strokeColor="#DDD6C7" app:strokeWidth="1dp">
@@ -80,6 +84,7 @@
                 </com.google.android.material.card.MaterialCardView>
             </LinearLayout>
         </androidx.core.widget.NestedScrollView>
+        <include layout="@layout/view_agbya_reader" />
         <ProgressBar android:id="@+id/progressBar2" android:layout_width="wrap_content"
             android:layout_height="wrap_content" android:layout_gravity="center" android:visibility="gone" />
     </FrameLayout>
