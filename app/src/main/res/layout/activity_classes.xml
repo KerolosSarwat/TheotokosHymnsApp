@@ -40,7 +40,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:fontFamily="@font/cairo"
-                android:text="إدارة ومتابعة الفصول"
+                android:text="@string/classes_screen_eyebrow"
                 android:textColor="#E8D9B8"
                 android:textSize="12sp" />
 
@@ -49,7 +49,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
                 android:fontFamily="@font/cairo"
-                android:text="اختار الفصل للمتابعة"
+                android:text="@string/classes_screen_title"
                 android:textColor="@color/white"
                 android:textSize="21sp"
                 android:textStyle="bold" />
@@ -59,7 +59,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
                 android:fontFamily="@font/cairo"
-                android:text="اضغط على الفصل لعرض الطلاب والمعلومات المرتبطة به."
+                android:text="@string/classes_screen_subtitle"
                 android:textColor="#E8D9B8"
                 android:textSize="12sp" />
         </LinearLayout>
@@ -71,9 +71,9 @@
         android:layout_height="0dp"
         android:layout_weight="1"
         android:clipToPadding="false"
-        android:paddingStart="8dp"
-        android:paddingTop="4dp"
-        android:paddingEnd="8dp"
-        android:paddingBottom="20dp"
+        android:paddingStart="4dp"
+        android:paddingTop="6dp"
+        android:paddingEnd="4dp"
+        android:paddingBottom="24dp"
         tools:listitem="@layout/item_class" />
 </LinearLayout>
