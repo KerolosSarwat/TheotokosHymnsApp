@@ -700,18 +700,20 @@
                                 android:orientation="vertical">
 
                                 <TextView
+                                    android:id="@+id/classes_card_title"
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
-                                    android:text="إدارة الفصول"
+                                    android:text="@string/classes_card_admin_title"
                                     android:textColor="@color/coptic_ink"
                                     android:textSize="15sp"
                                     android:textStyle="bold" />
 
                                 <TextView
+                                    android:id="@+id/classes_card_subtitle"
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
                                     android:layout_marginTop="2dp"
-                                    android:text="متابعة الفصول والطلاب"
+                                    android:text="@string/classes_card_admin_subtitle"
                                     android:textColor="@color/text_secondary"
                                     android:textSize="12sp" />
                             </LinearLayout>
