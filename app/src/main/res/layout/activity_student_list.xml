@@ -39,7 +39,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:fontFamily="@font/cairo"
-                android:text="متابعة الطلاب"
+                android:text="@string/students_screen_eyebrow"
                 android:textColor="#E8D9B8"
                 android:textSize="12sp" />
 
@@ -59,7 +59,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="3dp"
                 android:fontFamily="@font/cairo"
-                android:text="ابحث بالاسم للوصول إلى ملف الطالب بسرعة."
+                android:text="@string/students_screen_subtitle"
                 android:textColor="#E8D9B8"
                 android:textSize="12sp" />
         </LinearLayout>
@@ -99,10 +99,10 @@
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:clipToPadding="false"
-            android:paddingStart="8dp"
-            android:paddingTop="4dp"
-            android:paddingEnd="8dp"
-            android:paddingBottom="20dp"
+            android:paddingStart="4dp"
+            android:paddingTop="6dp"
+            android:paddingEnd="4dp"
+            android:paddingBottom="24dp"
             tools:listitem="@layout/item_layout" />
 
         <ProgressBar
