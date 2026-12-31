@@ -96,4 +96,10 @@
     <string name="attendance_card_subtitle">امسح كود QR لتسجيل الحضور</string>
     <string name="attendance_servant_title">تسجيل حضور الطلاب</string>
     <string name="attendance_servant_subtitle">تسجيل حضور طلاب الفصول المتاحة لحسابك</string>
+    <string name="profile_picture_description">الصورة الشخصية</string>
+    <string name="change_profile_picture">اضغط لتغيير الصورة</string>
+    <string name="profile_personal_data">البيانات الشخصية</string>
+    <string name="profile_academic_progress">المستوى الدراسي</string>
+    <string name="profile_attendance">الحضور والغياب</string>
+    <string name="profile_attendance_history">سجل اللقاءات</string>
 </resources>
