@@ -30,169 +30,102 @@
                 android:orientation="vertical"
                 android:paddingBottom="24dp">
 
-                <!-- Compact app bar -->
+                <!-- Figma-aligned shared home header -->
                 <LinearLayout
                     android:id="@+id/homeToolbar"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:background="@color/white"
-                    android:elevation="2dp"
+                    android:layout_height="76dp"
                     android:gravity="center_vertical"
                     android:orientation="horizontal"
                     android:paddingStart="20dp"
-                    android:paddingTop="14dp"
-                    android:paddingEnd="16dp"
-                    android:paddingBottom="14dp">
+                    android:paddingTop="12dp"
+                    android:paddingEnd="20dp"
+                    android:paddingBottom="12dp">
+
+                    <ImageButton
+                        android:id="@+id/searchButton"
+                        android:layout_width="40dp"
+                        android:layout_height="40dp"
+                        android:background="@android:color/transparent"
+                        android:contentDescription="بحث"
+                        android:padding="10dp"
+                        android:src="@android:drawable/ic_menu_search"
+                        app:tint="@color/coptic_navy" />
+
+                    <ImageButton
+                        android:id="@+id/notificationButton"
+                        android:layout_width="40dp"
+                        android:layout_height="40dp"
+                        android:layout_marginStart="8dp"
+                        android:background="@drawable/home_header_icon_background"
+                        android:contentDescription="الإشعارات"
+                        android:padding="10dp"
+                        android:src="@android:drawable/ic_popup_reminder"
+                        app:tint="@color/coptic_navy" />
+
+                    <TextView
+                        android:id="@+id/notificationBadge"
+                        android:layout_width="16dp"
+                        android:layout_height="16dp"
+                        android:background="@android:color/holo_red_light"
+                        android:gravity="center"
+                        android:text="3"
+                        android:textColor="@color/white"
+                        android:textSize="9sp"
+                        android:textStyle="bold"
+                        android:visibility="gone"
+                        tools:visibility="visible" />
+
+                    <ImageButton
+                        android:id="@+id/menuButton"
+                        android:layout_width="40dp"
+                        android:layout_height="40dp"
+                        android:background="@android:color/transparent"
+                        android:contentDescription="القائمة الجانبية"
+                        android:padding="10dp"
+                        android:src="@android:drawable/ic_menu_sort_by_size"
+                        app:tint="@color/coptic_gold" />
 
                     <LinearLayout
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
+                        android:gravity="end"
                         android:orientation="vertical">
 
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:letterSpacing="0.02"
-                            android:text="كنيسة السيدة العذراء مريم والشهيد أبانوب"
-                            android:textColor="@color/coptic_gold"
-                            android:textSize="11sp" />
+                            android:text="سلام ونعمة،"
+                            android:textColor="#58616B"
+                            android:textSize="12sp" />
 
                         <TextView
+                            android:id="@+id/welcome_title"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="2dp"
                             android:text="الرئيسية"
                             android:textColor="@color/coptic_ink"
-                            android:textSize="21sp"
+                            android:textSize="18sp"
                             android:textStyle="bold" />
                     </LinearLayout>
 
-                    <ImageButton
-                        android:id="@+id/searchButton"
-                        android:layout_width="44dp"
-                        android:layout_height="44dp"
-                        android:layout_marginEnd="4dp"
-                        android:background="?attr/selectableItemBackgroundBorderless"
-                        android:contentDescription="بحث"
-                        android:padding="11dp"
-                        android:src="@android:drawable/ic_menu_search"
-                        app:tint="@color/coptic_navy" />
-
                     <FrameLayout
                         android:layout_width="44dp"
-                        android:layout_height="44dp">
+                        android:layout_height="44dp"
+                        android:layout_marginStart="12dp"
+                        android:background="@drawable/home_avatar_background">
 
-                        <ImageButton
-                            android:id="@+id/notificationButton"
+                        <ImageView
+                            android:id="@+id/welcome_avatar"
                             android:layout_width="match_parent"
                             android:layout_height="match_parent"
-                            android:background="?attr/selectableItemBackgroundBorderless"
-                            android:contentDescription="الإشعارات"
-                            android:padding="11dp"
-                            android:src="@android:drawable/ic_popup_reminder"
-                            app:tint="@color/coptic_navy" />
-
-                        <TextView
-                            android:id="@+id/notificationBadge"
-                            android:layout_width="16dp"
-                            android:layout_height="16dp"
-                            android:layout_gravity="top|end"
-                            android:background="@android:color/holo_red_light"
-                            android:gravity="center"
-                            android:text="3"
-                            android:textColor="@color/white"
-                            android:textSize="9sp"
-                            android:textStyle="bold"
-                            android:visibility="gone"
-                            tools:visibility="visible" />
+                            android:padding="12dp"
+                            android:src="@drawable/baseline_person_24"
+                            android:contentDescription="صورة الحساب"
+                            app:tint="@color/white" />
                     </FrameLayout>
-
-                    <ImageButton
-                        android:id="@+id/menuButton"
-                        android:layout_width="44dp"
-                        android:layout_height="44dp"
-                        android:background="?attr/selectableItemBackgroundBorderless"
-                        android:contentDescription="القائمة الجانبية"
-                        android:padding="11dp"
-                        android:src="@android:drawable/ic_menu_sort_by_size"
-                        app:tint="@color/coptic_gold" />
                 </LinearLayout>
-
-                <!-- Personalized welcome panel -->
-                <com.google.android.material.card.MaterialCardView
-                    android:id="@+id/welcomeCard"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="16dp"
-                    android:layout_marginTop="18dp"
-                    android:layout_marginEnd="16dp"
-                    app:cardBackgroundColor="@color/coptic_navy"
-                    app:cardCornerRadius="26dp"
-                    app:cardElevation="3dp"
-                    app:strokeColor="#33B89553"
-                    app:strokeWidth="1dp">
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:background="@drawable/coptic_banner_pattern"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal"
-                        android:padding="22dp">
-
-                        <LinearLayout
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:orientation="vertical">
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="مدرسة الشمامسة"
-                                android:textColor="#E8D9B8"
-                                android:textSize="13sp" />
-
-                            <TextView
-                                android:id="@+id/welcome_title"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="7dp"
-                                android:lineSpacingExtra="2dp"
-                                android:text="أهلاً بك في مدرسة الشمامسة"
-                                android:textColor="@color/white"
-                                android:textSize="22sp"
-                                android:textStyle="bold" />
-
-                            <TextView
-                                android:id="@+id/welcome_subtitle"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="7dp"
-                                android:text="كنيسة السيدة العذراء مريم والشهيد أبانوب"
-                                android:textColor="#E8D9B8"
-                                android:textSize="12sp" />
-                        </LinearLayout>
-
-                        <FrameLayout
-                            android:layout_width="58dp"
-                            android:layout_height="58dp"
-                            android:layout_marginStart="12dp"
-                            android:background="@drawable/icon_background">
-
-                            <ImageView
-                                android:id="@+id/welcome_avatar"
-                                android:layout_width="match_parent"
-                                android:layout_height="match_parent"
-                                android:padding="14dp"
-                                android:src="@drawable/baseline_person_24"
-                                android:visibility="gone"
-                                app:tint="@color/coptic_navy"
-                                android:contentDescription="صورة الحساب" />
-                        </FrameLayout>
-                    </LinearLayout>
-                </com.google.android.material.card.MaterialCardView>
 
                 <com.google.android.material.card.MaterialCardView
                     android:id="@+id/daily_readings_card"
@@ -205,9 +138,11 @@
                     android:clickable="true"
                     android:focusable="true"
                     android:foreground="?attr/selectableItemBackground"
-                    app:cardBackgroundColor="@color/white"
+                    app:cardBackgroundColor="@color/coptic_navy"
                     app:cardCornerRadius="20dp"
-                    app:cardElevation="2dp">
+                    app:cardElevation="2dp"
+                    app:strokeColor="#33B89553"
+                    app:strokeWidth="1dp">
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
@@ -226,15 +161,15 @@
                             android:layout_height="wrap_content"
                             android:layout_marginTop="5dp"
                             android:text="جاري تحميل التاريخ القبطي…"
-                            android:textColor="@color/coptic_navy"
-                            android:textSize="19sp"
+                            android:textColor="@color/coptic_gold"
+                            android:textSize="16sp"
                             android:textStyle="bold" />
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="12dp"
                             android:text="قراءات اليوم"
-                            android:textColor="@color/text_secondary"
+                            android:textColor="#E8EEF5"
                             android:textSize="12sp" />
                         <TextView
                             android:id="@+id/home_readings_title"
@@ -242,15 +177,20 @@
                             android:layout_height="wrap_content"
                             android:layout_marginTop="4dp"
                             android:text="اضغط لعرض قراءات اليوم"
-                            android:textColor="@color/coptic_ink"
-                            android:textSize="15sp"
+                            android:textColor="@color/white"
+                            android:textSize="20sp"
                             android:textStyle="bold" />
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="8dp"
-                            android:text="عرض القراءات كاملة ←"
-                            android:textColor="@color/coptic_gold"
+                            android:text="قراءة القطمارس"
+                            android:background="@drawable/home_reading_action_background"
+                            android:paddingStart="12dp"
+                            android:paddingEnd="12dp"
+                            android:paddingTop="5dp"
+                            android:paddingBottom="5dp"
+                            android:textColor="#412D00"
                             android:textSize="12sp"
                             android:textStyle="bold" />
                     </LinearLayout>
@@ -338,8 +278,8 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:columnCount="2"
-                    android:paddingStart="10dp"
-                    android:paddingEnd="10dp"
+                    android:paddingStart="14dp"
+                    android:paddingEnd="14dp"
                     android:paddingBottom="6dp"
                     android:useDefaultMargins="false">
 
@@ -353,27 +293,27 @@
                         android:focusable="true"
                         android:foreground="?attr/selectableItemBackground"
                         app:cardBackgroundColor="@color/white"
-                        app:cardCornerRadius="22dp"
-                        app:cardElevation="1dp"
-                        app:strokeColor="#1A18324D"
+                        app:cardCornerRadius="20dp"
+                        app:cardElevation="0dp"
+                        app:strokeColor="#FFDDD6C7"
                         app:strokeWidth="1dp">
 
                         <LinearLayout
                             android:id="@+id/hymns"
                             android:layout_width="match_parent"
-                            android:layout_height="142dp"
+                            android:layout_height="132dp"
                             android:gravity="center_vertical"
                             android:orientation="vertical"
                             android:padding="17dp">
 
                             <FrameLayout
-                                android:layout_width="54dp"
-                                android:layout_height="54dp"
+                                android:layout_width="40dp"
+                                android:layout_height="40dp"
                                 android:background="@drawable/icon_background">
 
                                 <ImageView
-                                    android:layout_width="29dp"
-                                    android:layout_height="29dp"
+                                    android:layout_width="22dp"
+                                    android:layout_height="22dp"
                                     android:layout_gravity="center"
                                     android:contentDescription="@string/hymns"
                                     android:src="@drawable/ic_hymns"
@@ -383,7 +323,7 @@
                             <TextView
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:layout_marginTop="13dp"
+                                android:layout_marginTop="12dp"
                                 android:text="@string/hymns"
                                 android:textColor="@color/coptic_ink"
                                 android:textSize="16sp"
@@ -409,27 +349,27 @@
                         android:focusable="true"
                         android:foreground="?attr/selectableItemBackground"
                         app:cardBackgroundColor="@color/white"
-                        app:cardCornerRadius="22dp"
-                        app:cardElevation="1dp"
-                        app:strokeColor="#1A18324D"
+                        app:cardCornerRadius="20dp"
+                        app:cardElevation="0dp"
+                        app:strokeColor="#FFDDD6C7"
                         app:strokeWidth="1dp">
 
                         <LinearLayout
                             android:id="@+id/taks"
                             android:layout_width="match_parent"
-                            android:layout_height="142dp"
+                            android:layout_height="132dp"
                             android:gravity="center_vertical"
                             android:orientation="vertical"
                             android:padding="17dp">
 
                             <FrameLayout
-                                android:layout_width="54dp"
-                                android:layout_height="54dp"
+                                android:layout_width="40dp"
+                                android:layout_height="40dp"
                                 android:background="@drawable/icon_background">
 
                                 <ImageView
-                                    android:layout_width="29dp"
-                                    android:layout_height="29dp"
+                                    android:layout_width="22dp"
+                                    android:layout_height="22dp"
                                     android:layout_gravity="center"
                                     android:contentDescription="@string/taks"
                                     android:src="@drawable/ic_taks"
@@ -439,7 +379,7 @@
                             <TextView
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:layout_marginTop="13dp"
+                                android:layout_marginTop="12dp"
                                 android:text="@string/taks"
                                 android:textColor="@color/coptic_ink"
                                 android:textSize="16sp"
@@ -465,27 +405,27 @@
                         android:focusable="true"
                         android:foreground="?attr/selectableItemBackground"
                         app:cardBackgroundColor="@color/white"
-                        app:cardCornerRadius="22dp"
-                        app:cardElevation="1dp"
-                        app:strokeColor="#1A18324D"
+                        app:cardCornerRadius="20dp"
+                        app:cardElevation="0dp"
+                        app:strokeColor="#FFDDD6C7"
                         app:strokeWidth="1dp">
 
                         <LinearLayout
                             android:id="@+id/agbya"
                             android:layout_width="match_parent"
-                            android:layout_height="142dp"
+                            android:layout_height="132dp"
                             android:gravity="center_vertical"
                             android:orientation="vertical"
                             android:padding="17dp">
 
                             <FrameLayout
-                                android:layout_width="54dp"
-                                android:layout_height="54dp"
+                                android:layout_width="40dp"
+                                android:layout_height="40dp"
                                 android:background="@drawable/icon_background">
 
                                 <ImageView
-                                    android:layout_width="29dp"
-                                    android:layout_height="29dp"
+                                    android:layout_width="22dp"
+                                    android:layout_height="22dp"
                                     android:layout_gravity="center"
                                     android:contentDescription="@string/agbya"
                                     android:src="@drawable/ic_agbya"
@@ -495,7 +435,7 @@
                             <TextView
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:layout_marginTop="13dp"
+                                android:layout_marginTop="12dp"
                                 android:text="@string/agbya"
                                 android:textColor="@color/coptic_ink"
                                 android:textSize="16sp"
@@ -521,27 +461,27 @@
                         android:focusable="true"
                         android:foreground="?attr/selectableItemBackground"
                         app:cardBackgroundColor="@color/white"
-                        app:cardCornerRadius="22dp"
-                        app:cardElevation="1dp"
-                        app:strokeColor="#1A18324D"
+                        app:cardCornerRadius="20dp"
+                        app:cardElevation="0dp"
+                        app:strokeColor="#FFDDD6C7"
                         app:strokeWidth="1dp">
 
                         <LinearLayout
                             android:id="@+id/coptic"
                             android:layout_width="match_parent"
-                            android:layout_height="142dp"
+                            android:layout_height="132dp"
                             android:gravity="center_vertical"
                             android:orientation="vertical"
                             android:padding="17dp">
 
                             <FrameLayout
-                                android:layout_width="54dp"
-                                android:layout_height="54dp"
+                                android:layout_width="40dp"
+                                android:layout_height="40dp"
                                 android:background="@drawable/icon_background">
 
                                 <ImageView
-                                    android:layout_width="29dp"
-                                    android:layout_height="29dp"
+                                    android:layout_width="22dp"
+                                    android:layout_height="22dp"
                                     android:layout_gravity="center"
                                     android:contentDescription="@string/coptic"
                                     android:src="@drawable/ic_coptic"
@@ -551,7 +491,7 @@
                             <TextView
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:layout_marginTop="13dp"
+                                android:layout_marginTop="12dp"
                                 android:text="@string/coptic"
                                 android:textColor="@color/coptic_ink"
                                 android:textSize="16sp"
