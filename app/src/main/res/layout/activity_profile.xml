@@ -18,7 +18,7 @@
             android:id="@+id/toolbar"
             android:layout_width="match_parent"
             android:layout_height="?attr/actionBarSize"
-            app:title="ملفي الشخصي"
+            app:title="@string/profile"
             app:titleCentered="true"
             app:titleTextColor="@color/coptic_ink"
             app:navigationIconTint="@color/coptic_navy" />
@@ -36,10 +36,10 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:paddingStart="18dp"
-            android:paddingEnd="18dp"
-            android:paddingTop="8dp"
-            android:paddingBottom="24dp"
+            android:paddingStart="20dp"
+            android:paddingEnd="20dp"
+            android:paddingTop="12dp"
+            android:paddingBottom="28dp"
             android:layoutDirection="rtl">
 
             <!-- Student identity -->
@@ -63,7 +63,7 @@
                         android:layout_height="104dp"
                         app:cardBackgroundColor="#FFFFFF"
                         app:cardCornerRadius="52dp"
-                        app:cardElevation="1dp"
+                        app:cardElevation="0dp"
                         app:strokeColor="@color/coptic_gold"
                         app:strokeWidth="3dp">
 
@@ -71,7 +71,7 @@
                             android:id="@+id/ivProfilePicture"
                             android:layout_width="match_parent"
                             android:layout_height="match_parent"
-                            android:contentDescription="الصورة الشخصية - اضغط للتغيير"
+                            android:contentDescription="@string/profile_picture_description"
                             android:scaleType="centerCrop"
                             android:src="@drawable/baseline_person_24" />
                     </com.google.android.material.card.MaterialCardView>
@@ -81,7 +81,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="7dp"
-                        android:text="اضغط لتغيير الصورة"
+                        android:text="@string/change_profile_picture"
                         android:textColor="#E8D9B8"
                         android:textSize="11sp"
                         android:fontFamily="@font/cairo" />
@@ -142,7 +142,7 @@
                 android:layout_marginTop="24dp"
                 android:layout_marginBottom="10dp"
                 android:fontFamily="@font/cairo"
-                android:text="بيانات الطالب"
+                android:text="@string/profile_personal_data"
                 android:textColor="@color/coptic_ink"
                 android:textSize="17sp"
                 android:textStyle="bold" />
@@ -151,16 +151,16 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 app:cardBackgroundColor="#FFFFFF"
-                app:cardCornerRadius="20dp"
-                app:cardElevation="1dp"
-                app:strokeColor="#E7E0D3"
+                app:cardCornerRadius="22dp"
+                app:cardElevation="0dp"
+                app:strokeColor="#DDD6C7"
                 app:strokeWidth="1dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
-                    android:padding="16dp">
+                    android:padding="18dp">
 
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -336,7 +336,7 @@
                 android:layout_marginTop="24dp"
                 android:layout_marginBottom="10dp"
                 android:fontFamily="@font/cairo"
-                android:text="المستوى الدراسي"
+                android:text="@string/profile_academic_progress"
                 android:textColor="@color/coptic_ink"
                 android:textSize="17sp"
                 android:textStyle="bold" />
@@ -345,9 +345,9 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 app:cardBackgroundColor="#FFFFFF"
-                app:cardCornerRadius="20dp"
-                app:cardElevation="1dp"
-                app:strokeColor="#E7E0D3"
+                app:cardCornerRadius="22dp"
+                app:cardElevation="0dp"
+                app:strokeColor="#DDD6C7"
                 app:strokeWidth="1dp"
         android:id="@+id/studentGradesCard">
 
@@ -355,7 +355,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
-                    android:padding="16dp">
+                    android:padding="18dp">
 
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -570,7 +570,7 @@
                 android:layout_marginTop="24dp"
                 android:layout_marginBottom="10dp"
                 android:fontFamily="@font/cairo"
-                android:text="الحضور والغياب"
+                android:text="@string/profile_attendance"
                 android:textColor="@color/coptic_ink"
                 android:textSize="17sp"
                 android:textStyle="bold" />
@@ -579,9 +579,9 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 app:cardBackgroundColor="#FFFFFF"
-                app:cardCornerRadius="20dp"
-                app:cardElevation="1dp"
-                app:strokeColor="#E7E0D3"
+                app:cardCornerRadius="22dp"
+                app:cardElevation="0dp"
+                app:strokeColor="#DDD6C7"
                 app:strokeWidth="1dp"
                 android:id="@+id/studentAttendanceCard">
 
@@ -589,7 +589,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
-                    android:padding="16dp">
+                    android:padding="18dp">
 
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -678,7 +678,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="سجل اللقاءات"
+                        android:text="@string/profile_attendance_history"
                         android:textColor="@color/coptic_ink"
                         android:textSize="14sp"
                         android:textStyle="bold" />
@@ -705,8 +705,8 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="18dp"
                 app:cardBackgroundColor="@color/coptic_navy"
-                app:cardCornerRadius="20dp"
-                app:cardElevation="1dp"
+                app:cardCornerRadius="22dp"
+                app:cardElevation="0dp"
                 android:id="@+id/studentTotalCard">
                 <LinearLayout
                     android:layout_width="match_parent"
