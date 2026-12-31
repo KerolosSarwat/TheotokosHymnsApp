@@ -88,4 +88,12 @@
     <string name="classes_card_admin_subtitle">متابعة الفصول والطلاب</string>
     <string name="classes_card_servant_title">فصولي وطلابي</string>
     <string name="classes_card_servant_subtitle">عرض الفصول المسندة إليك ومتابعة طلابها</string>
+    <string name="service_section_title">الخدمات وإدارة المدرسة</string>
+    <string name="service_section_subtitle">اختصارات حسب صلاحيات حسابك</string>
+    <string name="service_section_servant_title">مساحة الخادم</string>
+    <string name="service_section_servant_subtitle">متابعة الفصول والطلاب والمهام المسندة إليك</string>
+    <string name="attendance_card_title">تسجيل الحضور</string>
+    <string name="attendance_card_subtitle">امسح كود QR لتسجيل الحضور</string>
+    <string name="attendance_servant_title">تسجيل حضور الطلاب</string>
+    <string name="attendance_servant_subtitle">تسجيل حضور طلاب الفصول المتاحة لحسابك</string>
 </resources>
