@@ -108,6 +108,14 @@
                             android:textColor="@color/coptic_ink"
                             android:textSize="18sp"
                             android:textStyle="bold" />
+                        <TextView
+                            android:id="@+id/welcome_subtitle"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="1dp"
+                            android:text="مدرسة الشمامسة"
+                            android:textColor="#58616B"
+                            android:textSize="10sp" />
                     </LinearLayout>
 
                     <FrameLayout
