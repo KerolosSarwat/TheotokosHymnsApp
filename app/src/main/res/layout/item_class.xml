@@ -10,9 +10,9 @@
     android:focusable="true"
     android:foreground="?attr/selectableItemBackground"
     app:cardBackgroundColor="@color/white"
-    app:cardCornerRadius="18dp"
-    app:cardElevation="1dp"
-    app:strokeColor="#E7E0D3"
+    app:cardCornerRadius="20dp"
+    app:cardElevation="0dp"
+    app:strokeColor="#DDD6C7"
     app:strokeWidth="1dp">
 
     <LinearLayout
@@ -20,7 +20,7 @@
         android:layout_height="wrap_content"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:padding="16dp">
+        android:padding="17dp">
 
         <com.google.android.material.card.MaterialCardView
             android:layout_width="52dp"
@@ -60,7 +60,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
                 android:fontFamily="@font/cairo"
-                android:text="عرض الطلاب ومتابعة الفصل"
+                android:text="@string/class_item_subtitle"
                 android:textColor="#718096"
                 android:textSize="12sp" />
         </LinearLayout>
