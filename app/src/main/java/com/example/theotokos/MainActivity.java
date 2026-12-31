@@ -221,7 +221,20 @@ public class MainActivity extends BaseActivity implements ViewPagerAdapter.OnAll
                 menu.findItem(R.id.nav_signout).setVisible(isLoggedIn);
             }
             if (classesCard != null) {
-                classesCard.setVisibility((isAdmin || (currentUser != null && currentUser.canViewStudents())) ? View.VISIBLE : View.GONE);
+                boolean canViewAssignedClasses = isAdmin || (currentUser != null && currentUser.canViewStudents());
+                classesCard.setVisibility(canViewAssignedClasses ? View.VISIBLE : View.GONE);
+                TextView classesTitle = findViewById(R.id.classes_card_title);
+                TextView classesSubtitle = findViewById(R.id.classes_card_subtitle);
+                if (classesTitle != null) {
+                    classesTitle.setText(isAdmin
+                            ? R.string.classes_card_admin_title
+                            : R.string.classes_card_servant_title);
+                }
+                if (classesSubtitle != null) {
+                    classesSubtitle.setText(isAdmin
+                            ? R.string.classes_card_admin_subtitle
+                            : R.string.classes_card_servant_subtitle);
+                }
             }
             if (attendanceCard != null) {
                 attendanceCard.setVisibility(canManageAttendance ? View.VISIBLE : View.GONE);
