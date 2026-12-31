@@ -67,10 +67,10 @@
     <string name="retry">إعادة المحاولة</string>
 
     <!-- Bottom Navigation -->
-    <string name="nav_home">Home</string>
-    <string name="nav_login">Login</string>
-    <string name="nav_settings">Settings</string>
-    <string name="nav_signout">Sign Out</string>
+    <string name="nav_home">الرئيسية</string>
+    <string name="nav_login">الملف الشخصي</string>
+    <string name="nav_settings">الإعدادات</string>
+    <string name="nav_signout">تسجيل الخروج</string>
     <string name="daily_readings_title">قراءات اليوم</string>
     <string name="readings_unavailable">تعذر تحميل القراءات. تحقق من الاتصال بالإنترنت.</string>
     <!-- Figma-aligned login screen -->
