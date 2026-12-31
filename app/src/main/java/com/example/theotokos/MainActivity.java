@@ -220,6 +220,18 @@ public class MainActivity extends BaseActivity implements ViewPagerAdapter.OnAll
                 menu.findItem(R.id.nav_login).setTitle(isLoggedIn ? R.string.profile : R.string.nav_login);
                 menu.findItem(R.id.nav_signout).setVisible(isLoggedIn);
             }
+            TextView serviceTitle = findViewById(R.id.service_section_title);
+            TextView serviceSubtitle = findViewById(R.id.service_section_subtitle);
+            if (serviceTitle != null) {
+                serviceTitle.setText(isServant && !isAdmin
+                        ? R.string.service_section_servant_title
+                        : R.string.service_section_title);
+            }
+            if (serviceSubtitle != null) {
+                serviceSubtitle.setText(isServant && !isAdmin
+                        ? R.string.service_section_servant_subtitle
+                        : R.string.service_section_subtitle);
+            }
             if (classesCard != null) {
                 boolean canViewAssignedClasses = isAdmin || (currentUser != null && currentUser.canViewStudents());
                 classesCard.setVisibility(canViewAssignedClasses ? View.VISIBLE : View.GONE);
@@ -238,6 +250,18 @@ public class MainActivity extends BaseActivity implements ViewPagerAdapter.OnAll
             }
             if (attendanceCard != null) {
                 attendanceCard.setVisibility(canManageAttendance ? View.VISIBLE : View.GONE);
+                TextView attendanceTitle = findViewById(R.id.attendance_card_title);
+                TextView attendanceSubtitle = findViewById(R.id.attendance_card_subtitle);
+                if (attendanceTitle != null) {
+                    attendanceTitle.setText(isServant && !isAdmin
+                            ? R.string.attendance_servant_title
+                            : R.string.attendance_card_title);
+                }
+                if (attendanceSubtitle != null) {
+                    attendanceSubtitle.setText(isServant && !isAdmin
+                            ? R.string.attendance_servant_subtitle
+                            : R.string.attendance_card_subtitle);
+                }
             }
             if (servantAssignmentsCard != null) {
                 servantAssignmentsCard.setVisibility(isAdmin ? View.VISIBLE : View.GONE);
