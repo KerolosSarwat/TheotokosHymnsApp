@@ -64,7 +64,28 @@ public class CopticActivity extends BaseActivity {
             return true;
         });
 
+        setupTabs();
         loadCurriculumYears();
+    }
+
+    private void setupTabs() {
+        CopticAlphabet.fill(findViewById(R.id.alphabetGrid));
+        com.google.android.material.tabs.TabLayout tabs = findViewById(R.id.copticTabs);
+        tabs.addTab(tabs.newTab().setText("الأبجدية (٣٢ حرفاً)"), true);
+        tabs.addTab(tabs.newTab().setText("المفردات والدروس"));
+        tabs.addOnTabSelectedListener(new com.google.android.material.tabs.TabLayout.OnTabSelectedListener() {
+            @Override public void onTabSelected(com.google.android.material.tabs.TabLayout.Tab tab) { showTab(tab.getPosition()); }
+            @Override public void onTabUnselected(com.google.android.material.tabs.TabLayout.Tab tab) {}
+            @Override public void onTabReselected(com.google.android.material.tabs.TabLayout.Tab tab) {}
+        });
+        showTab(0);
+    }
+
+    private void showTab(int position) {
+        int lessons = position == 1 ? View.VISIBLE : View.GONE;
+        findViewById(R.id.levelFilterCard).setVisibility(lessons);
+        expandableListView.setVisibility(lessons);
+        findViewById(R.id.alphabetPanel).setVisibility(position == 0 ? View.VISIBLE : View.GONE);
     }
 
     private void loadCurriculumYears() {

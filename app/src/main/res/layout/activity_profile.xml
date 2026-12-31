@@ -47,7 +47,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 app:cardBackgroundColor="@color/coptic_navy"
-                app:cardCornerRadius="24dp"
+                app:cardCornerRadius="20dp"
                 app:cardElevation="2dp"
                 app:strokeWidth="0dp">
 
@@ -61,7 +61,7 @@
                     <com.google.android.material.card.MaterialCardView
                         android:layout_width="104dp"
                         android:layout_height="104dp"
-                        app:cardBackgroundColor="#FFFFFF"
+                        app:cardBackgroundColor="@color/white"
                         app:cardCornerRadius="52dp"
                         app:cardElevation="0dp"
                         app:strokeColor="@color/coptic_gold"
@@ -82,7 +82,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="7dp"
                         android:text="@string/change_profile_picture"
-                        android:textColor="#E8D9B8"
+                        android:textColor="@color/coptic_border"
                         android:textSize="11sp"
                         android:fontFamily="@font/cairo" />
 
@@ -94,7 +94,7 @@
                         android:fontFamily="@font/cairo"
                         android:gravity="center"
                         android:text="اسم الطالب"
-                        android:textColor="#FFFFFF"
+                        android:textColor="@color/white"
                         android:textSize="21sp"
                         android:textStyle="bold" />
 
@@ -109,7 +109,7 @@
                         android:paddingTop="4dp"
                         android:paddingBottom="4dp"
                         android:text="# كود الطالب"
-                        android:textColor="#FFFFFF"
+                        android:textColor="@color/white"
                         android:textSize="12sp"
                         android:textStyle="bold" />
 
@@ -119,7 +119,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
                         android:text="عرض كود QR للحضور"
-                        android:textColor="#FFFFFF"
+                        android:textColor="@color/white"
                         android:backgroundTint="@color/coptic_gold" />
 
                     <TextView
@@ -128,7 +128,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="10dp"
                         android:text="المرحلة الدراسية"
-                        android:textColor="#E8D9B8"
+                        android:textColor="@color/coptic_border"
                         android:textSize="13sp"
                         android:fontFamily="@font/cairo" />
                 </LinearLayout>
@@ -150,10 +150,10 @@
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                app:cardBackgroundColor="#FFFFFF"
-                app:cardCornerRadius="22dp"
+                app:cardBackgroundColor="@color/white"
+                app:cardCornerRadius="20dp"
                 app:cardElevation="0dp"
-                app:strokeColor="#DDD6C7"
+                app:strokeColor="@color/coptic_border"
                 app:strokeWidth="1dp">
 
                 <LinearLayout
@@ -170,7 +170,7 @@
                         <ImageView
                             android:layout_width="38dp"
                             android:layout_height="38dp"
-                            android:background="#F1EBDD"
+                            android:background="@color/coptic_gold_container"
                             android:padding="9dp"
                             android:src="@drawable/baseline_phone_24"
                             app:tint="@color/coptic_navy" />
@@ -184,7 +184,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="رقم الهاتف"
-                                android:textColor="#718096"
+                                android:textColor="@color/coptic_text_secondary"
                                 android:textSize="11sp" />
                             <TextView
                                 android:id="@+id/phoneTextView"
@@ -203,7 +203,7 @@
                         android:layout_height="1dp"
                         android:layout_marginTop="13dp"
                         android:layout_marginBottom="13dp"
-                        android:background="#E7E0D3" />
+                        android:background="@color/coptic_border" />
 
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -213,7 +213,7 @@
                         <ImageView
                             android:layout_width="38dp"
                             android:layout_height="38dp"
-                            android:background="#F1EBDD"
+                            android:background="@color/coptic_gold_container"
                             android:padding="9dp"
                             android:src="@drawable/baseline_date_range_24"
                             app:tint="@color/coptic_navy" />
@@ -227,7 +227,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="تاريخ الميلاد"
-                                android:textColor="#718096"
+                                android:textColor="@color/coptic_text_secondary"
                                 android:textSize="11sp" />
                             <TextView
                                 android:id="@+id/birthdateTextView"
@@ -246,7 +246,7 @@
                         android:layout_height="1dp"
                         android:layout_marginTop="13dp"
                         android:layout_marginBottom="13dp"
-                        android:background="#E7E0D3" />
+                        android:background="@color/coptic_border" />
 
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -256,7 +256,7 @@
                         <ImageView
                             android:layout_width="38dp"
                             android:layout_height="38dp"
-                            android:background="#F1EBDD"
+                            android:background="@color/coptic_gold_container"
                             android:padding="9dp"
                             android:src="@drawable/baseline_location_pin_24"
                             app:tint="@color/coptic_navy" />
@@ -270,7 +270,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="العنوان"
-                                android:textColor="#718096"
+                                android:textColor="@color/coptic_text_secondary"
                                 android:textSize="11sp" />
                             <TextView
                                 android:id="@+id/AddressTextView"
@@ -289,7 +289,7 @@
                         android:layout_height="1dp"
                         android:layout_marginTop="13dp"
                         android:layout_marginBottom="13dp"
-                        android:background="#E7E0D3" />
+                        android:background="@color/coptic_border" />
 
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -299,7 +299,7 @@
                         <ImageView
                             android:layout_width="38dp"
                             android:layout_height="38dp"
-                            android:background="#F1EBDD"
+                            android:background="@color/coptic_gold_container"
                             android:padding="9dp"
                             android:src="@drawable/baseline_school_24"
                             app:tint="@color/coptic_navy" />
@@ -313,7 +313,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="الكنيسة"
-                                android:textColor="#718096"
+                                android:textColor="@color/coptic_text_secondary"
                                 android:textSize="11sp" />
                             <TextView
                                 android:id="@+id/churchTextView"
@@ -344,10 +344,10 @@
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                app:cardBackgroundColor="#FFFFFF"
-                app:cardCornerRadius="22dp"
+                app:cardBackgroundColor="@color/white"
+                app:cardCornerRadius="20dp"
                 app:cardElevation="0dp"
-                app:strokeColor="#DDD6C7"
+                app:strokeColor="@color/coptic_border"
                 app:strokeWidth="1dp"
         android:id="@+id/studentGradesCard">
 
@@ -371,7 +371,7 @@
                             android:gravity="center"
                             android:padding="10dp"
                             android:background="@drawable/rounded_corner"
-                            android:backgroundTint="#FFFFFF"
+                            android:backgroundTint="@color/white"
                             android:text="الترم الأول"
                             android:textColor="@color/coptic_navy"
                             android:textStyle="bold"
@@ -384,7 +384,7 @@
                             android:gravity="center"
                             android:padding="10dp"
                             android:text="الترم الثاني"
-                            android:textColor="#718096"
+                            android:textColor="@color/coptic_text_secondary"
                             android:textSize="12sp" />
                         <TextView
                             android:id="@+id/tvTerm3"
@@ -394,7 +394,7 @@
                             android:gravity="center"
                             android:padding="10dp"
                             android:text="الترم الثالث"
-                            android:textColor="#718096"
+                            android:textColor="@color/coptic_text_secondary"
                             android:textSize="12sp" />
                     </LinearLayout>
 
@@ -438,7 +438,7 @@
                         android:max="100"
                         android:progress="0"
                         android:progressTint="@color/coptic_gold"
-                        android:progressBackgroundTint="#E7E0D3" />
+                        android:progressBackgroundTint="@color/coptic_border" />
 
                     <RelativeLayout
                         android:layout_width="match_parent"
@@ -470,7 +470,7 @@
                         android:max="100"
                         android:progress="0"
                         android:progressTint="@color/coptic_gold"
-                        android:progressBackgroundTint="#E7E0D3" />
+                        android:progressBackgroundTint="@color/coptic_border" />
 
                     <RelativeLayout
                         android:layout_width="match_parent"
@@ -502,7 +502,7 @@
                         android:max="100"
                         android:progress="0"
                         android:progressTint="@color/coptic_gold"
-                        android:progressBackgroundTint="#E7E0D3" />
+                        android:progressBackgroundTint="@color/coptic_border" />
 
                     <RelativeLayout
                         android:layout_width="match_parent"
@@ -533,7 +533,7 @@
                         android:max="100"
                         android:progress="0"
                         android:progressTint="@color/coptic_gold"
-                        android:progressBackgroundTint="#E7E0D3" />
+                        android:progressBackgroundTint="@color/coptic_border" />
 
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -541,7 +541,7 @@
                         android:layout_marginTop="18dp"
                         android:gravity="center_vertical"
                         android:orientation="horizontal"
-                        android:background="#F1EBDD"
+                        android:background="@color/coptic_gold_container"
                         android:padding="14dp">
                         <TextView
                             android:layout_width="0dp"
@@ -578,10 +578,10 @@
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                app:cardBackgroundColor="#FFFFFF"
-                app:cardCornerRadius="22dp"
+                app:cardBackgroundColor="@color/white"
+                app:cardCornerRadius="20dp"
                 app:cardElevation="0dp"
-                app:strokeColor="#DDD6C7"
+                app:strokeColor="@color/coptic_border"
                 app:strokeWidth="1dp"
                 android:id="@+id/studentAttendanceCard">
 
@@ -613,13 +613,13 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="حضور"
-                                android:textColor="#718096"
+                                android:textColor="@color/coptic_text_secondary"
                                 android:textSize="12sp" />
                         </LinearLayout>
                         <View
                             android:layout_width="1dp"
                             android:layout_height="42dp"
-                            android:background="#E7E0D3" />
+                            android:background="@color/coptic_border" />
                         <LinearLayout
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
@@ -638,13 +638,13 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="غياب مسجل"
-                                android:textColor="#718096"
+                                android:textColor="@color/coptic_text_secondary"
                                 android:textSize="12sp" />
                         </LinearLayout>
                         <View
                             android:layout_width="1dp"
                             android:layout_height="42dp"
-                            android:background="#E7E0D3" />
+                            android:background="@color/coptic_border" />
                         <LinearLayout
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
@@ -663,7 +663,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="إجمالي السجلات"
-                                android:textColor="#718096"
+                                android:textColor="@color/coptic_text_secondary"
                                 android:textSize="12sp" />
                         </LinearLayout>
                     </LinearLayout>
@@ -673,7 +673,7 @@
                         android:layout_height="1dp"
                         android:layout_marginTop="18dp"
                         android:layout_marginBottom="12dp"
-                        android:background="#E7E0D3" />
+                        android:background="@color/coptic_border" />
 
                     <TextView
                         android:layout_width="wrap_content"
@@ -694,7 +694,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
                         android:text="يظهر الغياب هنا إذا كان مسجلًا صراحةً في سجل اللقاءات."
-                        android:textColor="#718096"
+                        android:textColor="@color/coptic_text_secondary"
                         android:textSize="11sp" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
@@ -705,7 +705,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="18dp"
                 app:cardBackgroundColor="@color/coptic_navy"
-                app:cardCornerRadius="22dp"
+                app:cardCornerRadius="20dp"
                 app:cardElevation="0dp"
                 android:id="@+id/studentTotalCard">
                 <LinearLayout
@@ -723,7 +723,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="إجمالي نتيجة الترم"
-                            android:textColor="#E8D9B8"
+                            android:textColor="@color/coptic_border"
                             android:textSize="13sp" />
                         <TextView
                             android:layout_width="wrap_content"
@@ -738,7 +738,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="0%"
-                        android:textColor="#FFFFFF"
+                        android:textColor="@color/white"
                         android:textSize="27sp"
                         android:textStyle="bold" />
                 </LinearLayout>

@@ -94,4 +94,16 @@
         <item name="android:textSize">12sp</item>
         <item name="android:fontFamily">@font/cairo</item>
     </style>
+    <style name="AppText.Eyebrow">
+        <item name="android:textSize">12sp</item>
+        <item name="android:fontFamily">@font/cairo</item>
+        <item name="android:textColor">@color/coptic_text_secondary</item>
+    </style>
+
+    <style name="AppText.ScreenTitle">
+        <item name="android:textSize">18sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:fontFamily">@font/cairo</item>
+        <item name="android:textColor">@color/coptic_ink</item>
+    </style>
 </resources>

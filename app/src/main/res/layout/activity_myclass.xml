@@ -34,7 +34,7 @@
         android:layout_marginEnd="20dp"
         android:fontFamily="@font/cairo"
         android:text="ابحث عن طالب للوصول إلى بياناته بسرعة."
-        android:textColor="#718096"
+        android:textColor="@color/coptic_text_secondary"
         android:textSize="13sp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"

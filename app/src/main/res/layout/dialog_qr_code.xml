@@ -4,9 +4,9 @@
     android:layout_width="wrap_content"
     android:layout_height="wrap_content"
     app:cardBackgroundColor="@color/white"
-    app:cardCornerRadius="24dp"
+    app:cardCornerRadius="20dp"
     app:cardElevation="2dp"
-    app:strokeColor="#E7E0D3"
+    app:strokeColor="@color/coptic_border"
     app:strokeWidth="1dp">
 
     <LinearLayout
@@ -31,7 +31,7 @@
             android:layout_marginTop="4dp"
             android:fontFamily="@font/cairo"
             android:text="اعرض الكود لمسحه وتسجيل الحضور"
-            android:textColor="#718096"
+            android:textColor="@color/coptic_text_secondary"
             android:textSize="12sp" />
 
         <ImageView

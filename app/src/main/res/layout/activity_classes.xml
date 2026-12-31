@@ -26,7 +26,7 @@
         android:layout_marginEnd="16dp"
         android:layout_marginBottom="12dp"
         app:cardBackgroundColor="@color/coptic_navy"
-        app:cardCornerRadius="22dp"
+        app:cardCornerRadius="20dp"
         app:cardElevation="0dp">
 
         <LinearLayout
@@ -41,7 +41,7 @@
                 android:layout_height="wrap_content"
                 android:fontFamily="@font/cairo"
                 android:text="@string/classes_screen_eyebrow"
-                android:textColor="#E8D9B8"
+                android:textColor="@color/coptic_border"
                 android:textSize="12sp" />
 
             <TextView
@@ -60,7 +60,7 @@
                 android:layout_marginTop="4dp"
                 android:fontFamily="@font/cairo"
                 android:text="@string/classes_screen_subtitle"
-                android:textColor="#E8D9B8"
+                android:textColor="@color/coptic_border"
                 android:textSize="12sp" />
         </LinearLayout>
     </com.google.android.material.card.MaterialCardView>

@@ -12,7 +12,7 @@
     app:cardBackgroundColor="@color/white"
     app:cardCornerRadius="20dp"
     app:cardElevation="0dp"
-    app:strokeColor="#DDD6C7"
+    app:strokeColor="@color/coptic_border"
     app:strokeWidth="1dp">
 
     <LinearLayout
@@ -60,7 +60,7 @@
                 android:layout_marginTop="2dp"
                 android:fontFamily="@font/cairo"
                 android:text="@string/student_item_subtitle"
-                android:textColor="#718096"
+                android:textColor="@color/coptic_text_secondary"
                 android:textSize="11sp" />
         </LinearLayout>
 

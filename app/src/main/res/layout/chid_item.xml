@@ -5,7 +5,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:orientation="vertical"
     android:padding="16dp"
-    android:background="#00ff0000"
+    android:background="@color/white"
     >
 
     <TextView
@@ -15,6 +15,6 @@
         android:text="Child Item"
         android:textSize="16sp"
         android:fontFamily="@font/cairo"
-        android:textColor="@android:color/black" />
+        android:textColor="@color/coptic_ink" />
 
 </LinearLayout>

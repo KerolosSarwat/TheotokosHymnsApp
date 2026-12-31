@@ -9,9 +9,9 @@
         android:contentDescription="الصورة الشخصية" />
     <TextView android:id="@+id/drawer_user_name" android:layout_width="match_parent"
         android:layout_height="wrap_content" android:layout_marginTop="10dp"
-        android:text="مرحباً بك" android:textColor="#FFFFFF" android:textSize="18sp"
+        android:text="مرحباً بك" android:textColor="@color/white" android:textSize="18sp"
         android:textStyle="bold" />
     <TextView android:id="@+id/drawer_user_subtitle" android:layout_width="match_parent"
         android:layout_height="wrap_content" android:layout_marginTop="3dp"
-        android:text="زائر" android:textColor="#E8D9B8" android:textSize="13sp" />
+        android:text="زائر" android:textColor="@color/coptic_border" android:textSize="13sp" />
 </LinearLayout>

@@ -28,15 +28,54 @@
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
                 android:paddingHorizontal="20dp"
-                android:paddingTop="24dp"
+                android:paddingTop="20dp"
                 android:paddingBottom="16dp">
 
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:layoutDirection="rtl"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:background="@drawable/header_badge_background"
+                android:gravity="center"
+                android:importantForAccessibility="no"
+                android:text="♪"
+                android:textColor="@color/coptic_gold"
+                android:textSize="18sp" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="12dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    style="@style/AppText.Eyebrow"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="مكتبة الألحان والنصوص" />
+
+                <TextView
+                    style="@style/AppText.ScreenTitle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="الألحان الكنسية" />
+            </LinearLayout>
+        </LinearLayout>
+
                 <com.google.android.material.card.MaterialCardView
+                    android:layout_marginTop="12dp"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    app:cardCornerRadius="22dp"
+                    app:cardCornerRadius="20dp"
                     app:cardElevation="0dp"
-                    app:strokeColor="#DDD6C7"
+                    app:strokeColor="@color/coptic_border"
                     app:strokeWidth="1dp">
 
                     <LinearLayout

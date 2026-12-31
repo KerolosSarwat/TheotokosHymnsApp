@@ -83,7 +83,7 @@
                                             android:layout_width="wrap_content"
                                             android:layout_height="wrap_content"
                                             android:text="سلام ونعمة،"
-                                            android:textColor="#58616B"
+                                            android:textColor="@color/coptic_text_secondary"
                                             android:textSize="12sp" />
                 
                                         <TextView
@@ -100,7 +100,7 @@
                                             android:layout_height="wrap_content"
                                             android:layout_marginTop="1dp"
                                             android:text="مدرسة الشمامسة"
-                                            android:textColor="#58616B"
+                                            android:textColor="@color/coptic_text_secondary"
                                             android:textSize="10sp" />
                                     </LinearLayout>
                 
@@ -222,7 +222,7 @@
                         android:id="@+id/banner_card"
                         android:layout_width="match_parent"
                         android:layout_height="200dp"
-                        app:cardCornerRadius="22dp">
+                        app:cardCornerRadius="20dp">
 
                         <androidx.viewpager2.widget.ViewPager2
                             android:id="@+id/viewPager"
@@ -289,7 +289,7 @@
                         app:cardBackgroundColor="@color/white"
                         app:cardCornerRadius="20dp"
                         app:cardElevation="0dp"
-                        app:strokeColor="#FFDDD6C7"
+                        app:strokeColor="@color/coptic_border"
                         app:strokeWidth="1dp">
 
                         <LinearLayout
@@ -346,7 +346,7 @@
                         app:cardBackgroundColor="@color/white"
                         app:cardCornerRadius="20dp"
                         app:cardElevation="0dp"
-                        app:strokeColor="#FFDDD6C7"
+                        app:strokeColor="@color/coptic_border"
                         app:strokeWidth="1dp">
 
                         <LinearLayout
@@ -403,7 +403,7 @@
                         app:cardBackgroundColor="@color/white"
                         app:cardCornerRadius="20dp"
                         app:cardElevation="0dp"
-                        app:strokeColor="#FFDDD6C7"
+                        app:strokeColor="@color/coptic_border"
                         app:strokeWidth="1dp">
 
                         <LinearLayout
@@ -460,7 +460,7 @@
                         app:cardBackgroundColor="@color/white"
                         app:cardCornerRadius="20dp"
                         app:cardElevation="0dp"
-                        app:strokeColor="#FFDDD6C7"
+                        app:strokeColor="@color/coptic_border"
                         app:strokeWidth="1dp">
 
                         <LinearLayout
@@ -546,9 +546,9 @@
                         android:focusable="true"
                         android:foreground="?attr/selectableItemBackground"
                         app:cardBackgroundColor="@color/white"
-                        app:cardCornerRadius="18dp"
+                        app:cardCornerRadius="20dp"
                         app:cardElevation="1dp"
-                        app:strokeColor="#1A18324D"
+                        app:strokeColor="@color/coptic_border"
                         app:strokeWidth="1dp">
 
                         <LinearLayout
@@ -613,9 +613,9 @@
                         android:visibility="gone"
                         tools:visibility="visible"
                         app:cardBackgroundColor="@color/white"
-                        app:cardCornerRadius="18dp"
+                        app:cardCornerRadius="20dp"
                         app:cardElevation="1dp"
-                        app:strokeColor="#1A18324D"
+                        app:strokeColor="@color/coptic_border"
                         app:strokeWidth="1dp">
 
                         <LinearLayout
@@ -679,9 +679,9 @@
                         android:foreground="?attr/selectableItemBackground"
                         android:visibility="gone"
                         app:cardBackgroundColor="@color/white"
-                        app:cardCornerRadius="18dp"
+                        app:cardCornerRadius="20dp"
                         app:cardElevation="1dp"
-                        app:strokeColor="#1A18324D"
+                        app:strokeColor="@color/coptic_border"
                         app:strokeWidth="1dp">
 
                         <LinearLayout
@@ -741,9 +741,9 @@
                         android:focusable="true"
                         android:foreground="?attr/selectableItemBackground"
                         app:cardBackgroundColor="@color/white"
-                        app:cardCornerRadius="18dp"
+                        app:cardCornerRadius="20dp"
                         app:cardElevation="1dp"
-                        app:strokeColor="#1A18324D"
+                        app:strokeColor="@color/coptic_border"
                         app:strokeWidth="1dp">
 
                         <LinearLayout

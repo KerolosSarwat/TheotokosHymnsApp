@@ -19,9 +19,9 @@
             android:layout_height="wrap_content"
             android:layout_marginBottom="18dp"
             app:cardBackgroundColor="@color/white"
-            app:cardCornerRadius="22dp"
+            app:cardCornerRadius="20dp"
             app:cardElevation="1dp"
-            app:strokeColor="#E7E0D3"
+            app:strokeColor="@color/coptic_border"
             app:strokeWidth="1dp">
 
             <LinearLayout

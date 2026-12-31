@@ -72,8 +72,8 @@
                 android:layout_marginBottom="24dp"
                 android:orientation="horizontal">
                 <View android:layout_width="0dp" android:layout_height="6dp" android:layout_weight="1" android:background="@color/coptic_navy" android:layout_marginEnd="4dp" />
-                <View android:layout_width="0dp" android:layout_height="6dp" android:layout_weight="1" android:background="#E7E0D3" android:layout_marginEnd="4dp" />
-                <View android:layout_width="0dp" android:layout_height="6dp" android:layout_weight="1" android:background="#E7E0D3" />
+                <View android:layout_width="0dp" android:layout_height="6dp" android:layout_weight="1" android:background="@color/coptic_border" android:layout_marginEnd="4dp" />
+                <View android:layout_width="0dp" android:layout_height="6dp" android:layout_weight="1" android:background="@color/coptic_border" />
             </LinearLayout>
 
             <!-- Section 1: Personal Information -->
@@ -192,8 +192,8 @@
                                 app:icon="@drawable/baseline_date_range_24"
                                 app:iconGravity="end"
                                 app:iconPadding="8dp"
-                                app:iconTint="#718096"
-                                app:strokeColor="#E7E0D3"
+                                app:iconTint="@color/coptic_text_secondary"
+                                app:strokeColor="@color/coptic_border"
                                 app:strokeWidth="1dp" />
                         </LinearLayout>
                     </LinearLayout>
@@ -427,7 +427,7 @@
                 android:fontFamily="@font/cairo"
                 android:gravity="center"
                 android:text="برجاء التوجه إلى خدام المدرسة لمعرفة التفاصيل بعد إرسال هذا التسجيل."
-                android:textColor="#718096"
+                android:textColor="@color/coptic_text_secondary"
                 android:textSize="11sp" />
 
         </LinearLayout>

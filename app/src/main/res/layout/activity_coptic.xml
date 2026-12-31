@@ -9,38 +9,64 @@
     android:layoutDirection="rtl"
     tools:context=".CopticActivity">
 
-    <TextView
-        android:id="@+id/textView3"
+    <LinearLayout
+        android:id="@+id/copticHeader"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginStart="20dp"
-        android:layout_marginTop="22dp"
-        android:layout_marginEnd="20dp"
-        android:fontFamily="@font/cairo"
-        android:text="@string/coptic"
-        android:textAlignment="center"
-        android:textColor="@color/coptic_navy"
-        android:textSize="26sp"
-        android:textStyle="bold"
+        android:orientation="vertical"
+        android:paddingHorizontal="20dp"
+        android:paddingTop="20dp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
+        app:layout_constraintTop_toTopOf="parent">
 
-    <TextView
-        android:id="@+id/copticSubtitle"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="20dp"
-        android:layout_marginTop="4dp"
-        android:layout_marginEnd="20dp"
-        android:fontFamily="@font/cairo"
-        android:gravity="center"
-        android:text="اختار السنة الدراسية والفصل لعرض منهج اللغة القبطية البحيرية"
-        android:textColor="#718096"
-        android:textSize="13sp"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/textView3" />
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:layoutDirection="rtl"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:background="@drawable/header_badge_background"
+                android:gravity="center"
+                android:importantForAccessibility="no"
+                android:text="Ⲁ"
+                android:textColor="@color/coptic_gold"
+                android:textSize="18sp" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="12dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    style="@style/AppText.Eyebrow"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="منهج اللهجة البحيرية" />
+
+                <TextView
+                    style="@style/AppText.ScreenTitle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="اللغة القبطية" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <com.google.android.material.tabs.TabLayout
+            android:id="@+id/copticTabs"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            app:tabIndicatorColor="@color/coptic_gold"
+            app:tabMode="fixed"
+            app:tabSelectedTextColor="@color/coptic_navy" />
+    </LinearLayout>
 
     <com.google.android.material.card.MaterialCardView
         android:id="@+id/levelFilterCard"
@@ -52,11 +78,11 @@
         app:cardBackgroundColor="@color/white"
         app:cardCornerRadius="20dp"
         app:cardElevation="0dp"
-        app:strokeColor="#DDD6C7"
+        app:strokeColor="@color/coptic_border"
         app:strokeWidth="1dp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/copticSubtitle">
+        app:layout_constraintTop_toBottomOf="@id/copticHeader">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -116,7 +142,7 @@
         android:layout_marginTop="16dp"
         android:layout_marginEnd="16dp"
         android:layout_marginBottom="16dp"
-        android:divider="#E7E0D3"
+        android:divider="@color/coptic_border"
         android:dividerHeight="1dp"
         android:groupIndicator="@null"
         android:layoutDirection="rtl"
@@ -125,6 +151,41 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/levelFilterCard" />
+
+    <androidx.core.widget.NestedScrollView
+        android:id="@+id/alphabetPanel"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/copticHeader">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <GridLayout
+                android:id="@+id/alphabetGrid"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:columnCount="3"
+                android:layoutDirection="rtl" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_margin="4dp"
+                android:background="@drawable/tip_card_background"
+                android:fontFamily="@font/cairo"
+                android:padding="16dp"
+                android:text="قاعدة نطق حرف الفيتا (Ⲃ ⲃ)\nيُنطق «ف» إذا جاء بعده حرف متحرك، ويُنطق «ب» في نهاية الكلمة أو إذا تلاه حرف ساكن."
+                android:textColor="@color/coptic_ink"
+                android:textSize="13sp" />
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
 
     <ProgressBar
         android:id="@+id/progressBar2"
