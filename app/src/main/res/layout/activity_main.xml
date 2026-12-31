@@ -579,21 +579,23 @@
                     android:paddingEnd="20dp">
 
                     <TextView
+                        android:id="@+id/service_section_title"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_gravity="end"
-                        android:text="الخدمات وإدارة المدرسة"
+                        android:text="@string/service_section_title"
                         android:textColor="@color/coptic_ink"
                         android:textSize="18sp"
                         android:textStyle="bold" />
 
                     <TextView
+                        android:id="@+id/service_section_subtitle"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_gravity="end"
                         android:layout_marginTop="3dp"
                         android:layout_marginBottom="12dp"
-                        android:text="اختصارات حسب صلاحيات حسابك"
+                        android:text="@string/service_section_subtitle"
                         android:textColor="@color/text_secondary"
                         android:textSize="12sp" />
 
@@ -635,18 +637,20 @@
                                 android:orientation="vertical">
 
                                 <TextView
+                                    android:id="@+id/attendance_card_title"
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
-                                    android:text="تسجيل الحضور"
+                                    android:text="@string/attendance_card_title"
                                     android:textColor="@color/coptic_ink"
                                     android:textSize="15sp"
                                     android:textStyle="bold" />
 
                                 <TextView
+                                    android:id="@+id/attendance_card_subtitle"
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
                                     android:layout_marginTop="2dp"
-                                    android:text="امسح كود QR لتسجيل الحضور"
+                                    android:text="@string/attendance_card_subtitle"
                                     android:textColor="@color/text_secondary"
                                     android:textSize="12sp" />
                             </LinearLayout>
