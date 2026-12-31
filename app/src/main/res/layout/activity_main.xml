@@ -52,29 +52,35 @@
                         android:src="@android:drawable/ic_menu_search"
                         app:tint="@color/coptic_navy" />
 
-                    <ImageButton
-                        android:id="@+id/notificationButton"
+                    <FrameLayout
                         android:layout_width="40dp"
                         android:layout_height="40dp"
-                        android:layout_marginStart="8dp"
-                        android:background="@drawable/home_header_icon_background"
-                        android:contentDescription="الإشعارات"
-                        android:padding="10dp"
-                        android:src="@android:drawable/ic_popup_reminder"
-                        app:tint="@color/coptic_navy" />
+                        android:layout_marginStart="8dp">
 
-                    <TextView
-                        android:id="@+id/notificationBadge"
-                        android:layout_width="16dp"
-                        android:layout_height="16dp"
-                        android:background="@android:color/holo_red_light"
-                        android:gravity="center"
-                        android:text="3"
-                        android:textColor="@color/white"
-                        android:textSize="9sp"
-                        android:textStyle="bold"
-                        android:visibility="gone"
-                        tools:visibility="visible" />
+                        <ImageButton
+                            android:id="@+id/notificationButton"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:background="@drawable/home_header_icon_background"
+                            android:contentDescription="الإشعارات"
+                            android:padding="10dp"
+                            android:src="@android:drawable/ic_popup_reminder"
+                            app:tint="@color/coptic_navy" />
+
+                        <TextView
+                            android:id="@+id/notificationBadge"
+                            android:layout_width="16dp"
+                            android:layout_height="16dp"
+                            android:layout_gravity="top|end"
+                            android:background="@android:color/holo_red_light"
+                            android:gravity="center"
+                            android:text="3"
+                            android:textColor="@color/white"
+                            android:textSize="9sp"
+                            android:textStyle="bold"
+                            android:visibility="gone"
+                            tools:visibility="visible" />
+                    </FrameLayout>
 
                     <ImageButton
                         android:id="@+id/menuButton"
@@ -292,118 +298,6 @@
                     android:useDefaultMargins="false">
 
                     <com.google.android.material.card.MaterialCardView
-                        android:id="@+id/hymns_card"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_columnWeight="1"
-                        android:layout_margin="7dp"
-                        android:clickable="true"
-                        android:focusable="true"
-                        android:foreground="?attr/selectableItemBackground"
-                        app:cardBackgroundColor="@color/white"
-                        app:cardCornerRadius="20dp"
-                        app:cardElevation="0dp"
-                        app:strokeColor="#FFDDD6C7"
-                        app:strokeWidth="1dp">
-
-                        <LinearLayout
-                            android:id="@+id/hymns"
-                            android:layout_width="match_parent"
-                            android:layout_height="132dp"
-                            android:gravity="center_vertical"
-                            android:orientation="vertical"
-                            android:padding="17dp">
-
-                            <FrameLayout
-                                android:layout_width="40dp"
-                                android:layout_height="40dp"
-                                android:background="@drawable/icon_background">
-
-                                <ImageView
-                                    android:layout_width="22dp"
-                                    android:layout_height="22dp"
-                                    android:layout_gravity="center"
-                                    android:contentDescription="@string/hymns"
-                                    android:src="@drawable/ic_hymns"
-                                    app:tint="@color/coptic_navy" />
-                            </FrameLayout>
-
-                            <TextView
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="12dp"
-                                android:text="@string/hymns"
-                                android:textColor="@color/coptic_ink"
-                                android:textSize="16sp"
-                                android:textStyle="bold" />
-
-                            <TextView
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="2dp"
-                                android:text="الألحان والتسبحة"
-                                android:textColor="@color/text_secondary"
-                                android:textSize="11sp" />
-                        </LinearLayout>
-                    </com.google.android.material.card.MaterialCardView>
-
-                    <com.google.android.material.card.MaterialCardView
-                        android:id="@+id/taks_card"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_columnWeight="1"
-                        android:layout_margin="7dp"
-                        android:clickable="true"
-                        android:focusable="true"
-                        android:foreground="?attr/selectableItemBackground"
-                        app:cardBackgroundColor="@color/white"
-                        app:cardCornerRadius="20dp"
-                        app:cardElevation="0dp"
-                        app:strokeColor="#FFDDD6C7"
-                        app:strokeWidth="1dp">
-
-                        <LinearLayout
-                            android:id="@+id/taks"
-                            android:layout_width="match_parent"
-                            android:layout_height="132dp"
-                            android:gravity="center_vertical"
-                            android:orientation="vertical"
-                            android:padding="17dp">
-
-                            <FrameLayout
-                                android:layout_width="40dp"
-                                android:layout_height="40dp"
-                                android:background="@drawable/icon_background">
-
-                                <ImageView
-                                    android:layout_width="22dp"
-                                    android:layout_height="22dp"
-                                    android:layout_gravity="center"
-                                    android:contentDescription="@string/taks"
-                                    android:src="@drawable/ic_taks"
-                                    app:tint="@color/coptic_navy" />
-                            </FrameLayout>
-
-                            <TextView
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="12dp"
-                                android:text="@string/taks"
-                                android:textColor="@color/coptic_ink"
-                                android:textSize="16sp"
-                                android:textStyle="bold" />
-
-                            <TextView
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="2dp"
-                                android:text="الطقس والصلوات الكنسية"
-                                android:textColor="@color/text_secondary"
-                                android:textSize="11sp" />
-                        </LinearLayout>
-                    </com.google.android.material.card.MaterialCardView>
-
-                    <com.google.android.material.card.MaterialCardView
                         android:id="@+id/agbya_card"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
@@ -510,6 +404,118 @@
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="2dp"
                                 android:text="تعلّم اللغة القبطية"
+                                android:textColor="@color/text_secondary"
+                                android:textSize="11sp" />
+                        </LinearLayout>
+                    </com.google.android.material.card.MaterialCardView>
+
+                    <com.google.android.material.card.MaterialCardView
+                        android:id="@+id/hymns_card"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_columnWeight="1"
+                        android:layout_margin="7dp"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:foreground="?attr/selectableItemBackground"
+                        app:cardBackgroundColor="@color/white"
+                        app:cardCornerRadius="20dp"
+                        app:cardElevation="0dp"
+                        app:strokeColor="#FFDDD6C7"
+                        app:strokeWidth="1dp">
+
+                        <LinearLayout
+                            android:id="@+id/hymns"
+                            android:layout_width="match_parent"
+                            android:layout_height="132dp"
+                            android:gravity="center_vertical"
+                            android:orientation="vertical"
+                            android:padding="17dp">
+
+                            <FrameLayout
+                                android:layout_width="40dp"
+                                android:layout_height="40dp"
+                                android:background="@drawable/icon_background">
+
+                                <ImageView
+                                    android:layout_width="22dp"
+                                    android:layout_height="22dp"
+                                    android:layout_gravity="center"
+                                    android:contentDescription="@string/hymns"
+                                    android:src="@drawable/ic_hymns"
+                                    app:tint="@color/coptic_navy" />
+                            </FrameLayout>
+
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="12dp"
+                                android:text="@string/hymns"
+                                android:textColor="@color/coptic_ink"
+                                android:textSize="16sp"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="2dp"
+                                android:text="الألحان والتسبحة"
+                                android:textColor="@color/text_secondary"
+                                android:textSize="11sp" />
+                        </LinearLayout>
+                    </com.google.android.material.card.MaterialCardView>
+
+                    <com.google.android.material.card.MaterialCardView
+                        android:id="@+id/taks_card"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_columnWeight="1"
+                        android:layout_margin="7dp"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:foreground="?attr/selectableItemBackground"
+                        app:cardBackgroundColor="@color/white"
+                        app:cardCornerRadius="20dp"
+                        app:cardElevation="0dp"
+                        app:strokeColor="#FFDDD6C7"
+                        app:strokeWidth="1dp">
+
+                        <LinearLayout
+                            android:id="@+id/taks"
+                            android:layout_width="match_parent"
+                            android:layout_height="132dp"
+                            android:gravity="center_vertical"
+                            android:orientation="vertical"
+                            android:padding="17dp">
+
+                            <FrameLayout
+                                android:layout_width="40dp"
+                                android:layout_height="40dp"
+                                android:background="@drawable/icon_background">
+
+                                <ImageView
+                                    android:layout_width="22dp"
+                                    android:layout_height="22dp"
+                                    android:layout_gravity="center"
+                                    android:contentDescription="@string/taks"
+                                    android:src="@drawable/ic_taks"
+                                    app:tint="@color/coptic_navy" />
+                            </FrameLayout>
+
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="12dp"
+                                android:text="@string/taks"
+                                android:textColor="@color/coptic_ink"
+                                android:textSize="16sp"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="2dp"
+                                android:text="الطقس والصلوات الكنسية"
                                 android:textColor="@color/text_secondary"
                                 android:textSize="11sp" />
                         </LinearLayout>
