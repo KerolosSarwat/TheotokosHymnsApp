@@ -61,8 +61,14 @@ public class MainActivity extends BaseActivity implements ViewPagerAdapter.OnAll
         try {
             setContentView(R.layout.activity_main);
             
+            com.google.android.material.appbar.MaterialToolbar homeToolbar =
+                    findViewById(R.id.homeToolbar);
+            setSupportActionBar(homeToolbar);
             if (getSupportActionBar() != null) {
-                getSupportActionBar().hide();
+                // The MaterialToolbar is the visible ActionBar; its title is rendered
+                // by the custom greeting views inside the toolbar.
+                getSupportActionBar().setDisplayShowTitleEnabled(false);
+                getSupportActionBar().setDisplayHomeAsUpEnabled(false);
             }
 
             initializeViews();
